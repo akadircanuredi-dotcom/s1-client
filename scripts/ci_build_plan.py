@@ -14,7 +14,7 @@ from ci_job_annotations import REQUEST_ERRORS, api_headers, fetch_json
 
 
 UPSTREAM_REPOSITORY = "sven-n/MuMain"
-RELEASE_REPOSITORIES = {UPSTREAM_REPOSITORY, "hellonullen/MuMain", "hellonullen/veylora-client"}
+RELEASE_REPOSITORIES = {UPSTREAM_REPOSITORY, "hellonullen/MuMain", "hellonullen/veylora-client", "akadircanuredi-dotcom/s1-client"}
 MAIN_REF = "refs/heads/main"
 RELEASE_EVENTS = {"schedule", "workflow_dispatch"}
 DATA_PREFIXES = ("src/bin/Data/", "src/bin/fonts/")
