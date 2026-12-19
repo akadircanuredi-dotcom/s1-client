@@ -75,7 +75,12 @@ jobs:
       # the few old file versions a diff needs on demand.
       - name: Fetch history
         if: github.event_name != 'pull_request'
-        run: git fetch --quiet --filter=blob:none --unshallow --tags origin
+        run: |
+          if [ -f .git/shallow ]; then
+            git fetch --quiet --filter=blob:none --unshallow --tags origin
+          else
+            git fetch --quiet --tags origin
+          fi
 
       - name: Select native builds
         id: plan
