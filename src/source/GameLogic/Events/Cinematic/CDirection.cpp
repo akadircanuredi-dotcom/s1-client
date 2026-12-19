@@ -1,0 +1,444 @@
+﻿#include "stdafx.h"
+#include "GameLogic/Items/CComGem.h"
+#include "Core/Utilities/Random.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
+#include "Render/Textures/ZzzTexture.h"
+#include "Render/Effects/ZzzEffect.h"
+#include "Engine/AI/ZzzAI.h"
+#include "Engine/Object/ZzzCharacter.h"
+#include "GameLogic/Events/Cinematic/CDirection.h"
+#include "GameLogic/Events/Cinematic/DirectionTurning.h"
+
+#include "Audio/DSPlaySound.h"
+
+#include "World/MapInfra/MapManager.h"
+#include "UI/Inventory/InventoryCtrl.h"
+#include "UI/Core/WindowSystem.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+static CDirection Direction;
+
+namespace
+{
+CHARACTER* FindLiveCharacterByKey(int key)
+{
+    auto* const end = CharactersClient + MAX_CHARACTERS_CLIENT;
+    auto* const it =
+        std::find_if(CharactersClient, end, [key](const CHARACTER& c) { return c.Object.Live && c.Key == key; });
+    return (it != end) ? it : nullptr;
+}
+} // namespace
+
+CDirection::CDirection()
+{
+    Init();
+}
+
+CDirection::~CDirection() {}
+
+void CDirection::Init()
+{
+    Vector(0.0f, 0.0f, 0.0f, m_vCameraPosition);
+    Vector(0.0f, 0.0f, 0.0f, m_v1stPosition);
+    Vector(0.0f, 0.0f, 0.0f, m_v2ndPosition);
+    Vector(0.0f, 0.0f, 0.0f, m_vResult);
+
+    m_bStateCheck = true;
+    m_bCameraCheck = false;
+    m_bAction = true;
+    m_bTimeCheck = true;
+    m_bOrderExit = false;
+
+    m_bDownHero = false;
+
+    m_fCount = 0.0f;
+    m_fLength = 0.0f;
+    m_fCameraSpeed = 100.0f;
+    m_fCameraViewFar = 2000.0f;
+
+    m_iCheckTime = 0;
+    m_iTimeSchedule = 0;
+    m_iBackupTime = 0;
+    m_CameraLevel = 0;
+
+    m_AngleY = 0.0f;
+
+    m_CMVP.Init();
+    m_CKanturu.Init();
+}
+
+void CDirection::CloseAllWindows()
+{
+    mu::ui::window::CInventoryCtrl::BackupPickedItem();
+    g_pNewUISystem->HideAll();
+}
+
+bool CDirection::IsDirection()
+{
+    if (gMapManager.WorldActive == WD_34CRYWOLF_1ST)
+        return m_CMVP.IsCryWolfDirection();
+    else if (gMapManager.WorldActive == WD_39KANTURU_3RD)
+        return m_CKanturu.IsKanturuDirection();
+
+    return false;
+}
+
+void CDirection::CheckDirection()
+{
+    m_CMVP.CryWolfDirection();
+    m_CKanturu.KanturuAllDirection();
+}
+
+void CDirection::SetCameraPosition()
+{
+    if (m_bStateCheck)
+    {
+        if (m_iTimeSchedule == 0)
+        {
+            VectorCopy(Hero->Object.Position, m_v1stPosition);
+            m_iTimeSchedule++;
+        }
+
+        VectorSubtract(m_v2ndPosition, m_v1stPosition, m_vResult);
+        m_fLength = VectorLength(m_vResult);
+    }
+}
+
+int CDirection::GetCameraPosition(vec3_t GetPosition)
+{
+    VectorCopy(m_vCameraPosition, GetPosition);
+    return m_CameraLevel;
+}
+
+bool CDirection::DirectionCameraMove()
+{
+    if (m_bCameraCheck)
+    {
+        SetCameraPosition();
+        m_bStateCheck = false;
+
+        VectorNormalize(m_vResult);
+        vec3_t vTemp;
+
+        VectorScale(m_vResult, m_fCount, vTemp);
+        VectorAdd(m_v1stPosition, vTemp, m_vCameraPosition);
+        // The camera speed is the distance per frame at the reference fps.
+        m_fCount += m_fCameraSpeed * FPS_ANIMATION_FACTOR;
+
+        if (m_fLength <= VectorLength(vTemp))
+        {
+            VectorCopy(m_v2ndPosition, m_vCameraPosition);
+            m_bAction = true;
+            m_bCameraCheck = false;
+            m_fCount = 0.0f;
+            VectorCopy(m_v2ndPosition, m_v1stPosition);
+        }
+        return true;
+    }
+
+    return false;
+}
+
+void CDirection::DeleteMonster()
+{
+    // Every monster of the model walks at its own speed again (P27); a model
+    // released since keeps its new data.
+    for (const auto& [model, speed] : m_savedWalkSpeeds)
+    {
+        BMD& walking = Models[model];
+        if (walking.Actions != nullptr && walking.NumActions > MONSTER01_WALK)
+            walking.Actions[MONSTER01_WALK].PlaySpeed = speed;
+    }
+    m_savedWalkSpeeds.clear();
+
+    const int count = static_cast<int>(stl_Monster.size());
+    if (count == 0)
+        return;
+
+    for (int i = 0; i < count; ++i)
+        DeleteCharacter(i + NUMOFMON);
+
+    stl_Monster.clear();
+}
+
+float CDirection::CalculateAngle(CHARACTER* c, int x, int y, float Angle)
+{
+    return GameLogic::Cinematic::CalculateAngleToTile(c->Object.Position[0], c->Object.Position[1], x, y,
+                                                      TERRAIN_SCALE);
+}
+
+void CDirection::SummonCreateMonster(EMonsterType Type, int x, int y, float Angle, bool NextCheck, bool SummonAni,
+                                     float AniSpeed)
+{
+    CHARACTER* c = nullptr;
+    DirectionMonster DMonster = {
+        0,
+    };
+
+    DMonster.m_Index = stl_Monster.size();
+    DMonster.m_bAngleCheck = true;
+    DMonster.m_iActionCheck = 0;
+
+    stl_Monster.push_back(DMonster);
+
+    c = CreateMonster(Type, x, y, DMonster.m_Index + NUMOFMON);
+    c->Key = NUMOFMON + DMonster.m_Index++;
+    c->Object.Angle[2] = Angle;
+    c->Weapon[0].Type = -1;
+    c->Weapon[1].Type = -1;
+    c->Object.Alpha = 0.0f;
+
+    // The walk speed of the model the monster's entry gave it (MN4), until the
+    // cutscene removes its monsters (P27).
+    // A model without a walk (an empty one, or one whose file is missing) has
+    // none to change.
+    BMD* b = &Models[c->Object.Type];
+
+    if (AniSpeed >= 0.0f && b->Actions != nullptr && b->NumActions > MONSTER01_WALK)
+    {
+        const int model = c->Object.Type;
+        if (std::ranges::none_of(m_savedWalkSpeeds, [&](const auto& saved) { return saved.first == model; }))
+            m_savedWalkSpeeds.emplace_back(model, b->Actions[MONSTER01_WALK].PlaySpeed);
+        b->Actions[MONSTER01_WALK].PlaySpeed = AniSpeed;
+    }
+
+    if (SummonAni)
+    {
+        if (Type == 361)
+        {
+            vec3_t Light, Angle;
+
+            Vector(0.5f, 0.8f, 1.0f, Light);
+            Vector(0.0f, 0.0f, 0.0f, Angle);
+            CreateEffect(MODEL_STORM2, c->Object.Position, Angle, Light, 1, nullptr, -1, 0, 0, 0, 1.6f);
+            CreateEffect(MODEL_STORM2, c->Object.Position, Angle, Light, 1, nullptr, -1, 0, 0, 0, 1.3f);
+            CreateEffect(MODEL_STORM2, c->Object.Position, Angle, Light, 1, nullptr, -1, 0, 0, 0, 0.7f);
+
+            PlayBuffer(SOUND_KANTURU_3RD_MAYA_END);
+        }
+        else
+        {
+            PlayBuffer(SOUND_CRY1ST_SUMMON);
+
+            vec3_t vPos;
+            Vector(c->Object.Position[0] + 20.0f, c->Object.Position[1] + 20.0f, c->Object.Position[2], vPos);
+
+            CreateJoint(BITMAP_JOINT_THUNDER + 1, vPos, vPos, c->Object.Angle, 7, nullptr, 60.f + Random::Rand() % 10);
+            CreateJoint(BITMAP_JOINT_THUNDER + 1, vPos, vPos, c->Object.Angle, 7, nullptr, 50.f + Random::Rand() % 10);
+            CreateJoint(BITMAP_JOINT_THUNDER + 1, vPos, vPos, c->Object.Angle, 7, nullptr, 50.f + Random::Rand() % 10);
+            CreateJoint(BITMAP_JOINT_THUNDER + 1, vPos, vPos, c->Object.Angle, 7, nullptr, 60.f + Random::Rand() % 10);
+
+            CreateParticle(BITMAP_SMOKE + 4, c->Object.Position, c->Object.Angle, c->Object.Light, 1, 5.0f);
+            CreateParticle(BITMAP_SMOKE + 4, c->Object.Position, c->Object.Angle, c->Object.Light, 1, 5.0f);
+            CreateParticle(BITMAP_SMOKE + 4, c->Object.Position, c->Object.Angle, c->Object.Light, 1, 5.0f);
+
+            Vector(c->Object.Position[0], c->Object.Position[1], c->Object.Position[2] + 120.0f, vPos);
+            CreateJoint(BITMAP_JOINT_THUNDER, c->Object.Position, vPos, c->Object.Angle, 17);
+            CreateJoint(BITMAP_JOINT_THUNDER, c->Object.Position, vPos, c->Object.Angle, 17);
+            CreateJoint(BITMAP_JOINT_THUNDER, c->Object.Position, vPos, c->Object.Angle, 17);
+            CreateJoint(BITMAP_JOINT_THUNDER, c->Object.Position, vPos, c->Object.Angle, 17);
+        }
+    }
+
+    if (NextCheck)
+        m_iCheckTime++;
+}
+
+bool CDirection::MoveCreatedMonster(int Index, int x, int y, float Angle, int Speed)
+{
+    CHARACTER* c = nullptr;
+    bool bNext = false;
+
+    c = FindLiveCharacterByKey(Index + NUMOFMON);
+    if (c == nullptr)
+        return false;
+
+    int PresentX = (int)(c->Object.Position[0]) / TERRAIN_SCALE;
+    int PresentY = (int)(c->Object.Position[1]) / TERRAIN_SCALE;
+
+    if (PresentX == x && PresentY == y)
+        bNext = true;
+
+    if (!bNext)
+    {
+        if (stl_Monster[Index].m_bAngleCheck)
+        {
+            // The monster turns towards its target first. When it's aligned, its heading is exactly the direction
+            // to the target, so that it arrives at the target tile at any frame rate.
+            const float targetAngle = CalculateAngle(c, x, y, Angle);
+            const float turnStep = GameLogic::Cinematic::kMonsterTurnStepDegrees * FPS_ANIMATION_FACTOR;
+            if (!GameLogic::Cinematic::TurnTowards(c->Object.Angle[2], targetAngle, turnStep))
+            {
+                c->Blood = false;
+                SetAction(&c->Object, MONSTER01_STOP1);
+                return false;
+            }
+
+            stl_Monster[Index].m_bAngleCheck = false;
+        }
+
+        c->Blood = true;
+        c->MoveSpeed = Speed;
+        SetAction(&c->Object, MONSTER01_WALK);
+        MoveCharacterPosition(c);
+    }
+    else
+    {
+        c->Object.Position[0] = (float)(x * TERRAIN_SCALE) + 0.5f * TERRAIN_SCALE;
+        c->Object.Position[1] = (float)(y * TERRAIN_SCALE) + 0.5f * TERRAIN_SCALE;
+
+        stl_Monster[Index].m_bAngleCheck = true;
+        SetAction(&c->Object, MONSTER01_STOP1);
+        return true;
+    }
+
+    return false;
+}
+
+bool CDirection::ActionCreatedMonster(int Index, int Action, int Count, bool TankerAttack, bool NextCheck)
+{
+    CHARACTER* c = nullptr;
+    bool bNext = false;
+
+    c = FindLiveCharacterByKey(Index + NUMOFMON);
+    if (c == nullptr)
+        return false;
+
+    if (stl_Monster[Index].m_iActionCheck == Count)
+        bNext = true;
+
+    if (!bNext)
+    {
+        if (c->Object.CurrentAction != Action)
+        {
+            c->Object.CurrentAction = Action;
+            c->Object.AnimationFrame = 0.0f;
+            stl_Monster[Index].m_iActionCheck++;
+
+            if (TankerAttack)
+                CreateEffect(MODEL_ARROW_TANKER, c->Object.Position, c->Object.Angle, c->Object.Light, 1, &c->Object,
+                             c->Object.PKKey);
+        }
+    }
+    else
+    {
+        if (NextCheck)
+        {
+            stl_Monster[Index].m_iActionCheck = 0;
+            m_iCheckTime++;
+        }
+
+        if (c->Object.AnimationFrame >= 8.0f)
+            return true;
+    }
+
+    return false;
+}
+
+namespace
+{
+// The hero's fall at the end of the Maya battle, per frame at the 25 fps reference (docs/adr/0001).
+constexpr float FallGravityStep = 1.5f; // how much faster the hero falls each frame
+constexpr float FallMaxGravity = 150.0f;
+constexpr float FallPitchStep = 2.f; // degrees the hero tips forward each frame
+constexpr float FallMaxPitch = -90.0f;
+// Up to this speed the fall has just begun, and its heading is taken from the hero.
+constexpr float FallStartGravity = 2.f;
+} // namespace
+
+void CDirection::HeroFallingDownDirection()
+{
+    if (!m_bDownHero)
+        return;
+
+    OBJECT& hero = Hero->Object;
+    hero.Gravity = std::min(hero.Gravity + FallGravityStep * FPS_ANIMATION_FACTOR, FallMaxGravity);
+    hero.Angle[0] = std::max(hero.Angle[0] - FallPitchStep * FPS_ANIMATION_FACTOR, FallMaxPitch);
+    hero.m_bActionStart = true;
+    hero.Direction[1] += hero.Direction[0] * FPS_ANIMATION_FACTOR;
+
+    if (hero.Gravity <= FallStartGravity)
+        m_AngleY = hero.Angle[2];
+
+    hero.Angle[2] = m_AngleY;
+    hero.Position[2] -= hero.Gravity * FPS_ANIMATION_FACTOR;
+
+    FaillingEffect();
+}
+
+void CDirection::FaillingEffect()
+{
+    vec3_t Pos, Light;
+    float Scale = 1.3f + Random::Rand() % 10 / 30.0f;
+    Vector(0.05f, 0.05f, 0.08f, Light);
+
+    Pos[0] = Hero->Object.Position[0] + (float)(Random::Rand() % 20 - 10) * 70.0f;
+    Pos[1] = Hero->Object.Position[1] + (float)(Random::Rand() % 20 - 10) * 70.0f;
+    Pos[2] = Hero->Object.Position[2] - Random::Rand() % 200 - 500.0f;
+
+    CreateParticleFpsChecked(BITMAP_CLOUD, Pos, Hero->Object.Angle, Light, 13, Scale);
+
+    Pos[0] = Hero->Object.Position[0] + (float)(Random::Rand() % 20 - 10) * 70.0f;
+    Pos[1] = Hero->Object.Position[1] + (float)(Random::Rand() % 20 - 10) * 70.0f;
+    Pos[2] = Hero->Object.Position[2] - Random::Rand() % 200 - 500.0f;
+
+    Vector(0.05f, 0.05f, 0.05f, Light);
+    CreateParticleFpsChecked(BITMAP_CLOUD, Pos, Hero->Object.Angle, Light, 13, Scale);
+}
+
+void CDirection::HeroFallingDownInit()
+{
+    if (!m_bDownHero)
+    {
+        Hero->Object.m_bActionStart = false;
+        Hero->Object.Gravity = 0.0f;
+        // Upright, with the slope lean and a nod's bow taken off too (they are part of the pitch), so they don't come
+        // back as a tilt when they ease out on the new map.
+        Hero->Object.Angle[0] = 0.0f;
+        Hero->Motion.SlopePitch = 0.f;
+        Hero->Motion.NodBowApplied = 0.f;
+    }
+}
+
+void CDirection::CameraLevelUp()
+{
+    if (m_CameraLevel < 4)
+        m_CameraLevel++;
+}
+
+void CDirection::SetNextDirectionPosition(int x, int y, int z, float Speed)
+{
+    m_iCheckTime = 0;
+    m_bCameraCheck = true;
+    m_bStateCheck = true;
+    m_fCameraSpeed = Speed;
+
+    float fx = (float)(x * TERRAIN_SCALE) + 0.5f * TERRAIN_SCALE;
+    float fy = (float)(y * TERRAIN_SCALE) + 0.5f * TERRAIN_SCALE;
+    float fz = (float)(z * TERRAIN_SCALE) + 0.5f * TERRAIN_SCALE;
+
+    Vector(fx, fy, fz, m_v2ndPosition);
+    m_iTimeSchedule++;
+}
+
+bool CDirection::GetTimeCheck(int DelayTime)
+{
+    int PresentTime = WorldTime;
+
+    if (m_bTimeCheck)
+    {
+        m_iBackupTime = PresentTime;
+        m_bTimeCheck = false;
+    }
+
+    if (m_iBackupTime + DelayTime <= PresentTime)
+    {
+        m_bTimeCheck = true;
+        m_iCheckTime++;
+        return true;
+    }
+    return false;
+}

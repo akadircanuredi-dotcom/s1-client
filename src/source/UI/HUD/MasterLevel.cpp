@@ -1,0 +1,1035 @@
+﻿#include "stdafx.h"
+#include "App/Platform/Windows/Winmain.h"
+#include "Render/Textures/ZzzTexture.h"
+#include "GameLogic/Items/CSItemOption.h"
+#include "UI/Social/SocialWindowBase.h"
+#include "UI/Core/WindowSystem.h"
+#include "UI/RmlBridge/RmlPointer.h"
+#include "UI/HUD/MasterLevel.h"
+#include "UI/HUD/Skills/MasterSkillTreeLayout.h"
+#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "I18N/All.h"
+
+#include "Audio/DSPlaySound.h"
+#include "Engine/Object/WasdMovement.h"
+#include "UI/Dialogs/CommonMessageBox.h"
+#include "GameLogic/Skills/SkillManager.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "UI/Scaling/UITransform.h"
+
+#include "Core/Utilities/StringUtils.h"
+#include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlNativeTextSize.h"
+#include "UI/RmlBridge/RmlTheme.h"
+#include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/RmlBridge/RmlTooltip.h"
+#include "UI/Tooltip/LegacyTextListTooltip.h"
+#include "Data/GameData/SkillData/MasterSkillDatabase.h"
+#include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
+#include "GameLogic/Skills/MasterSkillLevels.h"
+#include <RmlUi/Core/ElementDocument.h>
+
+// The class name and, per category column, the format of the points spent in that column.
+struct MasterTreeHeaderTexts
+{
+    const wchar_t* const* className;
+    const wchar_t* const* categoryPoints[MAX_MASTER_SKILL_CATEGORY];
+};
+
+namespace
+{
+    // Distinct Tooltip::Owner tokens: each hint hides only itself, so whichever of the three is
+    // re-shown this frame is never clobbered by another's Hide().
+    const int kNodeHintOwner = 0;
+    const int kExperienceHintOwner = 0;
+
+    // Where the original anchored its hints, reference px: the node hint under the icon's left
+    // edge (above it for the lower ranks), the EXP hint under the label.
+    constexpr int kIconOffsetX = 8;
+    constexpr int kNodeHintBelowIcon = 33;
+    constexpr int kNodeHintFlipTop = 300;
+    // From the experience area's top left: the original's (466, 26) against its (458, 11).
+    constexpr float kExperienceHintX = 8.0f;
+    constexpr float kExperienceHintY = 15.0f;
+
+    // Per class family: the master class's name and the category columns' point formats, left to right.
+    const MasterTreeHeaderTexts kWizardHeaderTexts = {
+        &I18N::Game::GrandMaster, {&I18N::Game::PeaceD, &I18N::Game::WisdomD, &I18N::Game::OvercomeD}};
+    const MasterTreeHeaderTexts kKnightHeaderTexts = {
+        &I18N::Game::BladeMaster, {&I18N::Game::ProtectionD, &I18N::Game::BraveryD, &I18N::Game::AngerD}};
+    const MasterTreeHeaderTexts kElfHeaderTexts = {
+        &I18N::Game::HighElf, {&I18N::Game::BlessingD, &I18N::Game::SalvationD, &I18N::Game::StormD}};
+    const MasterTreeHeaderTexts kDarkHeaderTexts = {
+        &I18N::Game::DualMaster, {&I18N::Game::SolidityD, &I18N::Game::FightingSpiritD, &I18N::Game::UltimatumD}};
+    const MasterTreeHeaderTexts kDarkLordHeaderTexts = {
+        &I18N::Game::LordEmperor, {&I18N::Game::DeterminationD, &I18N::Game::JusticeD, &I18N::Game::ConquerD}};
+    const MasterTreeHeaderTexts kSummonerHeaderTexts = {
+        &I18N::Game::DimensionMaster, {&I18N::Game::GuardianD, &I18N::Game::ChaosD, &I18N::Game::HonorD}};
+    const MasterTreeHeaderTexts kRageFighterHeaderTexts = {
+        &I18N::Game::FistMaster, {&I18N::Game::WillpowerD, &I18N::Game::DeterminationD, &I18N::Game::DestructionD}};
+
+    // Null for a class without a master skill tree.
+    const MasterTreeHeaderTexts* GetHeaderTexts(CLASS_TYPE Class)
+    {
+        switch (Class)
+        {
+        case CLASS_WIZARD:
+        case CLASS_SOULMASTER:
+        case CLASS_GRANDMASTER:
+            return &kWizardHeaderTexts;
+        case CLASS_KNIGHT:
+        case CLASS_BLADEKNIGHT:
+        case CLASS_BLADEMASTER:
+            return &kKnightHeaderTexts;
+        case CLASS_ELF:
+        case CLASS_MUSEELF:
+        case CLASS_HIGHELF:
+            return &kElfHeaderTexts;
+        case CLASS_DARK:
+        case CLASS_DUELMASTER:
+            return &kDarkHeaderTexts;
+        case CLASS_DARK_LORD:
+        case CLASS_LORDEMPEROR:
+            return &kDarkLordHeaderTexts;
+        case CLASS_SUMMONER:
+        case CLASS_BLOODYSUMMONER:
+        case CLASS_DIMENSIONMASTER:
+            return &kSummonerHeaderTexts;
+        case CLASS_RAGEFIGHTER:
+        case CLASS_TEMPLENIGHT:
+            return &kRageFighterHeaderTexts;
+        default:
+            return nullptr;
+        }
+    }
+
+    template <typename Model>
+    void SyncString(RmlModelBinder<Model>& binder, Rml::String Model::* field, const char* name, Rml::String value)
+    {
+        Model& model = binder.GetModel();
+        if (model.*field == value)
+            return;
+        model.*field = std::move(value);
+        binder.MarkDirty(name);
+    }
+
+    template <typename Model>
+    void SyncFloat(RmlModelBinder<Model>& binder, float Model::* field, const char* name, float value)
+    {
+        Model& model = binder.GetModel();
+        if (model.*field == value)
+            return;
+        model.*field = value;
+        binder.MarkDirty(name);
+    }
+}
+
+
+mu::ui::window::CMasterLevel::CMasterLevel()
+{
+    m_pNewUIMng = nullptr;
+    this->ConsumePoint = 0;
+    this->CurSkillID = 0;
+    this->classCode = MASTER_SKILL_TREE_CLASS_NONE;
+    this->HeaderTexts = nullptr;
+    this->InitMasterSkillPoint();
+    this->ClearSkillTreeData();
+    this->ClearSkillTooltipData();
+}
+
+mu::ui::window::CMasterLevel::~CMasterLevel()
+{
+    this->Release();
+}
+
+BYTE mu::ui::window::CMasterLevel::GetConsumePoint() const
+{
+    return this->ConsumePoint;
+}
+
+int mu::ui::window::CMasterLevel::GetCurSkillID() const
+{
+    return this->CurSkillID;
+}
+
+bool mu::ui::window::CMasterLevel::Create(CManager* pNewUIMng)
+{
+    if (nullptr == pNewUIMng)
+        return false;
+
+    m_pNewUIMng = pNewUIMng;
+    m_pNewUIMng->AddUIObj(mu::ui::window::INTERFACE_MASTER_LEVEL, this);
+
+
+    this->LoadImages();
+
+    BuildRmlUi();
+
+    return true;
+}
+
+void mu::ui::window::CMasterLevel::Release()
+{
+    this->ClearSkillTreeData();
+    this->ClearSkillTooltipData();
+    if (m_pNewUIMng)
+    {
+        m_pNewUIMng->RemoveUIObj(this);
+        m_pNewUIMng = nullptr;
+    }
+
+    m_RmlView.Release();
+    m_RmlBgView.Release();
+}
+
+// Every class's tree and tooltips: they load before the window exists.
+static std::vector<Data::Skills::MasterTreeNode> g_TreeNodes;
+static std::vector<Data::Skills::MasterSkillTooltip> g_Tooltips;
+
+// Formats a tooltip text of the data, whose conversions may not match the values passed: cut at the buffer's end.
+template <size_t N, typename... Args>
+static void FormatTooltipText(wchar_t (&buffer)[N], const std::wstring& format, Args... args)
+{
+#ifdef _MSC_VER
+    _snwprintf_s(buffer, N, _TRUNCATE, format.c_str(), args...);
+#else
+    std::swprintf(buffer, N, format.c_str(), args...);
+#endif
+}
+
+void mu::ui::window::CMasterLevel::SetTreeData(std::vector<Data::Skills::MasterTreeNode> nodes,
+                                               std::vector<Data::Skills::MasterSkillTooltip> tooltips)
+{
+    g_TreeNodes = std::move(nodes);
+    g_Tooltips = std::move(tooltips);
+}
+
+void mu::ui::window::CMasterLevel::InitMasterSkillPoint()
+{
+    for (int i = 0; i < 3; i++)
+    {
+        this->CategoryPoint[i] = 0;
+        for (int k = 0; k < 10; k++)
+        {
+            this->skillPoint[i][k] = 0;
+        }
+    }
+}
+
+void mu::ui::window::CMasterLevel::SetMasterType(CLASS_TYPE Class)
+{
+    switch (Class)
+    {
+    case CLASS_GRANDMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_GRANDMASTER;
+        break;
+    case CLASS_BLADEMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_BLADEMASTER;
+        break;
+    case CLASS_HIGHELF:
+        this->classCode = MASTER_SKILL_TREE_CLASS_HIGHELF;
+        break;
+    case CLASS_DUELMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_DUELMASTER;
+        break;
+    case CLASS_LORDEMPEROR:
+        this->classCode = MASTER_SKILL_TREE_CLASS_LORDEMPEROR;
+        break;
+    case CLASS_DIMENSIONMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_DIMENSIONMASTER;
+        break;
+    case CLASS_TEMPLENIGHT:
+        this->classCode = MASTER_SKILL_TREE_CLASS_TEMPLEKNIGHT;
+        break;
+    default:
+        break;
+    }
+
+    this->SetMasterSkillTreeData();
+
+    this->SetMasterSkillToolTipData();
+
+    // A class without a master skill tree keeps the current texts.
+    const MasterTreeHeaderTexts* headerTexts = GetHeaderTexts(Class);
+    if (headerTexts == nullptr)
+        return;
+
+    this->HeaderTexts = headerTexts;
+}
+
+void mu::ui::window::CMasterLevel::SetMasterSkillTreeData()
+{
+    this->ClearSkillTreeData();
+
+    for (const Data::Skills::MasterTreeNode& node : g_TreeNodes)
+    {
+        if ((this->classCode & node.classes) == 0)
+        {
+            continue;
+        }
+
+        _MASTER_SKILLTREE_DATA data{};
+        data.Index = static_cast<WORD>(node.index);
+        data.ClassCode = node.classes;
+        data.Group = static_cast<BYTE>(node.column);
+        data.RequiredPoints = static_cast<BYTE>(node.requiredPoints);
+        data.MaxLevel = static_cast<BYTE>(node.maxLevel);
+        data.ArrowDirection = static_cast<BYTE>(node.arrow);
+        for (int i = 0; i < MAX_MASTER_SKILL_REQUIRES; i++)
+        {
+            data.RequireSkill[i] = static_cast<ActionSkillType>(node.requiredSkills[i]);
+        }
+        data.Skill = static_cast<ActionSkillType>(node.skill);
+        data.DefValue = node.defaultValue;
+
+        this->map_masterData.emplace(static_cast<BYTE>(node.index), data);
+    }
+}
+
+void mu::ui::window::CMasterLevel::SetMasterSkillToolTipData()
+{
+    this->ClearSkillTooltipData();
+
+    const std::string locale = I18N::GetCurrentLocale();
+    for (const Data::Skills::MasterSkillTooltip& tooltip : g_Tooltips)
+    {
+        if ((this->classCode & tooltip.classes) == 0)
+        {
+            continue;
+        }
+
+        const auto text = [&](Data::Skills::MasterTooltipText which)
+        { return StringUtils::NarrowToWide(tooltip.Text(which).Get(locale)); };
+        using Text = Data::Skills::MasterTooltipText;
+        this->map_masterSkillToolTip.emplace(
+            static_cast<ActionSkillType>(tooltip.skill),
+            _MASTER_SKILL_TOOLTIP{text(Text::LevelLine), text(Text::Effect), text(Text::PointsLine),
+                                  text(Text::BrandRequirement), text(Text::RankRequirement),
+                                  text(Text::FirstSkillRequirement), text(Text::SecondSkillRequirement)});
+    }
+}
+
+bool mu::ui::window::CMasterLevel::SetMasterSkillTreeInfo(int index, BYTE skillLevel, float value, float nextvalue)
+{
+    const auto it = this->map_masterData.find(index);
+
+    if (it == this->map_masterData.end())
+    {
+        return false;
+    }
+
+    const CSkillTreeInfo skillInfo = { skillLevel, value, nextvalue };
+    g_MasterSkillLevels.Set(it->second.Skill, skillInfo);
+
+    this->CategoryPoint[it->second.Group] += skillLevel;
+
+    return true;
+}
+
+int mu::ui::window::CMasterLevel::SetDivideString(wchar_t* text, int isItemTollTip, int TextNum, int iTextColor, int iTextBold, bool isPercent)
+{
+    if (text == nullptr)
+    {
+        return TextNum;
+    }
+
+    constexpr wchar_t alpszDst[10][256] = {};
+
+    int  nLine = 0;
+
+    if (isItemTollTip == 0)
+    {
+        nLine = DivideStringByPixel((LPTSTR)alpszDst, 10, 256, text, 150, true, 35);
+    }
+    else if (isItemTollTip == 1)
+    {
+        nLine = DivideStringByPixel((LPTSTR)alpszDst, 10, 256, text, 200, true, 35);
+    }
+
+    for (int i = 0; i < nLine; i++)
+    {
+        TextListColor[TextNum] = iTextColor;
+
+        TextBold[TextNum] = iTextBold;
+
+        std::wstring cText = alpszDst[i];
+
+        if (isPercent)
+        {
+            for (int j = cText.find(L"%", 0); j != -1; j = cText.find(L"%", j + 2))
+            {
+                cText.insert(j, L"%");
+            }
+        }
+
+        mu_swprintf(TextList[TextNum], cText.c_str());
+
+        TextNum++;
+    }
+
+    return TextNum;
+}
+
+bool mu::ui::window::CMasterLevel::Render()
+{
+    // Nothing native left: the background, the nodes, the header and the close button are all
+    // RmlUi (master_level.rml). Kept because CObject requires the override.
+    return true;
+}
+
+bool mu::ui::window::CMasterLevel::Update()
+{
+    SyncRmlModel();
+    return true;
+}
+
+bool mu::ui::window::CMasterLevel::UpdateMouseEvent()
+{
+    // Node presses, hints and the close button are RmlUi events; over the tree (#panel takes the
+    // pointer), a click never reaches a window or the world underneath.
+    return !UI::RmlBridge::IsPointerOver(m_RmlView.Document());
+}
+
+bool mu::ui::window::CMasterLevel::UpdateKeyEvent()
+{
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false ||
+        mu::ui::window::IsPress(VK_ESCAPE) == false &&
+            (!Engine::Characters::WasdLetterHotkeyAllowedNow() || mu::ui::window::IsPress('A') == false))
+    {
+        return true;
+    }
+
+    g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MASTER_LEVEL);
+
+    PlayBuffer(SOUND_CLICK01);
+
+    return false;
+}
+
+float mu::ui::window::CMasterLevel::GetLayerDepth()
+{
+    return 10.1000004;
+}
+
+void mu::ui::window::CMasterLevel::LoadImages()
+{
+    // The tree itself draws from RmlUi spritesheets over the same files (master_level.rcss); the
+    // two icon atlases stay loaded for the HUD skill slots and the MU Helper, which still draw
+    // master skill icons natively from these slots.
+    LoadBitmap(L"Interface\\new_Master_Icon.jpg", IMAGE_MASTER_INTERFACE + 2, GL_LINEAR, GL_CLAMP, true, false);
+    LoadBitmap(L"Interface\\new_Master_Non_Icon.jpg", IMAGE_MASTER_INTERFACE + 3, GL_LINEAR);
+}
+
+void mu::ui::window::CMasterLevel::UnloadImages()
+{
+    DeleteBitmap(IMAGE_MASTER_INTERFACE + 2, false);
+    DeleteBitmap(IMAGE_MASTER_INTERFACE + 3, false);
+}
+
+void mu::ui::window::CMasterLevel::BindRmlModel(Rml::DataModelConstructor& c, MasterLevelRmlModel& model)
+{
+    c.Bind("text_px", &model.textPx);
+
+    c.Bind("class_name_text", &model.classNameText);
+    c.Bind("close_hint", &model.closeHint);
+    c.Bind("master_level_text", &model.masterLevelText);
+    c.Bind("level_point_text", &model.levelPointText);
+    c.Bind("experience_text", &model.experienceText);
+    c.Bind("column_text_0", &model.columnText0);
+    c.Bind("column_text_1", &model.columnText1);
+    c.Bind("column_text_2", &model.columnText2);
+
+    auto node = c.RegisterStruct<MasterLevelNodeEntry>();
+    node.RegisterMember("id", &MasterLevelNodeEntry::id);
+    node.RegisterMember("column", &MasterLevelNodeEntry::column);
+    node.RegisterMember("slot", &MasterLevelNodeEntry::slot);
+    node.RegisterMember("rank", &MasterLevelNodeEntry::rank);
+    node.RegisterMember("icon", &MasterLevelNodeEntry::icon);
+    node.RegisterMember("usable", &MasterLevelNodeEntry::usable);
+    node.RegisterMember("arrow", &MasterLevelNodeEntry::arrow);
+    node.RegisterMember("level_text", &MasterLevelNodeEntry::levelText);
+    c.RegisterArray<std::vector<MasterLevelNodeEntry>>();
+    c.Bind("nodes", &model.nodes);
+
+    // Only recorded here and acted on in Update(): the press opens a modal dialog, which
+    // must not happen inside this document's own event dispatch.
+    c.BindEventCallback("master_node_press",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                                m_PressedNodeId = arguments[0].Get<int>(-1);
+                        });
+    c.BindEventCallback("master_node_hover",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                                m_HoveredNodeId = arguments[0].Get<int>(-1);
+                        });
+    c.BindEventCallback("master_experience_hover",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+                        {
+                            if (arguments.size() == 1)
+                                m_bExperienceHovered = arguments[0].Get<int>(0) != 0;
+                        });
+    c.BindEventCallback("master_close", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MASTER_LEVEL); });
+}
+
+void mu::ui::window::CMasterLevel::BuildRmlUi()
+{
+    m_RmlView.Ensure();
+    m_RmlBgView.Ensure();
+}
+
+void mu::ui::window::CMasterLevel::SyncRmlModel()
+{
+    BuildRmlUi();
+    if (!m_RmlView.Document())
+        return;
+
+    const bool visible = IsVisible();
+    const bool wasVisible = m_RmlView.Document()->IsVisible();
+    // Show() pulls the tree to the front of the main context, above the HUD documents it covers,
+    // as the original drew it over them.
+    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), visible);
+    SyncBackgroundVisibility(visible);
+
+    if (!visible)
+    {
+        if (wasVisible)
+            ResetHints();
+        return;
+    }
+
+    SyncTransform();
+    SyncHeaderTexts();
+    RebuildNodeModel();
+
+    if (m_PressedNodeId >= 0)
+    {
+        const int nodeId = m_PressedNodeId;
+        m_PressedNodeId = -1;
+        OnNodePressed(nodeId);
+    }
+
+    SyncHints();
+}
+
+void mu::ui::window::CMasterLevel::SyncBackgroundVisibility(bool visible)
+{
+    if (m_RmlBgView.Document() == nullptr || m_RmlBgView.Document()->IsVisible() == visible)
+        return;
+
+    if (!visible)
+    {
+        m_RmlBgView.Document()->Hide();
+        return;
+    }
+
+    // Behind every other background document: the bottom HUD's own art draws over this black.
+    m_RmlBgView.Document()->Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
+    m_RmlBgView.Document()->PushToBack();
+}
+
+void mu::ui::window::CMasterLevel::SyncTransform()
+{
+    UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
+}
+
+void mu::ui::window::CMasterLevel::SyncHeaderTexts()
+{
+    wchar_t buffer[256] = {};
+
+    const wchar_t* className = this->HeaderTexts != nullptr ? *this->HeaderTexts->className : L"";
+    SyncString(m_RmlView.Binder(), &MasterLevelRmlModel::classNameText, "class_name_text",
+               StringUtils::WideToNarrow(className));
+    SyncString(m_RmlView.Binder(), &MasterLevelRmlModel::closeHint, "close_hint",
+               StringUtils::WideToNarrow(I18N::Game::Close388));
+
+    mu_swprintf(buffer, I18N::Game::MasterLevelD, Master_Level_Data.nMLevel);
+    SyncString(m_RmlView.Binder(), &MasterLevelRmlModel::masterLevelText, "master_level_text",
+               StringUtils::WideToNarrow(buffer));
+
+    mu_swprintf(buffer, I18N::Game::LevelPointD, Master_Level_Data.nMLevelUpMPoint);
+    SyncString(m_RmlView.Binder(), &MasterLevelRmlModel::levelPointText, "level_point_text",
+               StringUtils::WideToNarrow(buffer));
+
+    Rml::String experienceText;
+    if (Master_Level_Data.lNext_MasterLevel_Experince != 0)
+    {
+        const double percent = UI::Skills::MasterTree::ExperiencePercent(
+            {Master_Level_Data.nMLevel, Master_Level_Data.lMasterLevel_Experince,
+             Master_Level_Data.lNext_MasterLevel_Experince});
+        mu_swprintf(buffer, I18N::Game::EXP62f, percent);
+        experienceText = StringUtils::WideToNarrow(buffer);
+    }
+    SyncString(m_RmlView.Binder(), &MasterLevelRmlModel::experienceText, "experience_text", std::move(experienceText));
+
+    Rml::String MasterLevelRmlModel::* const columnFields[MAX_MASTER_SKILL_CATEGORY] = {
+        &MasterLevelRmlModel::columnText0, &MasterLevelRmlModel::columnText1, &MasterLevelRmlModel::columnText2};
+    const char* const columnNames[MAX_MASTER_SKILL_CATEGORY] = {"column_text_0", "column_text_1", "column_text_2"};
+    for (int column = 0; column < MAX_MASTER_SKILL_CATEGORY; ++column)
+    {
+        const wchar_t* pointsFormat = this->HeaderTexts != nullptr ? *this->HeaderTexts->categoryPoints[column] : L"";
+        mu_swprintf(buffer, pointsFormat, this->CategoryPoint[column]);
+        SyncString(m_RmlView.Binder(), columnFields[column], columnNames[column], StringUtils::WideToNarrow(buffer));
+    }
+}
+
+void mu::ui::window::CMasterLevel::RebuildNodeModel()
+{
+    MasterLevelRmlModel& model = m_RmlView.GetModel();
+
+    std::vector<MasterLevelNodeEntry> nodes;
+    nodes.reserve(this->map_masterData.size());
+
+    // In tree order, as native drew them: IsNodeUsable()'s rank check reads the levels the
+    // previous ranks recorded on the way (CheckRankPoint()), and later nodes paint over the arrows
+    // of earlier ones.
+    for (const auto& [treeIndex, skillData] : this->map_masterData)
+    {
+        if (skillData.Group >= MAX_MASTER_SKILL_CATEGORY)
+            continue;
+
+        const Data::Skills::MasterSkillDefinition& master = g_MasterSkillDatabase.Get(skillData.Skill);
+        const bool usable = IsNodeUsable(skillData);
+
+        MasterLevelNodeEntry entry;
+        entry.id = treeIndex;
+        entry.column = skillData.Group;
+        entry.slot = UI::Skills::MasterTree::SlotInRank(skillData.Index);
+        entry.rank = master.rank;
+        entry.icon = "image(" + UI::Skills::MasterTree::IconSpriteName(master.magicIcon, usable) + ")";
+        entry.usable = usable;
+        entry.arrow = skillData.ArrowDirection;
+        entry.levelText = std::to_string(g_MasterSkillLevels.Get(skillData.Skill).GetSkillLevel());
+        nodes.push_back(std::move(entry));
+    }
+
+    // Only publish a genuine change: the tree is static until a point is spent or equipment
+    // changes, and marking the array dirty re-runs every node's bindings.
+    const bool changed = nodes.size() != model.nodes.size() ||
+                         !std::equal(nodes.begin(), nodes.end(), model.nodes.begin(),
+                                     [](const MasterLevelNodeEntry& a, const MasterLevelNodeEntry& b)
+                                     {
+                                         return a.id == b.id && a.column == b.column && a.slot == b.slot &&
+                                                a.rank == b.rank &&
+                                                a.icon == b.icon && a.usable == b.usable && a.arrow == b.arrow &&
+                                                a.levelText == b.levelText;
+                                     });
+    if (!changed)
+        return;
+
+    model.nodes = std::move(nodes);
+    m_RmlView.MarkDirty("nodes");
+}
+
+bool mu::ui::window::CMasterLevel::IsNodeUsable(const _MASTER_SKILLTREE_DATA& skillData)
+{
+    const auto skill = skillData.Skill;
+    const auto rank = static_cast<BYTE>(g_MasterSkillDatabase.Get(skill).rank);
+    const BYTE skillLevel = g_MasterSkillLevels.Get(skill).GetSkillLevel();
+
+    return this->CheckParentSkill(skillData) && this->CheckRankPoint(skillData.Group, rank, skillLevel) &&
+           this->CheckBeforeSkill(skill, skillLevel) && g_csItemOption.IsNonWeaponSkillOrIsSkillEquipped(skill);
+}
+
+void mu::ui::window::CMasterLevel::SyncHints()
+{
+    // Native showed no hint on the frame of a press.
+    const bool pressing = mu::ui::window::IsPress(VK_LBUTTON);
+
+    if (pressing || m_HoveredNodeId < 0 || !ShowNodeHint(m_HoveredNodeId))
+        UI::RmlBridge::Tooltip::Hide(&kNodeHintOwner);
+
+    if (!pressing && m_bExperienceHovered)
+        ShowExperienceHint();
+    else
+        UI::RmlBridge::Tooltip::Hide(&kExperienceHintOwner);
+}
+
+void mu::ui::window::CMasterLevel::ResetHints()
+{
+    // A document hidden under the pointer sends no mouseout.
+    m_HoveredNodeId = -1;
+    m_PressedNodeId = -1;
+    m_bExperienceHovered = false;
+    UI::RmlBridge::Tooltip::Hide(&kNodeHintOwner);
+    UI::RmlBridge::Tooltip::Hide(&kExperienceHintOwner);
+}
+
+void mu::ui::window::CMasterLevel::ShowExperienceHint()
+{
+    TextList[0][0] = 0;
+    TextBold[0] = 0;
+    TextListColor[0] = 0;
+    mu_swprintf(TextList[0], L"%I64d / %I64d", Master_Level_Data.lMasterLevel_Experince,
+                Master_Level_Data.lNext_MasterLevel_Experince);
+
+    Rml::Element* area = m_RmlView.Document() ? m_RmlView.Document()->GetElementById("experience_area") : nullptr;
+    Rml::Vector2f origin;
+    if (area == nullptr || !UI::RmlBridge::DrawnTopLeft(*area, origin))
+        return;
+    const float scale = UI::RmlBridge::DrawnScale(*area);
+    UI::Tooltip::ShowLegacyTextList(1, origin.x + kExperienceHintX * scale, origin.y + kExperienceHintY * scale,
+                                    UI::Tooltip::Placement::Below, &kExperienceHintOwner);
+}
+
+bool mu::ui::window::CMasterLevel::ShowNodeHint(int nodeId)
+{
+    const auto it = this->map_masterData.find(static_cast<BYTE>(nodeId));
+    if (it == this->map_masterData.end() || it->second.Group >= MAX_MASTER_SKILL_CATEGORY)
+        return false;
+
+    const auto tooltip = this->map_masterSkillToolTip.find(it->second.Skill);
+    if (tooltip == this->map_masterSkillToolTip.end())
+        return false;
+
+    const int lineCount = this->BuildNodeHintLines(it->second, tooltip->second);
+
+    // The theme places the node: the hint hangs from the hovered one's drawn box, and goes above
+    // it in the tree's lower part.
+    Rml::ElementDocument* document = m_RmlView.Document();
+    Rml::Element* node = document ? document->GetElementById("node_" + std::to_string(nodeId)) : nullptr;
+    Rml::Element* panel = document ? document->GetElementById("panel") : nullptr;
+    Rml::Vector2f nodeOrigin, panelOrigin;
+    if (node == nullptr || panel == nullptr || !UI::RmlBridge::DrawnTopLeft(*node, nodeOrigin) ||
+        !UI::RmlBridge::DrawnTopLeft(*panel, panelOrigin))
+        return false;
+    const float scale = UI::RmlBridge::DrawnScale(*node);
+    const bool lowerPart = scale > 0.f && (nodeOrigin.y - panelOrigin.y) / scale > kNodeHintFlipTop;
+    UI::Tooltip::ShowLegacyTextList(lineCount, nodeOrigin.x + kIconOffsetX * scale,
+                                    nodeOrigin.y + kNodeHintBelowIcon * scale,
+                                    lowerPart ? UI::Tooltip::Placement::Above : UI::Tooltip::Placement::Below,
+                                    &kNodeHintOwner);
+    return true;
+}
+
+int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DATA& skillData,
+                                                     const _MASTER_SKILL_TOOLTIP& tooltip)
+{
+    const auto Skill = skillData.Skill;
+    const auto rank = static_cast<BYTE>(g_MasterSkillDatabase.Get(Skill).rank);
+
+    auto skillInfo = g_MasterSkillLevels.Get(Skill);
+    const auto skillLevel = skillInfo.GetSkillLevel();
+    auto skillValue = skillInfo.GetSkillValue();
+    const auto skillNextValue = skillInfo.GetSkillNextValue();
+
+    for (int i = 0; i < 30; i++)
+    {
+        TextList[i][0] = 0;
+    }
+
+    memset(TextBold, 0, sizeof(TextBold));
+
+    for (int i = 0; i < 30; i++)
+    {
+        TextListColor[i] = i == 0 ? TEXT_COLOR_YELLOW : TEXT_COLOR_WHITE;
+    }
+
+    int lineCount = 0;
+
+    mu_swprintf(TextList[lineCount], L"%ls", g_SkillDatabase.Get(Skill).Name);
+
+    TextBold[lineCount] = true;
+
+    lineCount++;
+
+    FormatTooltipText(TextList[lineCount], tooltip.Info1, rank, skillLevel, skillData.MaxLevel);
+
+    lineCount++;
+
+    wchar_t buffer[512] = {};
+
+    if (skillData.DefValue == -1.0f)
+    {
+        FormatTooltipText(buffer, tooltip.Info2);
+    }
+    else
+    {
+        FormatTooltipText(buffer, tooltip.Info2, skillLevel != 0 ? skillValue : skillData.DefValue);
+    }
+
+    lineCount = this->SetDivideString(buffer, 0, lineCount, 0, 0, true);
+
+    if (skillLevel != 0 && skillLevel < skillData.MaxLevel)
+    {
+        mu_swprintf(buffer, I18N::Game::NextLevel);
+
+        lineCount = this->SetDivideString(buffer, 0, lineCount, 4, 0, true);
+
+        TextBold[lineCount] = 1;
+
+        FormatTooltipText(buffer, tooltip.Info2, skillNextValue);
+
+        lineCount = this->SetDivideString(buffer, 0, lineCount, 0, 0, true);
+    }
+
+    if (skillLevel < skillData.MaxLevel)
+    {
+        mu_swprintf(buffer, I18N::Game::Requirements3329);
+
+        lineCount = this->SetDivideString(buffer, 0, lineCount, 1, 0, true);
+
+        TextBold[lineCount] = 1;
+
+        FormatTooltipText(buffer, tooltip.Info3, skillData.RequiredPoints);
+
+        if (skillData.RequiredPoints <= Master_Level_Data.nMLevelUpMPoint)
+        {
+            lineCount = this->SetDivideString(buffer, 0, lineCount, 0, 0, true);
+        }
+        else
+        {
+            lineCount = this->SetDivideString(buffer, 0, lineCount, 2, 0, true);
+        }
+    }
+
+    int iTextColor = this->CheckBeforeSkill(Skill, skillLevel) == true ? 0 : 2;
+
+    FormatTooltipText(buffer, tooltip.Info4);
+
+    lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
+
+    if (skillLevel < skillData.MaxLevel && rank != 1)
+    {
+        iTextColor = this->CheckRankPoint(skillData.Group, rank, skillLevel) == true ? 0 : 2;
+
+        FormatTooltipText(buffer, tooltip.Info5);
+
+        lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
+
+        for (int i = 0; i < MAX_MASTER_SKILL_REQUIRES; i++)
+        {
+            const auto RequireSkill = skillData.RequireSkill[i];
+
+            if (RequireSkill >= AT_SKILL_MASTER_BEGIN)
+            {
+                iTextColor = g_MasterSkillLevels.UnlocksNextRank(RequireSkill) ? 0 : 2;
+                FormatTooltipText(buffer, i == 0 ? tooltip.Info6 : tooltip.Info7);
+                lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
+            }
+        }
+    }
+
+    return lineCount;
+}
+
+void mu::ui::window::CMasterLevel::OnNodePressed(int nodeId)
+{
+    const auto it = this->map_masterData.find(static_cast<BYTE>(nodeId));
+    if (it == this->map_masterData.end())
+        return;
+
+    this->CheckAttributeArea(it->second);
+}
+
+bool mu::ui::window::CMasterLevel::CheckAttributeArea(const _MASTER_SKILLTREE_DATA& skillData)
+{
+    if (skillData.Group < 0 || skillData.Group >= 3)
+    {
+        return false;
+    }
+
+    const SKILL_ATTRIBUTE* lpskill = g_SkillDatabase.Find(skillData.Skill);
+
+    if (lpskill == nullptr)
+    {
+        return false;
+    }
+
+    const auto skillPoint = g_MasterSkillLevels.Get(skillData.Skill).GetSkillLevel();
+
+    PlayBuffer(SOUND_CLICK01);
+
+    if (!this->CheckSkillPoint(Master_Level_Data.nMLevelUpMPoint, skillData, skillPoint))
+    {
+        return true;
+    }
+
+    if (!g_csItemOption.IsNonWeaponSkillOrIsSkillEquipped(skillData.Skill))
+    {
+        mu::ui::window::CreateOkMessageBox(I18N::Game::YouNeedToWearTheRequiredEquipmentToLevelUpThisSkill);
+        return true;
+    }
+
+    if (!this->CheckParentSkill(skillData) ||
+        !this->CheckRankPoint(skillData.Group, static_cast<BYTE>(g_MasterSkillDatabase.Get(skillData.Skill).rank),
+                              skillPoint) ||
+        !this->CheckBeforeSkill(skillData.Skill, skillPoint))
+    {
+        mu::ui::window::CreateOkMessageBox(I18N::Game::YouMustMeetAllSkillRequirements);
+
+        return true;
+    }
+
+    this->ConsumePoint = skillData.RequiredPoints;
+    
+    this->CurSkillID = skillData.Skill;
+
+    wchar_t szMasterLevelText[256];
+    mu_swprintf(szMasterLevelText, I18N::Game::MasterLevelPointRequirementD, g_pMasterLevelInterface->GetConsumePoint());
+    mu::ui::window::GenericDialogConfig cfg;
+    cfg.showCancel = true;
+    cfg.lines = {
+        { I18N::Game::WouldYouLikeToStrengthenTheSkill, false },
+        { szMasterLevelText, false },
+    };
+    cfg.onPrimary = []
+    {
+        SocketClient->ToGameServer()->SendAddMasterSkillPoint(g_pMasterLevelInterface->GetCurSkillID());
+        MouseLButton = false;
+        MouseLButtonPop = false;
+        MouseLButtonPush = false;
+    };
+    cfg.onCancel = []
+    {
+        MouseLButton = false;
+        MouseLButtonPop = false;
+        MouseLButtonPush = false;
+    };
+    mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
+
+    MouseLButton = false;
+
+    MouseLButtonPop = false;
+
+    MouseLButtonPush = false;
+
+    return true;
+}
+
+bool mu::ui::window::CMasterLevel::CheckSkillPoint(WORD mLevelUpPoint, const _MASTER_SKILLTREE_DATA& skillData, BYTE skillLevel)
+{
+
+    if (skillLevel >= skillData.MaxLevel)
+    {
+        mu::ui::window::CreateOkMessageBox(I18N::Game::YouCanTRaiseAnyMoreLevels);
+        return false;
+    }
+
+    if (mLevelUpPoint >= skillData.RequiredPoints)
+    {
+        return true;
+    }
+
+    wchar_t Buffer[358] = {};
+
+    mu_swprintf(Buffer, I18N::Game::YouCanTRaiseAnyMoreLevels, skillData.RequiredPoints - mLevelUpPoint);
+
+    mu::ui::window::CreateOkMessageBox(Buffer);
+
+    return false;
+}
+
+bool mu::ui::window::CMasterLevel::CheckParentSkill(const _MASTER_SKILLTREE_DATA& masterSkill)
+{
+    for (int i = 0; i < MAX_MASTER_SKILL_REQUIRES; i++)
+    {
+        const auto requiredSkill = masterSkill.RequireSkill[i];
+        if (requiredSkill == AT_SKILL_UNDEFINED)
+        {
+            return true;
+        }
+
+        if (requiredSkill < AT_SKILL_MASTER_BEGIN)
+        {
+            return true;
+        }
+
+        if (!g_MasterSkillLevels.UnlocksNextRank(requiredSkill))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool mu::ui::window::CMasterLevel::CheckRankPoint(BYTE group, BYTE rank, BYTE skillLevel)
+{
+    if (this->skillPoint[group][rank] < skillLevel)
+    {
+        this->skillPoint[group][rank] = skillLevel;
+    }
+
+    if (rank == 1)
+    {
+        return true;
+    }
+
+    return this->skillPoint[group][rank - 1] >= 10;
+}
+
+bool mu::ui::window::CMasterLevel::CheckBeforeSkill(ActionSkillType skill, BYTE skillLevel)
+{
+    if (skillLevel != 0)
+    {
+        return true;
+    }
+
+    // The tree asks for the skill the character learned, e.g. Nova for Nova Cast Strengthener's Nova's charge.
+    const auto Index =
+        static_cast<ActionSkillType>(Data::Skills::GetLearnedSkill(g_MasterSkillDatabase.Get(skill).brand));
+
+    if (Index == 0)
+    {
+        return true;
+    }
+
+    const SKILL_ATTRIBUTE* lpSkill = g_SkillDatabase.Find(Index);
+
+    if (lpSkill == nullptr)
+    {
+        return false;
+    }
+
+    if (lpSkill->SkillUseType == 4)
+    {
+        return true;
+    }
+
+    for (int i = 0; i < MAX_MAGIC; i++)
+    {
+        if (CharacterAttribute->Skill[i] == Index)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void mu::ui::window::CMasterLevel::SkillUpgrade(int index, BYTE skillLevel, float value, float nextValue)
+{
+    const auto it = this->map_masterData.find(index);
+    if (it == this->map_masterData.end())
+    {
+        return;
+    }
+
+    const auto realSkill = it->second.Skill;
+    const int oldLevel = g_MasterSkillLevels.Get(realSkill).GetSkillLevel();
+
+    const CSkillTreeInfo skillTreeInfo = { skillLevel, value, nextValue };
+    g_MasterSkillLevels.Set(realSkill, skillTreeInfo);
+
+    // And update the category points
+    const int addedPoints = skillLevel - oldLevel;
+    this->CategoryPoint[it->second.Group] += addedPoints;
+}
+
+void mu::ui::window::CMasterLevel::ClearSkillTreeData()
+{
+    if (!map_masterSkillToolTip.empty())
+        this->map_masterData.clear();
+}
+
+void mu::ui::window::CMasterLevel::ClearSkillTooltipData()
+{
+    if (!map_masterSkillToolTip.empty())
+        this->map_masterSkillToolTip.clear();
+}

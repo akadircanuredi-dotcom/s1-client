@@ -1,0 +1,99 @@
+/* Modern theme for CChatInputBox. Geometry is identical to legacy's and traced to native's own
+   constants there -- see legacy/chat_input.rcss rather than repeating the derivation. What differs
+   is that this theme draws no sprite art at all: legacy's background bitmap carries every button's
+   OFF state, so an unlit button is invisible-but-present there, whereas here each button needs a
+   visible resting state of its own. Each button shows its own icon (icons/small/, the
+   heavier set for small buttons) in its content box, so the padding is the margin round the picture. */
+
+#panel.workspace-placed { bottom: auto; transform-origin: left top; }
+#panel {
+	position: absolute;
+	left: 0;
+	bottom: 51dp;
+	width: 281dp;
+	height: 47dp;
+	background-color: token(surface-panel);
+	border: 1dp token(metal-edge);
+	border-radius: token(radius-sm)px;
+	font-family: "token(font-body)";
+	font-size: 1rem;
+	/* The bar takes the pointer, so a click on it never walks the character. */
+	pointer-events: auto;
+}
+
+/* Unlike legacy, the resting state is drawn here -- there is no background art underneath to
+   supply it. `.on` is the lit state, not the only state. */
+.cib-btn {
+	position: absolute;
+	top: 3dp;
+	width: 24dp;
+	height: 20dp;
+	box-sizing: border-box;
+	padding: 3dp 5dp;
+	background-color: token(metal-rail-dark);
+	border-radius: token(radius-sm)px;
+	image-color: token(text-secondary);
+	pointer-events: auto;
+	cursor: pointer;
+}
+.cib-btn:hover { background-color: token(metal-edge); image-color: token(accent-gold-hover); }
+.cib-btn.on { background-color: token(accent-gold); image-color: token(surface-deep); }
+.cib-btn:active { filter: brightness(0.75); }
+
+.cib-btn-normal  { left: 2dp; }
+.cib-btn-party   { left: 29dp; }
+.cib-btn-guild   { left: 56dp; }
+.cib-btn-gens    { left: 83dp; }
+.cib-btn-whisper { left: 116dp; }
+.cib-btn-system  { left: 143dp; }
+.cib-btn-chatlog { left: 170dp; }
+.cib-btn-frame   { left: 203dp; }
+.cib-btn-size    { left: 230dp; }
+.cib-btn-alpha   { left: 257dp; }
+
+.cib-btn-normal  { decorator: image(icons/small/icon_chat.tga contain) content-box; }
+.cib-btn-party   { decorator: image(icons/small/icon_party.tga contain) content-box; }
+.cib-btn-guild   { decorator: image(icons/small/icon_guild.tga contain) content-box; }
+.cib-btn-gens    { decorator: image(icons/small/icon_gens.tga contain) content-box; }
+.cib-btn-whisper { decorator: image(icons/small/icon_whisper_block.tga contain) content-box; }
+.cib-btn-system  { decorator: image(icons/small/icon_system.tga contain) content-box; }
+.cib-btn-chatlog { decorator: image(icons/small/icon_chat_log.tga contain) content-box; }
+.cib-btn-frame   { decorator: image(icons/small/icon_frame.tga contain) content-box; }
+.cib-btn-size    { decorator: image(icons/small/icon_resize.tga contain) content-box; }
+.cib-btn-alpha   { decorator: image(icons/small/icon_transparency.tga contain) content-box; }
+
+/* The line is as tall as the field inside base.rcss's 1px .text-field border, so the typed text sits
+   centred in it at every text size (a top padding centred only the 100 % size; a larger text ran out
+   of the field's bottom). */
+.cib-whisper-field {
+	position: absolute;
+	left: 5dp;
+	top: 30dp;
+	width: 50dp;
+	height: 14dp;
+	padding: 0 3dp;
+	line-height: calc(14dp - 2px);
+	font-size: calc(8.5dp * var(--text-scale, 1));
+}
+.cib-chat-field {
+	position: absolute;
+	left: 72dp;
+	top: 30dp;
+	width: 176dp;
+	height: 14dp;
+	padding: 0 3dp;
+	line-height: calc(14dp - 2px);
+	font-size: calc(8.5dp * var(--text-scale, 1));
+}
+
+.cib-whisper-field:disabled { color: token(text-disabled); }
+#whisper_block {
+	position: absolute;
+	left: 2dp;
+	top: 28dp;
+	width: 61dp;
+	height: 17dp;
+	background-color: rgba(128, 51, 51, 51);
+	border-radius: token(radius-sm)px;
+	pointer-events: none;
+}

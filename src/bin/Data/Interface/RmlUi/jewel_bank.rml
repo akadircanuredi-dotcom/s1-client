@@ -1,0 +1,102 @@
+<rml>
+<head>
+	<title>Jewels Bank</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="jewel_bank.rcss"/>
+</head>
+<body>
+	<!-- In-game Jewels Bank (CJewelBankWindow, J): docked left of Inventory at 190x432.
+	     Page 1 displays Zen (kk) + 10 Jewels; Page 2 displays Imp, Guardian Angel, Event
+	     Boxes/Medals, and Lucky Coin. Each row provides [+] deposit and [-] withdraw triggers. -->
+	<div id="panel" data-model="jewel_bank">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<span id="jb_title" class="sharp-text sharp-centre jb-title"
+		      data-style-font-size="text_px + 'px'">{{title}}</span>
+
+		<div class="jb-toolbar">
+			<div class="jb-tab" id="tab_p1" data-class-active="page == 0" data-event-click="jbank_set_page(0)">
+				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text"
+				      data-style-font-size="small_text_px + 'px'">P1</span>
+			</div>
+			<div class="jb-tab" id="tab_p2" data-class-active="page == 1" data-event-click="jbank_set_page(1)">
+				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text"
+				      data-style-font-size="small_text_px + 'px'">P2</span>
+			</div>
+			<div class="jb-pill" id="btn_step" data-event-click="jbank_cycle_step">
+				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text jb-step-text"
+				      data-style-font-size="small_text_px + 'px'">{{step_label}}</span>
+			</div>
+			<div class="jb-pill" id="btn_sync" data-event-click="jbank_refresh">
+				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text"
+				      data-style-font-size="small_text_px + 'px'">{{refresh_label}}</span>
+			</div>
+		</div>
+
+		<div class="jb-body">
+			<div class="jb-row jb-zen-row" data-if="page == 0">
+				<div class="jb-row-bg jb-zen-bg"></div>
+				<span class="sharp-text sharp-middle jb-name jb-zen-name"
+				      data-style-font-size="small_text_px + 'px'">{{zen_label}}</span>
+				<span class="sharp-text sharp-right sharp-middle jb-count" data-class-positive="zen_has_balance"
+				      data-style-font-size="small_text_px + 'px'">{{zen_count_text}}</span>
+				<div class="jb-mini-btn jb-plus" data-event-click="jbank_hit(1, -1)">
+					<span class="sharp-text sharp-centre sharp-middle jb-mini-glyph"
+					      data-style-font-size="small_text_px + 'px'">+</span>
+				</div>
+				<div class="jb-mini-btn jb-minus" data-event-click="jbank_hit(2, -1)">
+					<span class="sharp-text sharp-centre sharp-middle jb-mini-glyph"
+					      data-style-font-size="small_text_px + 'px'">-</span>
+				</div>
+			</div>
+
+			<div class="jb-rows" data-class-page-two="page == 1">
+				<div class="jb-row" data-for="r, i : rows">
+					<div class="jb-row-bg"></div>
+					<span class="sharp-text sharp-middle jb-name"
+					      data-style-font-size="small_text_px + 'px'">{{r.label}}</span>
+					<span class="sharp-text sharp-right sharp-middle jb-count" data-class-positive="r.has_balance"
+					      data-style-font-size="small_text_px + 'px'">{{r.count_text}}</span>
+					<div class="jb-mini-btn jb-plus" data-event-click="jbank_hit(1, i)">
+						<span class="sharp-text sharp-centre sharp-middle jb-mini-glyph"
+						      data-style-font-size="small_text_px + 'px'">+</span>
+					</div>
+					<div class="jb-mini-btn jb-minus" data-event-click="jbank_hit(2, i)">
+						<span class="sharp-text sharp-centre sharp-middle jb-mini-glyph"
+						      data-style-font-size="small_text_px + 'px'">-</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="jb-p2-note" data-if="page == 1">
+				<span class="sharp-text sharp-centre jb-note-text"
+				      data-style-font-size="small_text_px + 'px'">/jdeposit | /jwithdraw | /jbank</span>
+			</div>
+		</div>
+
+		<div class="jb-btn" id="btn_deposit_all" data-event-click="jbank_deposit_all">
+			<span class="sharp-text sharp-centre sharp-middle jb-btn-label"
+			      data-style-font-size="small_text_px + 'px'">{{deposit_all_label}}</span>
+		</div>
+		<div class="jb-btn" id="btn_page_toggle" data-event-click="jbank_toggle_page">
+			<span class="sharp-text sharp-centre sharp-middle jb-btn-label"
+			      data-style-font-size="small_text_px + 'px'">{{page_toggle_label}}</span>
+		</div>
+
+		<span id="jb_shortcut_hint" class="sharp-text jb-hint"
+		      data-style-font-size="small_text_px + 'px'">{{shortcut_hint}}</span>
+
+		<div class="jb-pill" id="btn_auto" data-class-active="auto_deposit" data-event-click="jbank_toggle_auto">
+			<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text jb-auto-text"
+			      data-style-font-size="small_text_px + 'px'">{{auto_deposit_label}}</span>
+		</div>
+
+		<div id="btn_exit" data-event-click="jbank_exit" data-attr-data-hint="exit_tooltip"></div>
+		<div id="frame_corner_close" data-event-click="jbank_exit"></div>
+	</div>
+</body>
+</rml>

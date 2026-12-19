@@ -1,0 +1,67 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Explicitly declare text files you want to always be normalized and converted
+# to native line endings on checkout.
+*.cpp text
+*.h text
+*.cs text
+*.csproj text
+*.sln text
+*.spv binary
+*.dxil binary
+src/shaders/compiled/*.msl text eol=lf whitespace=-blank-at-eof
+# Item data is written by the item editor with LF; keep checkouts identical
+# so saving unchanged data does not change the files.
+src/bin/Data/Items/**/*.json text eol=lf
+# The effect catalogue is checked against the format its writer produces (LF).
+src/bin/Data/Effects/*.json text eol=lf
+# The server list is written by the editor's Server List window with LF.
+src/bin/Data/Local/ServerList.json text eol=lf
+# The look profile is written by `$look save` with LF.
+src/bin/Data/Render/Look.json text eol=lf
+# The monster list is written by the editor's monster tools with LF.
+src/bin/Data/Monsters/**/*.json text eol=lf
+# The skill data is written by the Skill Editor with LF.
+src/bin/Data/Skills/*.json text eol=lf
+# The chaos-mix recipes, written by tools/convert_mix_recipes.py with LF.
+src/bin/Data/Mix/*.json text eol=lf
+# The creation baseline of the effect recorder is compared line by line on every platform.
+tests/effects/baseline/*.txt text eol=lf
+# So is the draw baseline of the render styles in data.
+tests/data/baseline/*.txt text eol=lf
+
+# Binary game assets: never apply text detection or EOL normalization.
+# Some encrypted .bmd / .oz* files contain no NUL bytes, so `text=auto`
+# misdetects them as text; on a Windows clone (core.autocrlf=true) their lone
+# LF is rewritten to CRLF, corrupting the file by one byte (see issue #516).
+# Case-insensitive classes cover mixed-case extensions in the asset tree.
+*.[Bb][Mm][Dd]   binary
+*.[Oo][Zz][Bb]   binary
+*.[Oo][Zz][Jj]   binary
+*.[Oo][Zz][Jj]2  binary
+*.[Oo][Zz][Tt]   binary
+*.[Oo][Zz][Gg]   binary
+*.[Oo][Zz][Pp]   binary
+*.[Oo][Zz][Dd]   binary
+*.[Aa][Tt][Tt]   binary
+*.[Mm][Aa][Pp]   binary
+*.[Oo][Bb][Jj]   binary
+*.[Cc][Ww][Ss]   binary
+*.[Cc][Ss][Rr]   binary
+*.[Tt][Gg][Aa]   binary
+*.[Bb][Mm][Pp]   binary
+*.[Jj][Pp][Gg]   binary
+*.[Jj][Pp][Ee][Gg] binary
+*.[Pp][Nn][Gg]   binary
+*.[Ww][Aa][Vv]   binary
+*.[Oo][Gg][Gg]   binary
+*.[Mm][Pp]3      binary
+*.[Gg][Ll][Bb]   binary
+# Shell scripts and git hooks run under bash on every platform; CRLF breaks them.
+*.sh text eol=lf
+.githooks/* text eol=lf
+# The patches must keep LF: they apply to downloaded archives (miniaudio, SDL_ttf and the
+# libraries it vendors), which are LF on every platform.
+cmake/patches/*.patch text eol=lf
+src/bin/Data/Camera/*.json text eol=lf

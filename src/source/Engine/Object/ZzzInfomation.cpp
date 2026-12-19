@@ -1,0 +1,2419 @@
+﻿///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+
+#include "stdafx.h"
+#include "GameLogic/Buffs/BuffValues.h"
+#include "GameLogic/Buffs/BuffServerValues.h"
+#include "GameLogic/Buffs/PartyBuffs.h"
+#include "Core/Utilities/Random.h"
+#include "UI/Core/UIManager.h"
+#include "Engine/Object/ZzzInfomation.h"
+#include "Data/DataHandler/DataFileIO.h"
+#include "Core/Content/ContentStore.h"
+
+#include <algorithm>
+#include <codecvt>
+#include <limits>
+#include <sstream>
+
+#include "Render/Models/ZzzBMD.h"
+#include "Engine/Object/ZzzObject.h"
+#include "Engine/Object/ZzzCharacter.h"
+#include "Scenes/SceneCore.h"
+#include "Engine/Object/ZzzInterface.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
+
+#include "Render/Terrain/ZzzLodTerrain.h"
+#include "GameLogic/Items/CSItemOption.h"
+#include "GameLogic/Character/CommandEffects.h"
+#include "GameLogic/Pets/GIPetManager.h"
+#include "GameLogic/Items/CComGem.h"
+#include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/ItemOptionSlots.h"
+#include "GameLogic/Items/ItemOptions.h"
+#include "GameLogic/Items/ItemStats.h"
+#include "UI/Inventory/InventoryCtrl.h"
+#include "Network/Server/SocketSystem.h"
+#include "UI/Core/WindowSystem.h"
+#include "Character/CharacterManager.h"
+#include "GameLogic/Skills/SkillManager.h"
+#include "Data/GameData/ItemData/ItemModelSlots.h"
+#include "Data/GameData/MonsterData/MonsterDatabase.h"
+#include "Data/GameData/SkillData/SkillDatabase.h"
+
+CLASS_ATTRIBUTE     ClassAttribute[MAX_CLASS];
+GATE_ATTRIBUTE* GateAttribute = NULL;
+ITEM_ATTRIBUTE* ItemAttribute = NULL;
+CHARACTER_MACHINE* CharacterMachine = NULL;
+CHARACTER_ATTRIBUTE* CharacterAttribute = NULL;
+
+#ifdef STATE_LIMIT_TIME
+static  int     g_iWorldStateTime = 0;
+static  DWORD   g_dwWorldStateBack = 0;
+#endif// STATE_LIMIT_TIME
+
+wchar_t AbuseFilter[MAX_FILTERS][20];
+wchar_t AbuseNameFilter[MAX_NAMEFILTERS][20];
+int  AbuseFilterNumber = 0;
+int  AbuseNameFilterNumber = 0;
+
+void OpenFilterFile(const wchar_t* FileName)
+{
+    Content::Stream fp = Content::OpenIO(FileName);
+    if (!fp)
+    {
+        DataFileIO::ReportUnusableFile(FileName, L"File not exist.");
+        return;
+    }
+
+    int Size = 20;
+    std::vector<BYTE> content(static_cast<std::size_t>(Size) * MAX_FILTERS);
+    BYTE* Buffer = content.data();
+    // The list ends at its first empty entry; the checksum behind the table is not checked. A file made for a
+    // smaller table ends early, after that entry, and still loads.
+    const std::size_t entries = SDL_ReadIO(fp.get(), Buffer, static_cast<std::size_t>(Size) * MAX_FILTERS) / Size;
+    fp.reset();
+
+    bool ended = false;
+    {
+        BYTE* pSeek = Buffer;
+        for (std::size_t i = 0; i < entries; i++)
+        {
+            BuxConvert(pSeek, Size);
+            memcpy(AbuseFilter[i], pSeek, Size);
+            if (AbuseFilter[i][0] == 0)
+            {
+                AbuseFilterNumber = static_cast<int>(i);
+                ended = true;
+                break;
+            }
+            pSeek += Size;
+        }
+    }
+
+    if (!ended && entries < MAX_FILTERS)
+    {
+        DataFileIO::ReportUnusableFile(FileName, L"File corrupted.");
+    }
+    else if (entries < MAX_FILTERS)
+    {
+        // A file cut short after the list's end loads the same way; the error log says how much was there.
+        g_ErrorReport.Write(L"%ls - %d of %d filter entries; the list ends at entry %d.\r\n", FileName,
+                            static_cast<int>(entries), MAX_FILTERS, AbuseFilterNumber);
+    }
+}
+
+void OpenNameFilterFile(const wchar_t* FileName)
+{
+    Content::Stream fp = Content::OpenIO(FileName);
+    if (!fp)
+    {
+        DataFileIO::ReportUnusableFile(FileName, L"File not exist.");
+        return;
+    }
+    int Size = 20;
+    std::vector<BYTE> content(static_cast<std::size_t>(Size) * MAX_NAMEFILTERS);
+    BYTE* Buffer = content.data();
+
+    DWORD dwCheckSum;
+    const bool complete = DataFileIO::ReadExact(fp.get(), Buffer, Size * MAX_NAMEFILTERS) &&
+                          DataFileIO::ReadExact(fp.get(), &dwCheckSum, sizeof(DWORD));
+    fp.reset();
+    if (!complete || dwCheckSum != GenerateCheckSum2(Buffer, Size * MAX_NAMEFILTERS, 0x2BC1))
+    {
+        DataFileIO::ReportUnusableFile(FileName, L"File corrupted.");
+    }
+    else
+    {
+        BYTE* pSeek = Buffer;
+        for (int i = 0; i < MAX_NAMEFILTERS; i++)
+        {
+            BuxConvert(pSeek, Size);
+            memcpy(AbuseNameFilter[i], pSeek, Size);
+            if (AbuseNameFilter[i][0] == 0)
+            {
+                AbuseNameFilterNumber = i;
+                break;
+            }
+            pSeek += Size;
+        }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// gate
+///////////////////////////////////////////////////////////////////////////////
+
+void OpenGateScript(const wchar_t* FileName)
+{
+    Content::Stream fp = Content::OpenIO(FileName);
+    if (fp)
+    {
+        int Size = sizeof(GATE_ATTRIBUTE);
+        std::vector<BYTE> record(static_cast<std::size_t>(Size));
+        BYTE* Buffer = record.data();
+        int loaded = 0;
+        bool corrupted = false;
+        for (int i = 0; i < MAX_GATES; i++)
+        {
+            // A file made for fewer gates ends between two of them; the gates it lacks stay empty. A file that
+            // ends inside a gate is corrupt.
+            const std::size_t read = SDL_ReadIO(fp.get(), Buffer, Size);
+            if (read == 0 && SDL_GetIOStatus(fp.get()) == SDL_IO_STATUS_EOF)
+            {
+                break;
+            }
+            if (read != static_cast<std::size_t>(Size))
+            {
+                DataFileIO::ReportUnusableFile(FileName, L"File corrupted.");
+                corrupted = true;
+                break;
+            }
+            BuxConvert(Buffer, Size);
+            memcpy(&GateAttribute[i], Buffer, Size);
+            ++loaded;
+        }
+        // A file cut short between two gates loads the same way; the error log says how many there were.
+        if (!corrupted && loaded < MAX_GATES)
+        {
+            g_ErrorReport.Write(L"%ls - %d of %d gates; the others stay empty.\r\n", FileName, loaded, MAX_GATES);
+        }
+    }
+    else
+    {
+        DataFileIO::ReportUnusableFile(FileName, L"File not exist.");
+    }
+}
+
+BOOL IsValidateSkillIdx(INT iSkillIdx)
+{
+    return g_SkillDatabase.Find(iSkillIdx) != nullptr ? TRUE : FALSE;
+}
+
+BOOL IsCorrectSkillType(INT iSkillSeq, eTypeSkill iSkillTypeIdx)
+{
+    if (IsValidateSkillIdx(iSkillSeq) == FALSE)
+    {
+        return FALSE;
+    }
+
+    const SKILL_ATTRIBUTE& CurSkillAttribute = g_SkillDatabase.Get(iSkillSeq);
+
+    if (CurSkillAttribute.TypeSkill == (BYTE)iSkillTypeIdx)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+BOOL IsCorrectSkillType_FrendlySkill(INT iSkillSeq)
+{
+    return IsCorrectSkillType(iSkillSeq, eTypeSkill_FrendlySkill);
+}
+
+BOOL IsCorrectSkillType_Buff(INT iSkillSeq)
+{
+    return IsCorrectSkillType(iSkillSeq, eTypeSkill_Buff);
+}
+
+BOOL IsCorrectSkillType_DeBuff(INT iSkillSeq)
+{
+    return IsCorrectSkillType(iSkillSeq, eTypeSkill_DeBuff);
+}
+
+BOOL IsCorrectSkillType_CommonAttack(INT iSkillSeq)
+{
+    return IsCorrectSkillType(iSkillSeq, eTypeSkill_CommonAttack);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// dialog
+///////////////////////////////////////////////////////////////////////////////
+
+int g_iCurrentDialog = -1;
+
+///////////////////////////////////////////////////////////////////////////////
+// item
+///////////////////////////////////////////////////////////////////////////////
+
+ActionSkillType GetSkillByBook(int Type)
+{
+    switch (Type)
+    {
+    case ITEM_SCROLL_OF_POISON: return AT_SKILL_POISON;
+    case ITEM_SCROLL_OF_METEORITE: return AT_SKILL_METEO;
+    case ITEM_SCROLL_OF_LIGHTING: return AT_SKILL_LIGHTNING;
+    case ITEM_SCROLL_OF_FIRE_BALL: return AT_SKILL_FIREBALL;
+    case ITEM_SCROLL_OF_FLAME: return AT_SKILL_FLAME;
+    case ITEM_SCROLL_OF_TELEPORT: return AT_SKILL_TELEPORT;
+    case ITEM_SCROLL_OF_ICE: return AT_SKILL_ICE;
+    case ITEM_SCROLL_OF_TWISTER: return AT_SKILL_STORM;
+    case ITEM_SCROLL_OF_EVIL_SPIRIT: return AT_SKILL_EVIL_SPIRIT;
+    case ITEM_SCROLL_OF_HELLFIRE: return AT_SKILL_HELL_FIRE;
+    case ITEM_SCROLL_OF_POWER_WAVE: return AT_SKILL_POWERWAVE;
+    case ITEM_SCROLL_OF_AQUA_BEAM: return AT_SKILL_FLASH;
+    case ITEM_SCROLL_OF_COMETFALL: return AT_SKILL_BLAST;
+    case ITEM_SCROLL_OF_INFERNO: return AT_SKILL_INFERNO;
+    case ITEM_SCROLL_OF_TELEPORT_ALLY: return AT_SKILL_TELEPORT_ALLY;
+    case ITEM_SCROLL_OF_SOUL_BARRIER: return AT_SKILL_SOUL_BARRIER;
+    case ITEM_SCROLL_OF_DECAY: return AT_SKILL_DECAY;
+    case ITEM_SCROLL_OF_ICE_STORM: return AT_SKILL_ICE_STORM;
+    case ITEM_SCROLL_OF_NOVA: return AT_SKILL_NOVA;
+    case ITEM_CHAIN_LIGHTNING_PARCHMENT: return AT_SKILL_ALICE_CHAINLIGHTNING;
+    case ITEM_DRAIN_LIFE_PARCHMENT: return AT_SKILL_ALICE_DRAINLIFE;
+    case ITEM_LIGHTNING_SHOCK_PARCHMENT: return AT_SKILL_LIGHTNING_SHOCK;
+    case ITEM_BERSERKER_PARCHMENT: return AT_SKILL_ALICE_BERSERKER;
+    case ITEM_SLEEP_PARCHMENT: return AT_SKILL_ALICE_SLEEP;
+    case ITEM_WEAKNESS_PARCHMENT: return AT_SKILL_ALICE_WEAKNESS;
+    case ITEM_SCROLL_OF_WIZARDRY_ENHANCE: return AT_SKILL_EXPANSION_OF_WIZARDRY;
+    case ITEM_SCROLL_OF_GIGANTIC_STORM: return AT_SKILL_GIGANTIC_STORM;
+    case ITEM_CHAIN_DRIVE_PARCHMENT: return AT_SKILL_CHAIN_DRIVE;
+    case ITEM_DARK_SIDE_PARCHMENT: return AT_SKILL_DARKSIDE;
+    case ITEM_DRAGON_ROAR_PARCHMENT: return AT_SKILL_DRAGON_ROAR;
+    default:
+        return AT_SKILL_UNDEFINED;
+    }
+}
+
+// The Wizard's rings' options; the excellent options come from the definitions the item links.
+void CalcWizardsRingOptions(ITEM* ip)
+{
+    if (ip->Type == ITEM_WIZARDS_RING)
+    {
+        switch (ip->Level)
+        {
+        case 0:
+        case 3:
+            GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_MAGIC_PERCENT, 10);
+            GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_DAMAGE_PERCENT, 10);
+            GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_ATTACK_SPEED, 10);
+            break;
+        }
+    }
+    if (ip->Type == ITEM_LETHAL_WIZARDS_RING)
+    {
+        GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_MAGIC_PERCENT, 15);
+        GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_DAMAGE_PERCENT, 15);
+        GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_ATTACK_SPEED, 10);
+    }
+}
+
+void SetItemAttributes(ITEM* ip)
+{
+    ITEM_ATTRIBUTE* p = &ItemAttribute[ip->Type];
+    ip->TwoHand = p->TwoHand;
+    ip->WeaponSpeed = p->WeaponSpeed;
+    ip->WalkSpeed = p->WalkSpeed;
+
+    // What the + level, excellent options, ancient set and additional option add, from the item stat file.
+    const auto optionLevel = static_cast<BYTE>(GameLogic::Items::GetAdditionalOptionLevel(*ip));
+    const GameLogic::Items::ItemStatValues stats = GameLogic::Items::ComputeItemStats(
+        *p, {ip->Type, ip->Level, ip->ExcellentFlags, ip->AncientDiscriminator, optionLevel});
+    ip->DamageMin = static_cast<WORD>(stats.damageMin);
+    ip->DamageMax = static_cast<WORD>(stats.damageMax);
+    ip->MagicPower = static_cast<WORD>(stats.magicPower);
+    ip->SuccessfulBlocking = static_cast<BYTE>(stats.blockRate);
+    ip->Defense = static_cast<WORD>(stats.defense);
+    ip->MagicDefense = static_cast<WORD>(stats.magicDefense);
+    ip->RequireLevel = static_cast<WORD>(stats.requireLevel);
+    ip->RequireStrength = static_cast<WORD>(stats.requireStrength);
+    ip->RequireDexterity = static_cast<WORD>(stats.requireDexterity);
+    ip->RequireEnergy = static_cast<WORD>(stats.requireEnergy);
+    ip->RequireVitality = static_cast<WORD>(stats.requireVitality);
+    ip->RequireCharisma = static_cast<WORD>(stats.requireLeadership);
+
+    ip->SpecialNum = 0;
+
+    // The wings' options in the excellent byte, before the skill as the tooltip shows them.
+    GameLogic::Items::AddLinkedOptions(*ip, Data::Items::ItemOptionType::Wing);
+
+    if (ip->HasSkill)
+    {
+        if (p->m_wSkillIndex != 0)
+        {
+            GameLogic::Items::AddOptionSlot(*ip, p->m_wSkillIndex);
+        }
+    }
+
+    GameLogic::Items::AddLinkedOptions(*ip, Data::Items::ItemOptionType::Luck);
+    GameLogic::Items::AddLinkedOptions(*ip, Data::Items::ItemOptionType::Option);
+
+    // The Horn of Dinorant's option level is three option flags, still code (9b5); a horn whose additional option is in
+    // data has it from its definition instead.
+    const int dinorantFlags = ip->OptionLevel;
+    if (dinorantFlags != 0 && ip->Type == ITEM_HORN_OF_DINORANT &&
+        !GameLogic::Items::LinksOptionType(ip->Type, Data::Items::ItemOptionType::Option))
+    {
+        if (dinorantFlags & 0x01)
+        {
+            GameLogic::Items::AddOptionSlot(*ip, AT_DAMAGE_ABSORB, 5);
+        }
+        if ((dinorantFlags >> 1) & 0x01)
+        {
+            GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_AG_MAX, 50);
+        }
+        if ((dinorantFlags >> 2) & 0x01)
+        {
+            GameLogic::Items::AddOptionSlot(*ip, AT_IMPROVE_ATTACK_SPEED, 5);
+        }
+    }
+    if (ip->Type == ITEM_DARK_HORSE_ITEM)
+    {
+        giPetManager::SetPetItemConvert(ip, giPetManager::GetPetInfo(ip));
+    }
+
+    GameLogic::Items::AddLinkedOptions(*ip, Data::Items::ItemOptionType::Excellent);
+    CalcWizardsRingOptions(ip);
+}
+
+int64_t ItemValue(const ITEM* ip, int goldType)
+{
+    if (ip->Type == -1) return 0;
+
+    ITEM_ATTRIBUTE* p = &ItemAttribute[ip->Type];
+
+    int64_t Gold = 0;
+
+    if (p->iZen != 0)
+    {
+        Gold = p->iZen;
+
+        if (goldType)
+        {
+            Gold = Gold / 3;
+        }
+
+        if (Gold >= 1000)
+            Gold = Gold / 100 * 100;
+        else if (Gold >= 100)
+            Gold = Gold / 10 * 10;
+
+        return (int)Gold;
+    }
+
+    int Type = ip->Type / MAX_ITEM_INDEX;
+    int Level = ip->Level;
+    bool Excellent = false;
+    for (int i = 0; i < ip->SpecialNum; i++)
+    {
+        switch (ip->Special[i])
+        {
+        case AT_IMPROVE_LIFE:
+        case AT_IMPROVE_MANA:
+        case AT_DECREASE_DAMAGE:
+        case AT_REFLECTION_DAMAGE:
+        case AT_IMPROVE_BLOCKING_PERCENT:
+        case AT_IMPROVE_GAIN_GOLD:
+        case AT_EXCELLENT_DAMAGE:
+        case AT_IMPROVE_DAMAGE_LEVEL:
+        case AT_IMPROVE_DAMAGE_PERCENT:
+        case AT_IMPROVE_MAGIC_LEVEL:
+        case AT_IMPROVE_MAGIC_PERCENT:
+        case AT_IMPROVE_ATTACK_SPEED:
+        case AT_IMPROVE_GAIN_LIFE:
+        case AT_IMPROVE_GAIN_MANA:
+            Excellent = true;
+            break;
+        }
+    }
+    int Level2 = p->Level + Level * 3;
+    if (Excellent)
+        Level2 += 25;
+
+    if (ip->Type == ITEM_BOLT)
+    {
+        int sellMoney = 0;
+
+        switch (Level)
+        {
+        case    0:
+            sellMoney = 100;
+            break;
+        case    1:
+            sellMoney = 1400;
+            break;
+        case    2:
+            sellMoney = 2200;
+            break;
+        case    3:
+            sellMoney = 3000;
+            break;
+        }
+        if (p->Durability > 0)
+            Gold = (sellMoney * ip->Durability / p->Durability);//+(170*(Level*2));
+    }
+    else if (ip->Type == ITEM_ARROWS)
+    {
+        int sellMoney = 0;
+
+        switch (Level)
+        {
+        case    0:
+            sellMoney = 70;
+            break;
+        case    1:
+            sellMoney = 1200;
+            break;
+        case    2:
+            sellMoney = 2000;
+            break;
+        case    3:
+            sellMoney = 2800;
+            break;
+        }
+        if (p->Durability > 0)
+            Gold = (sellMoney * ip->Durability / p->Durability);//+(80*(Level*2));
+    }
+    else if (COMGEM::isCompiledGem(ip))
+    {
+        Gold = COMGEM::CalcItemValue(ip);
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_BLESS)
+    {
+        Gold = 9000000;
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_SOUL)
+    {
+        Gold = 6000000;
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_CHAOS)
+    {
+        Gold = 810000;
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_LIFE)
+    {
+        Gold = 45000000;
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_CREATION)
+    {
+        Gold = 36000000;
+    }
+    else if (ip->Type == ITEM_POTION + 141)
+    {
+        Gold = 224000 * 3;
+    }
+    else if (ip->Type == ITEM_POTION + 142)
+    {
+        Gold = 182000 * 3;
+    }
+    else if (ip->Type == ITEM_POTION + 143)
+    {
+        Gold = 157000 * 3;
+    }
+    else if (ip->Type == ITEM_POTION + 144)
+    {
+        Gold = 121000 * 3;
+    }
+
+    else if (ip->Type == ITEM_LOCHS_FEATHER)
+    {
+        switch (Level)
+        {
+        case 0: Gold = 180000;  break;
+        case 1: Gold = 7500000; break;
+        }
+    }
+    else if (ip->Type == ITEM_HORN_OF_DINORANT)
+    {
+        Gold = 960000;
+        for (int i = 0; i < ip->SpecialNum; i++)
+        {
+            switch (ip->Special[i])
+            {
+            case AT_DAMAGE_ABSORB:
+            case AT_IMPROVE_AG_MAX:
+            case AT_IMPROVE_ATTACK_SPEED:
+                Gold += 300000;
+                break;
+            }
+        }
+    }
+    else if (ip->Type == ITEM_FRUITS)
+    {
+        Gold = 33000000;
+    }
+    else if (GameLogic::Items::IsBloodCastleTicketPart(ip))
+    {
+        switch (Level)
+        {
+        case 1: Gold = 10000; break;
+        case 2: Gold = 50000; break;
+        case 3: Gold = 100000; break;
+        case 4: Gold = 300000; break;
+        case 5: Gold = 500000; break;
+        case 6: Gold = 800000; break;
+        case 7: Gold = 1000000; break;
+        case 8: Gold = 1200000; break;
+        default:
+            Gold = 0;
+        }
+    }
+    else if (ip->Type == ITEM_INVISIBILITY_CLOAK)
+    {
+        Gold = (long long)(200000 + 20000 * (Level - 1));
+        if (Level == 1)
+        {
+            Gold = 50000;
+        }
+        Gold *= 3;
+    }
+    else if (ip->Type == ITEM_LOST_MAP)
+    {
+        Gold = 200000 * 3;
+    }
+    else if (ip->Type == ITEM_SYMBOL_OF_KUNDUN)
+    {
+        Gold = (long long)(ip->Durability * 10000) * 3;
+    }
+    else if (ip->Type == ITEM_POTION + 111)
+    {
+        Gold = 200000 * 3;
+    }
+    else if (ip->Type == ITEM_POTION + 110)
+    {
+        Gold = (long long)(ip->Durability * 10000) * 3;
+    }
+    else if (ITEM_GAIONS_ORDER == ip->Type)
+    {
+        Gold = 10000 * 3;
+    }
+    else if (ITEM_COMPLETE_SECROMICON == ip->Type)
+    {
+        Gold = 10000 * 3;
+    }
+    else if (ITEM_SUSPICIOUS_SCRAP_OF_PAPER == ip->Type || ITEM_FIRST_SECROMICON_FRAGMENT <= ip->Type && ip->Type <= ITEM_SIXTH_SECROMICON_FRAGMENT)
+    {
+        Gold = (long long)((long long)ip->Durability * 10000) * 3;
+    }
+    else if (ip->Type == ITEM_ARMOR_OF_GUARDSMAN)
+    {
+        Gold = 5000;
+    }
+    else if (ip->Type == ITEM_RENA)
+    {
+        if (Level == 0)
+            Gold = 9000;
+        else if (Level == 1)
+            Gold = 9000;
+        else if (Level == 2)
+            Gold = 3000 * 3;
+        else if (Level == 3)
+        {
+            Gold = (long long)ip->Durability * 3900;
+        }
+    }
+    else if (ip->Type == ITEM_DEVILS_EYE)
+    {
+        int iValue[8] = { 30000, 10000, 50000, 100000, 300000, 500000, 800000, 1000000 };
+        Gold = iValue[std::min<int>(std::max<int>(0, Level), 7)];
+    }
+    else if (ip->Type == ITEM_DEVILS_KEY)
+    {
+        int iValue[8] = { 30000, 15000, 75000, 150000, 450000, 750000, 1200000, 1500000 };
+        Gold = iValue[std::min<int>(std::max<int>(0, Level), 7)];
+    }
+    else if (ip->Type == ITEM_DEVILS_INVITATION)
+    {
+        int iValue[8] = { 120000, 60000, 84000, 120000, 180000, 240000, 300000, 180000 };
+        Gold = iValue[std::min<int>(std::max<int>(0, Level), 7)];
+    }
+    else if (ip->Type == ITEM_OLD_SCROLL || ip->Type == ITEM_ILLUSION_SORCERER_COVENANT || ip->Type == ITEM_SCROLL_OF_BLOOD)
+    {
+        switch (Level)
+        {
+        case 1: Gold = 500000; break;
+        case 2: Gold = 600000; break;
+        case 3: Gold = 800000; break;
+        case 4: Gold = 1000000; break;
+        case 5: Gold = 1200000; break;
+        case 6: Gold = 1400000; break;
+        default:
+            Gold = 3000 * 3;
+        }
+    }
+    else if (GameLogic::Items::IsSecondClassQuestItem(ip)
+        || GameLogic::Items::IsThirdClassQuestItem(ip)
+        )
+    {
+        Gold = 9000;
+    }
+    else if (ip->Type == ITEM_ALE && Level == 1)
+    {
+        Gold = 1000;
+    }
+    else if (ip->Type == ITEM_REMEDY_OF_LOVE)
+    {
+        Gold = 900;
+    }
+    else if (ip->Type == ITEM_CHRISTMAS_STAR)
+    {
+        Gold = 200000;
+    }
+    else if (ip->Type == ITEM_FIRECRACKER)
+    {
+        Gold = 200000;
+    }
+    else if (ip->Type == ITEM_GM_GIFT)
+    {
+        Gold = 33 * 3;
+    }
+    else if (ip->Type == ITEM_TOWN_PORTAL_SCROLL)
+    {
+        Gold = 750;
+    }
+    else if (ip->Type == ITEM_JEWEL_OF_GUARDIAN)
+    {
+        Gold = 60000000;
+    }
+    else if (ip->Type == ITEM_SIEGE_POTION)
+    {
+        switch (Level)
+        {
+        case 0: Gold = (long long)900000 * ip->Durability; break;
+        case 1: Gold = (long long)450000 * ip->Durability; break;
+        }
+    }
+    else if (ip->Type == ITEM_CONTRACT_SUMMON)
+    {
+        switch (Level)
+        {
+        case 0: Gold = 1500000; break;
+        case 1: Gold = 1200000; break;
+        }
+    }
+    else if (ip->Type == ITEM_LIFE_STONE_ITEM)
+    {
+        switch (Level)
+        {
+        case 0: Gold = 100000; break;
+        case 1: Gold = 2400000; break;
+        }
+    }
+    else if (ip->Type >= ITEM_SMALL_SHIELD_POTION && ip->Type <= ITEM_LARGE_SHIELD_POTION)
+    {
+        switch (ip->Type)
+        {
+        case ITEM_SMALL_SHIELD_POTION:
+            Gold = 2000;
+            break;
+        case ITEM_MEDIUM_SHIELD_POTION:
+            Gold = 4000;
+            break;
+        case ITEM_LARGE_SHIELD_POTION:
+            Gold = 6000;
+            break;
+        }
+        Gold *= ip->Durability;
+    }
+    else if (GameLogic::Items::IsComplexPotion(ip))
+    {
+        switch (ip->Type)
+        {
+        case ITEM_SMALL_COMPLEX_POTION:
+            Gold = 2500;
+            break;
+        case ITEM_MEDIUM_COMPLEX_POTION:
+            Gold = 5000;
+            break;
+        case ITEM_LARGE_COMPLEX_POTION:
+            Gold = 7500;
+            break;
+        }
+        Gold *= ip->Durability;
+    }
+    else if (ip->Type == ITEM_POTION + 100)
+    {
+        Gold = 100 * 3;
+        Gold *= ip->Durability;
+    }
+    else if (ip->Type == ITEM_GOLDEN_CHERRY_BLOSSOM_BRANCH || ip->Type == ITEM_CHERRY_BLOSSOM_WINE || ip->Type == ITEM_CHERRY_BLOSSOM_RICE_CAKE || ip->Type == ITEM_CHERRY_BLOSSOM_FLOWER_PETAL)
+    {
+        Gold = 300;
+        Gold *= ip->Durability;
+    }
+
+    else if (p->Value > 0)
+    {
+        Gold = p->Value * p->Value * 10 / 12;
+
+        if (ip->Type == ITEM_LARGE_HEALING_POTION || ip->Type == ITEM_LARGE_MANA_POTION)
+        {
+            Gold = 1500;
+        }
+
+        if (ip->Type >= ITEM_POTION && ip->Type <= ITEM_ANTIDOTE)
+        {
+            if (Level > 0)
+                Gold *= (int64_t)pow((double)2, (double)Level);
+
+            Gold = Gold / 10 * 10;
+            Gold *= (int64_t)ip->Durability;
+
+            if (goldType)
+            {
+                Gold = Gold / 3;
+                Gold = Gold / 10 * 10;
+            }
+            return (int64_t)Gold;
+        }
+    }
+    else if (ip->Type == ITEM_WIZARDS_RING)
+    {
+        if (Level == 0)
+            Gold = 3000;
+        else if (Level == 1)
+            Gold = 0;
+    }
+    else if (ip->Type == ITEM_FLAME_OF_CONDOR || ip->Type == ITEM_FEATHER_OF_CONDOR)
+    {
+        Gold = 3000000;
+    }
+    else if (ip->Type == ITEM_SPIRIT)
+    {
+        switch (Level)
+        {
+        case 0: Gold = 10000000 * 3; break;
+        case 1: Gold = 5000000 * 3;  break;
+        }
+    }
+    else if (((Type == 12 && (ip->Type > ITEM_WINGS_OF_DARKNESS
+        && !(ip->Type >= ITEM_WING_OF_STORM && ip->Type <= ITEM_WING_OF_DIMENSION)
+        && (ip->Type != ITEM_CAPE_OF_OVERRULE)
+        )) || Type == 13 || Type == 15))
+    {
+        Gold = (long long)100 + Level2 * Level2 * Level2;
+
+        for (int i = 0; i < ip->SpecialNum; i++)
+        {
+            switch (ip->Special[i])
+            {
+            case AT_LIFE_REGENERATION:
+                Gold += Gold * ip->SpecialValue[i];
+                break;
+            }
+        }
+    }
+    else if (ip->Type == ITEM_TALISMAN_OF_LUCK)
+    {
+        Gold = 0;
+    }
+    else
+    {
+        switch (Level)
+        {
+        case 5:Level2 += 4; break;
+        case 6:Level2 += 10; break;
+        case 7:Level2 += 25; break;
+        case 8:Level2 += 45; break;
+        case 9:Level2 += 65; break;
+        case 10:Level2 += 95; break;
+        case 11:Level2 += 135; break;
+        case 12:Level2 += 185; break;
+        case 13:Level2 += 245; break;
+        case 14:Level2 += 305; break;
+        case 15:Level2 += 365; break;
+        }
+        if ((Type == 12 && ip->Type <= ITEM_WINGS_OF_DARKNESS) || ip->Type == ITEM_CAPE_OF_LORD || (ip->Type >= ITEM_WING_OF_STORM && ip->Type <= ITEM_WING_OF_DIMENSION)
+            || (ip->Type == ITEM_CAPE_OF_OVERRULE))
+        {
+            Gold = (long long)(40000000 + ((40 + Level2) * Level2 * Level2 * 11));
+        }
+        else
+        {
+            Gold = (long long)100 + (40 + Level2) * Level2 * Level2 / 8;
+        }
+        if (Type >= 0 && Type <= 6)
+        {
+            if (!p->TwoHand)
+                Gold = Gold * 80 / 100;
+        }
+        for (int i = 0; i < ip->SpecialNum; i++)
+        {
+            switch (ip->Special[i])
+            {
+            case AT_SKILL_BLOCKING:
+            case AT_SKILL_FALLING_SLASH:
+            case AT_SKILL_FALLING_SLASH_STR:
+            case AT_SKILL_LUNGE:
+            case AT_SKILL_LUNGE_STR:
+            case AT_SKILL_UPPERCUT:
+            case AT_SKILL_CYCLONE:
+            case AT_SKILL_CYCLONE_STR:
+            case AT_SKILL_CYCLONE_STR_MG:
+            case AT_SKILL_SLASH:
+            case AT_SKILL_SLASH_STR:
+            case AT_SKILL_TRIPLE_SHOT:
+            case AT_SKILL_TRIPLE_SHOT_STR:
+            case AT_SKILL_TRIPLE_SHOT_MASTERY:
+            case AT_SKILL_RECOVER:
+            case AT_SKILL_CHAOTIC_DISEIER:
+            case AT_SKILL_MULTI_SHOT:
+            case AT_SKILL_POWER_SLASH:
+            case AT_SKILL_POWER_SLASH_STR:
+            case AT_SKILL_KILLING_BLOW:
+            case AT_SKILL_KILLING_BLOW_STR:
+            case AT_SKILL_KILLING_BLOW_MASTERY:
+            case AT_SKILL_BEAST_UPPERCUT:
+            case AT_SKILL_BEAST_UPPERCUT_STR:
+            case AT_SKILL_BEAST_UPPERCUT_MASTERY:
+                Gold += (long long)((double)Gold * 1.5f);
+                break;
+            case AT_IMPROVE_DAMAGE:
+            case AT_IMPROVE_MAGIC:
+            case AT_IMPROVE_CURSE:
+            case AT_IMPROVE_DEFENSE:
+            case AT_LIFE_REGENERATION:
+                if ((Type == 12 && ip->Type <= ITEM_WINGS_OF_DARKNESS)
+
+                    || (ip->Type >= ITEM_WING_OF_STORM && ip->Type <= ITEM_WING_OF_DIMENSION)
+                    || (ip->Type >= ITEM_CAPE_OF_FIGHTER && ip->Type <= ITEM_CAPE_OF_OVERRULE)
+                    )    //  날개.
+                {
+                    int iOption = ip->SpecialValue[i];
+                    if (AT_LIFE_REGENERATION == ip->Special[i])
+                    {
+                        iOption *= 4;
+                    }
+                    switch (iOption)
+                    {
+                    case 4:Gold += (int64_t)((double)Gold * 6 / 10); break;
+                    case 8:Gold += (int64_t)((double)Gold * 14 / 10); break;
+                    case 12:Gold += (int64_t)((double)Gold * 28 / 10); break;
+                    case 16:Gold += (int64_t)((double)Gold * 56 / 10); break;
+                    }
+                }
+                else
+                {
+                    switch (ip->SpecialValue[i])
+                    {
+                    case 4:Gold += (int64_t)((double)Gold * 6 / 10); break;
+                    case 8:Gold += (int64_t)((double)Gold * 14 / 10); break;
+                    case 12:Gold += (int64_t)((double)Gold * 28 / 10); break;
+                    case 16:Gold += (int64_t)((double)Gold * 56 / 10); break;
+                    }
+                }
+                break;
+            case AT_IMPROVE_BLOCKING:
+                switch (ip->SpecialValue[i])
+                {
+                case 5:Gold += (int64_t)((double)Gold * 6 / 10); break;
+                case 10:Gold += (int64_t)((double)Gold * 14 / 10); break;
+                case 15:Gold += (int64_t)((double)Gold * 28 / 10); break;
+                case 20:Gold += (int64_t)((double)Gold * 56 / 10); break;
+                }
+                break;
+            case AT_LUCK:
+                Gold += (int64_t)((double)Gold * 25 / 100);
+                break;
+            case AT_IMPROVE_LIFE:
+            case AT_IMPROVE_MANA:
+            case AT_DECREASE_DAMAGE:
+            case AT_REFLECTION_DAMAGE:
+            case AT_IMPROVE_BLOCKING_PERCENT:
+            case AT_IMPROVE_GAIN_GOLD:
+            case AT_EXCELLENT_DAMAGE:
+            case AT_IMPROVE_DAMAGE_LEVEL:
+            case AT_IMPROVE_DAMAGE_PERCENT:
+            case AT_IMPROVE_MAGIC_LEVEL:
+            case AT_IMPROVE_MAGIC_PERCENT:
+            case AT_IMPROVE_GAIN_LIFE:
+            case AT_IMPROVE_GAIN_MANA:
+            case AT_IMPROVE_ATTACK_SPEED:
+                Gold += Gold;
+                break;
+            case AT_IMPROVE_EVADE:
+                Gold += Gold;
+                break;
+            case AT_IMPROVE_HP_MAX:
+            case AT_IMPROVE_MP_MAX:
+            case AT_ONE_PERCENT_DAMAGE:
+            case AT_IMPROVE_AG_MAX:
+            case AT_DAMAGE_ABSORB:
+            case AT_DAMAGE_REFLECTION:
+            case AT_RECOVER_FULL_LIFE:
+            case AT_RECOVER_FULL_MANA:
+                Gold += (int64_t)((double)Gold * 25 / 100);
+                break;
+            }
+        }
+        Gold += g_SocketItemMgr.CalcSocketBonusItemValue(ip, Gold);
+    }
+    Gold = std::min<int64_t>(Gold, 3000000000LL);
+
+    if (goldType == 2)
+    {
+        if (Gold >= 1000)
+        {
+            Gold = (Gold / 100) * 100;
+        }
+        else if (Gold >= 100)
+        {
+            Gold = (Gold / 10) * 10;
+        }
+    }
+
+    if (goldType)
+    {
+        Gold = Gold / 3;
+    }
+
+    if (ip->Type == ITEM_SPLINTER_OF_ARMOR)
+        Gold = (long long)ip->Durability * 50;
+    else if (ip->Type == ITEM_BLESS_OF_GUARDIAN)
+        Gold = (long long)ip->Durability * 100;
+    else if (ip->Type == ITEM_CLAW_OF_BEAST)
+        Gold = (long long)ip->Durability * 1000;
+    else if (ip->Type == ITEM_FRAGMENT_OF_HORN)
+        Gold = (long long)ip->Durability * 10000;
+    else if (ip->Type == ITEM_BROKEN_HORN)
+        Gold = 30000;
+    else if (ip->Type == ITEM_HORN_OF_FENRIR)
+        Gold = 50000;
+
+    if (ip->Type >= ITEM_PUMPKIN_OF_LUCK && ip->Type <= ITEM_JACK_OLANTERN_DRINK)
+    {
+        Gold = (long long)ip->Durability * 50;
+    }
+
+    if (GameLogic::Items::IsGambleItem(ip))
+    {
+        Gold = (p->iZen != 0) ? p->iZen : 1000000;
+    }
+
+    if (GameLogic::Items::IsDarkLordPet(ip))
+    {
+        PET_INFO* pPetInfo = giPetManager::GetPetInfo(ip);
+
+        if (pPetInfo->m_dwPetType == PET_TYPE_NONE)
+            return -1;
+
+        Gold = giPetManager::GetPetItemValue(pPetInfo);
+    }
+
+    switch (ip->Type)
+    {
+    case ITEM_SILVER_KEY:
+    case ITEM_GOLD_KEY:
+    case ITEM_SEALED_GOLDEN_BOX:
+    case ITEM_SEALED_SILVER_BOX:
+    case ITEM_GOLDEN_BOX:
+    case ITEM_SILVER_BOX:
+    case ITEM_PET_PANDA:
+    case ITEM_PANDA_TRANSFORMATION_RING:
+    case ITEM_DEMON:
+    case ITEM_SPIRIT_OF_GUARDIAN:
+    case ITEM_SAPPHIRE_RING:
+    case ITEM_RUBY_RING:
+    case ITEM_TOPAZ_RING:
+    case ITEM_AMETHYST_RING:
+    case ITEM_RUBY_NECKLACE:
+    case ITEM_EMERALD_NECKLACE:
+    case ITEM_SAPPHIRE_NECKLACE:
+        Gold = 1000;
+        break;
+    case ITEM_SKELETON_TRANSFORMATION_RING:
+    case ITEM_PET_SKELETON:
+        Gold = 2000;
+        break;
+    case ITEM_SMALL_CAPE_OF_LORD:
+    case ITEM_SMALL_WING_OF_CURSE:
+    case ITEM_SMALL_WINGS_OF_ELF:
+    case ITEM_SMALL_WINGS_OF_HEAVEN:
+    case ITEM_SMALL_WINGS_OF_SATAN:
+    case ITEM_LITTLE_WARRIORS_CLOAK:
+        Gold = 80;
+        break;
+    }
+
+    if (ip->Type == ITEM_TRANSFORMATION_RING || ip->Type == ITEM_WIZARDS_RING || ip->Type == ITEM_ARMOR_OF_GUARDSMAN)
+        goto EXIT_CALCULATE;
+    if (GameLogic::Items::IsAmmunition(ip) || ip->Type >= ITEM_POTION)
+        goto EXIT_CALCULATE;
+    if (ip->Type >= ITEM_ORB_OF_TWISTING_SLASH && ip->Type <= ITEM_ORB_OF_DEATH_STAB)
+        goto EXIT_CALCULATE;
+    if ((ip->Type >= ITEM_LOCHS_FEATHER && ip->Type <= ITEM_WEAPON_OF_ARCHANGEL) || ip->Type == ITEM_RENA)
+        goto EXIT_CALCULATE;
+    if (ip->Type == ITEM_SIEGE_POTION || ip->Type == ITEM_CONTRACT_SUMMON || ip->Type == ITEM_LIFE_STONE_ITEM)
+        goto EXIT_CALCULATE;
+    if ((ip->Type >= ITEM_OLD_SCROLL) && (ip->Type <= ITEM_SCROLL_OF_BLOOD))
+        goto EXIT_CALCULATE;
+
+    switch (ip->Type)
+    {
+    case ITEM_SILVER_KEY:	goto EXIT_CALCULATE;
+        // MODEL_POTION+113
+    case ITEM_GOLD_KEY:	goto EXIT_CALCULATE;
+    case ITEM_SEALED_GOLDEN_BOX:	goto EXIT_CALCULATE;
+    case ITEM_SEALED_SILVER_BOX:	goto EXIT_CALCULATE;
+    case ITEM_GOLDEN_BOX:	goto EXIT_CALCULATE;
+    case ITEM_SILVER_BOX:	goto EXIT_CALCULATE;
+    case ITEM_SMALL_CAPE_OF_LORD:
+    case ITEM_SMALL_WING_OF_CURSE:
+    case ITEM_SMALL_WINGS_OF_ELF:
+    case ITEM_SMALL_WINGS_OF_HEAVEN:
+    case ITEM_SMALL_WINGS_OF_SATAN:
+    case ITEM_LITTLE_WARRIORS_CLOAK:
+        goto EXIT_CALCULATE;
+    case ITEM_SKELETON_TRANSFORMATION_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_PET_SKELETON:
+        goto EXIT_CALCULATE;
+    case ITEM_PET_PANDA:
+        goto EXIT_CALCULATE;
+    case ITEM_PANDA_TRANSFORMATION_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_DEMON:
+    case ITEM_SPIRIT_OF_GUARDIAN:
+        goto EXIT_CALCULATE;
+    case ITEM_SAPPHIRE_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_RUBY_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_TOPAZ_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_AMETHYST_RING:
+        goto EXIT_CALCULATE;
+    case ITEM_RUBY_NECKLACE:
+        goto EXIT_CALCULATE;
+    case ITEM_EMERALD_NECKLACE:
+        goto EXIT_CALCULATE;
+    case ITEM_SAPPHIRE_NECKLACE:
+        goto EXIT_CALCULATE;
+    case ITEM_HELPER + 128:
+    case ITEM_HELPER + 129:
+    case ITEM_HELPER + 134:
+        goto EXIT_CALCULATE;
+    case ITEM_HELPER + 130:
+    case ITEM_HELPER + 131:
+    case ITEM_HELPER + 132:
+    case ITEM_HELPER + 133:
+        goto EXIT_CALCULATE;
+    }
+
+    if (goldType == 1 && !(ip->Type >= ITEM_SPLINTER_OF_ARMOR && ip->Type <= ITEM_HORN_OF_FENRIR))
+    {
+        //        wchar_t Text[100];
+                //int repairGold = ConvertRepairGold(Gold,ip->Durability, p->Durability, ip->Type, Text);
+        DWORD maxDurability = CalcMaxDurability(ip, p, Level);
+        float persent = 1.f - ((float)ip->Durability / (float)maxDurability);
+        auto repairGold = (DWORD)(Gold * 0.6f * persent);
+
+        if (ip->Type == ITEM_SPIRIT)
+            repairGold = 0;
+
+        Gold -= repairGold;
+    }
+EXIT_CALCULATE:
+
+    if (Gold >= 1000)
+    {
+        Gold = (Gold / 100) * 100;
+    }
+    else if (Gold >= 100)
+    {
+        Gold = (Gold / 10) * 10;
+    }
+    if (GameLogic::Items::IsLuckyItemType(ip->Type))
+        Gold = 0;
+
+    return (int64_t)Gold;
+}
+
+bool IsRequireEquipItem(const ITEM* pItem)
+{
+    if (pItem == NULL) {
+        return false;
+    }
+
+    ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
+
+    bool bEquipable = false;
+
+    if (pItemAttr->RequireClass[gCharacterManager.GetBaseClass(Hero->Class)]) {
+        bEquipable = true;
+    }
+    else if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK && pItemAttr->RequireClass[CLASS_WIZARD]
+        && pItemAttr->RequireClass[CLASS_KNIGHT]) {
+        bEquipable = true;
+    }
+
+    BYTE byFirstClass = gCharacterManager.GetBaseClass(Hero->Class);
+    BYTE byStepClass = gCharacterManager.GetStepClass(Hero->Class);
+    if (pItemAttr->RequireClass[byFirstClass] > byStepClass)
+    {
+        return false;
+    }
+
+    if (bEquipable == false)
+        return false;
+
+    WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+    WORD wDexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
+    WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+    WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
+    WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
+    const int level = gCharacterManager.GetHeroTotalLevel();
+
+    int iItemLevel = pItem->Level;
+
+    int iDecNeedStrength = 0, iDecNeedDex = 0;
+
+    extern JewelHarmonyInfo* g_pUIJewelHarmonyinfo;
+    if (iItemLevel >= pItem->Jewel_Of_Harmony_OptionLevel)
+    {
+        StrengthenCapability SC;
+        g_pUIJewelHarmonyinfo->GetStrengthenCapability(&SC, pItem, 0);
+
+        if (SC.SI_isNB)
+        {
+            iDecNeedStrength = SC.SI_NB.SI_force;
+            iDecNeedDex = SC.SI_NB.SI_activity;
+        }
+    }
+
+    if (pItem->RequireStrength - iDecNeedStrength > wStrength)
+        return false;
+    if (pItem->RequireDexterity - iDecNeedDex > wDexterity)
+        return false;
+    if (pItem->RequireEnergy > wEnergy)
+        return false;
+    if (pItem->RequireVitality > wVitality)
+        return false;
+    if (pItem->RequireCharisma > wCharisma)
+        return false;
+    if (pItem->RequireLevel > level)
+        return false;
+
+    if (pItem->Type == ITEM_DARK_RAVEN_ITEM)
+    {
+        PET_INFO* pPetInfo = giPetManager::GetPetInfo(pItem);
+        WORD wRequireCharisma = static_cast<WORD>((185 + pPetInfo->m_wLevel * 15) & 0xFFFF);
+        if (wRequireCharisma > wCharisma) {
+            return false;
+        }
+    }
+
+    return bEquipable;
+}
+
+bool AreItemOptionsActive(const ITEM* Item)
+{
+    return Item->Type != -1 && Item->Durability != 0 && IsRequireEquipItem(Item);
+}
+
+void PlusSpecial(WORD* Value, int Special, const ITEM* Item)
+{
+    if (!AreItemOptionsActive(Item))
+    {
+        return;
+    }
+
+    for (int i = 0; i < Item->SpecialNum; i++)
+    {
+        if (Item->Special[i] == Special)
+            *Value += static_cast<WORD>(GameLogic::Items::GetCurrentSlotValue(*Item, i));
+    }
+}
+
+void PlusSpecialPercentOfSlot(WORD* Value, int Special, const ITEM* Item)
+{
+    if (!AreItemOptionsActive(Item))
+    {
+        return;
+    }
+
+    for (int i = 0; i < Item->SpecialNum; i++)
+    {
+        if (Item->Special[i] == Special)
+        {
+            // The per cent comes from the data: a large one stops at what the stat holds instead of wrapping around.
+            const long long percent = GameLogic::Items::GetCurrentSlotValue(*Item, i);
+            const long long added = *Value * percent / 100;
+            *Value = static_cast<WORD>(std::min<long long>(*Value + added, std::numeric_limits<WORD>::max()));
+        }
+    }
+}
+
+WORD ItemDefense(const ITEM* Item)
+{
+    if (Item->Type == -1) return 0;
+    WORD Defense = Item->Defense;
+    PlusSpecial(&Defense, AT_IMPROVE_DEFENSE, Item);
+    return Defense;
+}
+
+WORD ItemMagicDefense(const ITEM* Item)
+{
+    if (Item->Type == -1) return 0;
+    WORD MagicDefense = Item->MagicDefense;
+    //PlusSpecial(&MagicDefense,PLUS_MAGIC_DEFENSE,Item);
+    return MagicDefense;
+}
+
+WORD ItemWalkSpeed(const ITEM* Item)
+{
+    if (Item->Type == -1) return 0;
+    WORD WalkSpeed = Item->WalkSpeed;
+    //PlusSpecial(&WalkSpeed,PLUS_WALK_SPEED,Item);
+    return WalkSpeed;
+}
+
+const wchar_t* getMonsterName(int type)
+{
+    return Data::Monsters::GetMonsterName(type);
+}
+
+void CreateClassAttribute(int Class, int Strength, int Dexterity, int Vitality, int Energy, int Life, int Mana, int LevelLife, int LevelMana, int VitalityToLife, int EnergyToMana)
+{
+    CLASS_ATTRIBUTE* c = &ClassAttribute[Class];
+    c->Strength = Strength;
+    c->Dexterity = Dexterity;
+    c->Vitality = Vitality;
+    c->Energy = Energy;
+    c->Life = Life;
+    c->Mana = Mana;
+    c->LevelLife = LevelLife;
+    c->LevelMana = LevelMana;
+    c->VitalityToLife = VitalityToLife;
+    c->EnergyToMana = EnergyToMana;
+    c->Shield = 0;
+}
+
+void CreateClassAttributes()
+{
+    CreateClassAttribute(0, 18, 18, 15, 30, 80, 60, 1, 2, 1, 2);
+    CreateClassAttribute(1, 28, 20, 25, 10, 110, 20, 2, 1, 2, 1);
+    CreateClassAttribute(2, 50, 50, 50, 30, 110, 30, 110, 30, 6, 3);
+    CreateClassAttribute(3, 30, 30, 30, 30, 120, 80, 1, 1, 2, 2);
+    CreateClassAttribute(4, 30, 30, 30, 30, 120, 80, 1, 1, 2, 2);
+    CreateClassAttribute(5, 50, 50, 50, 30, 110, 30, 110, 30, 6, 3);
+    CreateClassAttribute(6, 32, 27, 25, 20, 100, 40,	 /*사용안함 => */1, 3, 1, 1);
+}
+
+float CalcDurabilityPercent(BYTE dur, BYTE maxDur, int Level, int excellentFlags, int ancientDiscriminator)
+{
+    int maxDurability = maxDur;
+    for (int i = 0; i < Level; i++)
+    {
+        if (i >= 4)
+        {
+            maxDurability += 2;
+        }
+        else
+        {
+            maxDurability++;
+        }
+    }
+
+    if (ancientDiscriminator > 0)
+    {
+        maxDurability += 20;
+    }
+    else if ((excellentFlags & 63) > 0)
+    {
+        maxDurability += 15;
+    }
+
+    float   durP = 1.f - (dur / (float)maxDurability);
+
+    if (durP > 0.8f)
+    {
+        return  0.5f;
+    }
+    else
+        if (durP > 0.7f)
+        {
+            return  0.3f;
+        }
+        else
+            if (durP > 0.5f)
+            {
+                return  0.2f;
+            }
+            else
+            {
+                return  0.f;
+            }
+    return 0.f;
+}
+
+void CHARACTER_MACHINE::Init()
+{
+    CreateClassAttributes();
+    for (int i = 0; i < MAX_EQUIPMENT; i++)
+    {
+        Equipment[i].Type = -1;
+    }
+    Gold = 0;
+    StorageGold = 0;
+    PacketSerial = 0;
+    InfinityArrowAdditionalMana = 0;
+}
+
+void CHARACTER_MACHINE::InitAddValue()
+{
+    Character.AddStrength = 0;
+    Character.AddDexterity = 0;
+    Character.AddVitality = 0;
+    Character.AddEnergy = 0;
+    Character.AddCharisma = 0;
+    Character.AddLifeMax = 0;
+    Character.AddManaMax = 0;
+}
+
+void CHARACTER_MACHINE::SetCharacter(CLASS_TYPE Class)
+{
+    CLASS_ATTRIBUTE* c = &ClassAttribute[Class];
+    Character.Class = Class;
+    Character.Level = 1;
+    Character.Strength = c->Strength;
+    Character.Dexterity = c->Dexterity;
+    Character.Vitality = c->Vitality;
+    Character.Energy = c->Energy;
+    Character.Life = c->Life;
+    Character.Mana = c->Mana;
+    Character.LifeMax = c->Life;
+    Character.ManaMax = c->Mana;
+    Character.Shield = c->Shield;
+    Character.ShieldMax = c->Shield;
+
+    InitAddValue();
+
+    for (int j = 0; j < MAX_SKILL_SLOTS; j++)
+    {
+        Character.Skill[j] = AT_SKILL_UNDEFINED;
+    }
+}
+
+void CHARACTER_MACHINE::InputEnemyAttribute(MONSTER* e)
+{
+    memcpy(&Enemy, e, sizeof(MONSTER));
+}
+
+void CHARACTER_MACHINE::CalculateDamage()
+{
+    WORD    DamageMin, DamageMax;
+
+    const ITEM* Right = GetEffectiveEquipment(EQUIPMENT_WEAPON_RIGHT);
+    const ITEM* Left = GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT);
+    const ITEM* Amulet = GetEffectiveEquipment(EQUIPMENT_AMULET);
+    const ITEM* RRing = GetEffectiveEquipment(EQUIPMENT_RING_RIGHT);
+    const ITEM* LRing = GetEffectiveEquipment(EQUIPMENT_RING_LEFT);
+
+    WORD Strength = Character.Strength + Character.AddStrength;
+    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
+    WORD Energy = Character.Energy + Character.AddEnergy;
+    WORD Vitality = Character.Vitality + Character.AddVitality;
+
+    int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
+
+    if (((gCharacterManager.GetEquipedBowType(Left) == BOWTYPE_BOW) && (Left->Durability != 0)) || ((gCharacterManager.GetEquipedBowType(Right) == BOWTYPE_CROSSBOW) && (Right->Durability != 0)))
+    {
+        Character.AttackDamageMinRight = Dexterity / 7 + Strength / 14;
+        Character.AttackDamageMaxRight = Dexterity / 4 + Strength / 8;
+        Character.AttackDamageMinLeft = Dexterity / 7 + Strength / 14;
+        Character.AttackDamageMaxLeft = Dexterity / 4 + Strength / 8;
+    }
+    else
+    {
+        switch (CharacterClass)
+        {
+        case CLASS_ELF:
+            Character.AttackDamageMinRight = (Strength + Dexterity) / 7;
+            Character.AttackDamageMaxRight = (Strength + Dexterity) / 4;
+            Character.AttackDamageMinLeft = (Strength + Dexterity) / 7;
+            Character.AttackDamageMaxLeft = (Strength + Dexterity) / 4;
+            break;
+
+        case CLASS_KNIGHT:
+        {
+            int minValue = 7;
+            int maxValue = 4;
+
+            minValue = 6; maxValue = 4;
+
+            Character.AttackDamageMinRight = Strength / minValue;
+            Character.AttackDamageMaxRight = Strength / maxValue;
+            Character.AttackDamageMinLeft = Strength / minValue;
+            Character.AttackDamageMaxLeft = Strength / maxValue;
+        }
+        break;
+
+        case CLASS_DARK:
+        {
+            int minValue[2] = { 7, 10 };
+            int maxValue[2] = { 4, 5 };
+
+            minValue[0] = 6; minValue[1] = 12;
+            maxValue[0] = 4; maxValue[1] = 9;
+
+            Character.AttackDamageMinRight = (Strength / minValue[0]) + Energy / minValue[1];
+            Character.AttackDamageMaxRight = (Strength / maxValue[0]) + Energy / maxValue[1];
+            Character.AttackDamageMinLeft = (Strength / minValue[0]) + Energy / minValue[1];
+            Character.AttackDamageMaxLeft = (Strength / maxValue[0]) + Energy / maxValue[1];
+        }
+        break;
+        case CLASS_DARK_LORD:
+            Character.AttackDamageMinRight = Strength / 7 + Energy / 14;
+            Character.AttackDamageMaxRight = Strength / 5 + Energy / 10;
+            Character.AttackDamageMinLeft = Strength / 7 + Energy / 14;
+            Character.AttackDamageMaxLeft = Strength / 5 + Energy / 10;
+            break;
+
+        case CLASS_SUMMONER:
+            Character.AttackDamageMinRight = (Strength + Dexterity) / 7;
+            Character.AttackDamageMaxRight = (Strength + Dexterity) / 4;
+            Character.AttackDamageMinLeft = (Strength + Dexterity) / 7;
+            Character.AttackDamageMaxLeft = (Strength + Dexterity) / 4;
+            break;
+        case CLASS_RAGEFIGHTER:
+            Character.AttackDamageMinRight = Strength / 7 + Vitality / 15;
+            Character.AttackDamageMaxRight = Strength / 5 + Vitality / 12;
+            Character.AttackDamageMinLeft = Strength / 7 + Vitality / 15;
+            Character.AttackDamageMaxLeft = Strength / 5 + Vitality / 12;
+            break;
+        default:
+            Character.AttackDamageMinRight = Strength / 8;
+            Character.AttackDamageMaxRight = Strength / 4;
+            Character.AttackDamageMinLeft = Strength / 8;
+            Character.AttackDamageMaxLeft = Strength / 4;
+            break;
+        }
+    }
+
+    const ITEM* wing = GetEffectiveEquipment(EQUIPMENT_WING);
+    if (wing->Type != -1)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[wing->Type];
+
+        if (p->Durability != 0)
+        {
+            float percent = CalcDurabilityPercent(wing->Durability, p->Durability, wing->Level, 0, 0);
+
+            DamageMin = 0; DamageMax = 0;
+            PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, wing);
+            PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, wing);
+
+            DamageMin = DamageMin - (WORD)(DamageMin * percent);
+            DamageMax = DamageMax - (WORD)(DamageMax * percent);
+
+            Character.AttackDamageMinRight += DamageMin;
+            Character.AttackDamageMaxRight += DamageMax;
+            Character.AttackDamageMinLeft += DamageMin;
+            Character.AttackDamageMaxLeft += DamageMax;
+        }
+    }
+
+    if (Right->Type != -1 && Right->Durability != 0)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[Right->Type];
+        float   percent = CalcDurabilityPercent(Right->Durability, p->Durability, Right->Level, Right->ExcellentFlags, Right->AncientDiscriminator);
+
+        DamageMin = Right->DamageMin;
+        DamageMax = Right->DamageMax;
+
+        PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, Right);
+        PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, Right);
+
+        DamageMin = DamageMin - (WORD)(DamageMin * percent);
+        DamageMax = DamageMax - (WORD)(DamageMax * percent);
+
+        if (GameLogic::Items::IsStaffOrBookType(Right->Type))
+        {
+            Character.AttackDamageMinLeft += (WORD)(DamageMin);
+            Character.AttackDamageMaxLeft += (WORD)(DamageMax);
+        }
+        else
+        {
+            Character.AttackDamageMinRight += DamageMin;
+            Character.AttackDamageMaxRight += DamageMax;
+        }
+
+        PlusSpecial(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_LEVEL, Right);
+        PlusSpecial(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_LEVEL, Right);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_PERCENT, Right);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_PERCENT, Right);
+    }
+
+    if (Left->Type != -1 && Left->Durability != 0)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[Left->Type];
+        float   percent = CalcDurabilityPercent(Left->Durability, p->Durability, Left->Level, Left->ExcellentFlags, Left->AncientDiscriminator);
+
+        DamageMin = Left->DamageMin;
+        DamageMax = Left->DamageMax;
+
+        PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, Left);
+        PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, Left);
+
+        DamageMin = DamageMin - (WORD)(DamageMin * percent);
+        DamageMax = DamageMax - (WORD)(DamageMax * percent);
+
+        Character.AttackDamageMinLeft += DamageMin;
+        Character.AttackDamageMaxLeft += DamageMax;
+
+        PlusSpecial(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_LEVEL, Left);
+        PlusSpecial(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_LEVEL, Left);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_PERCENT, Left);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_PERCENT, Left);
+    }
+
+    if (Amulet->Type != -1 && Amulet->Durability != 0)
+    {
+        PlusSpecial(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_LEVEL, Amulet);
+        PlusSpecial(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_LEVEL, Amulet);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_PERCENT, Amulet);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_PERCENT, Amulet);
+
+        PlusSpecial(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_LEVEL, Amulet);
+        PlusSpecial(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_LEVEL, Amulet);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_PERCENT, Amulet);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_PERCENT, Amulet);
+    }
+    if (RRing->Type != -1 && RRing->Durability != 0)
+    {
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_PERCENT, RRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_PERCENT, RRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_PERCENT, RRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_PERCENT, RRing);
+    }
+    if (LRing->Type != -1 && LRing->Durability != 0)
+    {
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinRight, AT_IMPROVE_DAMAGE_PERCENT, LRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxRight, AT_IMPROVE_DAMAGE_PERCENT, LRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMinLeft, AT_IMPROVE_DAMAGE_PERCENT, LRing);
+        PlusSpecialPercentOfSlot(&Character.AttackDamageMaxLeft, AT_IMPROVE_DAMAGE_PERCENT, LRing);
+    }
+
+    WORD    Damage = 0;
+
+
+    g_csItemOption.PlusSpecial(&Damage, AT_SET_OPTION_IMPROVE_ATTACK_MIN);
+    Character.AttackDamageMinLeft += Damage;
+    Character.AttackDamageMinRight += Damage;
+
+    Damage = 0;
+    g_csItemOption.PlusSpecial(&Damage, AT_SET_OPTION_IMPROVE_ATTACK_MAX);
+    Character.AttackDamageMaxLeft += Damage;
+    Character.AttackDamageMaxRight += Damage;
+
+    if (GameLogic::Items::IsBowCrossbowOrAmmunition(Right) && GameLogic::Items::IsBowCrossbowOrAmmunition(Left))
+    {
+        int LLevel = Left->Level;
+        int RLevel = Right->Level;
+
+        if (Left->Type == ITEM_BOLT && LLevel >= 1)
+        {
+            Character.AttackDamageMinRight += (WORD)(Character.AttackDamageMinRight * ((LLevel * 2 + 1) * 0.01f) + 1);
+            Character.AttackDamageMaxRight += (WORD)(Character.AttackDamageMaxRight * ((LLevel * 2 + 1) * 0.01f) + 1);
+        }
+        else
+            if (Right->Type == ITEM_ARROWS && RLevel >= 1)
+            {
+                Character.AttackDamageMinLeft += (WORD)(Character.AttackDamageMinLeft * ((RLevel * 2 + 1) * 0.01f) + 1);
+                Character.AttackDamageMaxLeft += (WORD)(Character.AttackDamageMaxLeft * ((RLevel * 2 + 1) * 0.01f) + 1);
+            }
+    }
+    // The buffs' damage (Scroll of Wrath, Jack O'Lantern Wrath, the cherry blossom petal, Seal of Strength).
+    {
+        const WORD value = static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("physicalBaseDmg") +
+                                             GameLogic::Buffs::GetHeroPowerUpTotal("baseDamageBonus"));
+        Character.AttackDamageMinRight += value;
+        Character.AttackDamageMaxRight += value;
+        Character.AttackDamageMinLeft += value;
+        Character.AttackDamageMaxLeft += value;
+    }
+    Character.AttackDamageMinRight += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMinBonus;
+    Character.AttackDamageMaxRight += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMaxBonus;
+    Character.AttackDamageMinLeft += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMinBonus;
+    Character.AttackDamageMaxLeft += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMaxBonus;
+    if (g_isCharacterBuff((&Hero->Object), eBuff_BlessingOfXmax))	//크리스마스의 축복
+    {
+        int _Temp = 0;
+        _Temp = Character.Level / 3 + 45;
+
+        Character.AttackDamageMinRight += _Temp;
+        Character.AttackDamageMaxRight += _Temp;
+        Character.AttackDamageMinLeft += _Temp;
+        Character.AttackDamageMaxLeft += _Temp;
+    }
+
+    if (g_isCharacterBuff((&Hero->Object), eBuff_StrengthOfSanta))	//산타의 강화
+    {
+        int _Temp = 30;
+
+        Character.AttackDamageMinRight += _Temp;
+        Character.AttackDamageMaxRight += _Temp;
+        Character.AttackDamageMinLeft += _Temp;
+        Character.AttackDamageMaxLeft += _Temp;
+    }
+}
+
+void CHARACTER_MACHINE::CalculateMagicDamage()
+{
+    WORD Energy;
+    Energy = Character.Energy + Character.AddEnergy;
+    Character.MagicDamageMin = Energy / 9;
+    Character.MagicDamageMax = Energy / 4;
+
+    const ITEM* Right = GetEffectiveEquipment(EQUIPMENT_WEAPON_RIGHT);
+    const ITEM* Left = GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT);
+    const ITEM* Amulet = GetEffectiveEquipment(EQUIPMENT_AMULET);
+    const ITEM* RRing = GetEffectiveEquipment(EQUIPMENT_RING_RIGHT);
+    const ITEM* LRing = GetEffectiveEquipment(EQUIPMENT_RING_LEFT);
+    float   percent;
+    WORD    DamageMin = 0;
+    WORD    DamageMax = 0;
+
+    // 날개
+    const ITEM* ipWing = GetEffectiveEquipment(EQUIPMENT_WING);
+    if (ipWing->Type != -1)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[ipWing->Type];
+        percent = CalcDurabilityPercent(ipWing->Durability, p->Durability, ipWing->Level, 0);//ipWing->Option1);
+
+        DamageMin = 0;
+        DamageMax = 0;
+        PlusSpecial(&DamageMin, AT_IMPROVE_MAGIC, ipWing);
+        PlusSpecial(&DamageMax, AT_IMPROVE_MAGIC, ipWing);
+
+        DamageMin = DamageMin - (WORD)(DamageMin * percent);
+        DamageMax = DamageMax - (WORD)(DamageMax * percent);
+
+        Character.MagicDamageMin += DamageMin;
+        Character.MagicDamageMax += DamageMax;
+    }
+
+    if (Right->Type != -1 && Right->Durability != 0)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[Right->Type];
+        percent = CalcDurabilityPercent(Right->Durability, p->Durability, Right->Level, Right->ExcellentFlags, Right->AncientDiscriminator);
+        DamageMin = 0; DamageMax = 0;
+
+        if (GameLogic::Items::DamageOptionRaisesWizardry(*Right))
+        {
+            PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, Right);
+            PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, Right);
+        }
+        else
+        {
+            PlusSpecial(&DamageMin, AT_IMPROVE_MAGIC, Right);
+            PlusSpecial(&DamageMax, AT_IMPROVE_MAGIC, Right);
+        }
+
+        Character.MagicDamageMin += DamageMin - (WORD)(DamageMin * percent);
+        Character.MagicDamageMax += DamageMax - (WORD)(DamageMax * percent);
+
+        PlusSpecial(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_LEVEL, Right);
+        PlusSpecial(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_LEVEL, Right);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, Right);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, Right);
+    }
+
+    if (Left->Type != -1 && Left->Durability != 0)
+    {
+        // CalculateCurseDamage()
+        if (CLASS_SUMMONER != gCharacterManager.GetBaseClass(Character.Class))
+        {
+            ITEM_ATTRIBUTE* p = &ItemAttribute[Left->Type];
+            percent = CalcDurabilityPercent(Left->Durability, p->Durability, Left->Level, Left->ExcellentFlags, Left->AncientDiscriminator);
+            DamageMin = 0; DamageMax = 0;
+
+            if (GameLogic::Items::IsWeaponOrAmmunition(Left))
+            {
+                if (GameLogic::Items::DamageOptionRaisesWizardry(*Left))
+                {
+                    PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, Left);
+                    PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, Left);
+                }
+                else
+                {
+                    PlusSpecial(&DamageMin, AT_IMPROVE_MAGIC, Left);
+                    PlusSpecial(&DamageMax, AT_IMPROVE_MAGIC, Left);
+                }
+
+                if (gCharacterManager.GetBaseClass(Character.Class) != CLASS_DARK)
+                {
+                    Character.MagicDamageMin += DamageMin - (WORD)(DamageMin * percent);
+                    Character.MagicDamageMax += DamageMax - (WORD)(DamageMax * percent);
+                }
+
+                PlusSpecial(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_LEVEL, Left);
+                PlusSpecial(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_LEVEL, Left);
+                PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, Left);
+                PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, Left);
+            }
+        }
+    }
+
+    if (Left->Type != -1 && Left->Durability != 0)
+    {
+        if (CLASS_SUMMONER != gCharacterManager.GetBaseClass(Character.Class))
+        {
+            ITEM_ATTRIBUTE* p = &ItemAttribute[Left->Type];
+            percent = CalcDurabilityPercent(Left->Durability, p->Durability, Left->Level, Left->ExcellentFlags, Left->AncientDiscriminator);
+            DamageMin = 0; DamageMax = 0;
+
+            if (GameLogic::Items::DamageOptionRaisesWizardry(*Right))
+            {
+                PlusSpecial(&DamageMin, AT_IMPROVE_DAMAGE, Right);
+                PlusSpecial(&DamageMax, AT_IMPROVE_DAMAGE, Right);
+            }
+            else
+            {
+                PlusSpecial(&DamageMin, AT_IMPROVE_MAGIC, Right);
+                PlusSpecial(&DamageMax, AT_IMPROVE_MAGIC, Right);
+            }
+
+            if (gCharacterManager.GetBaseClass(Character.Class) != CLASS_DARK
+                )
+            {
+                Character.MagicDamageMin += DamageMin - (WORD)(DamageMin * percent);
+                Character.MagicDamageMax += DamageMax - (WORD)(DamageMax * percent);
+            }
+
+            PlusSpecial(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_LEVEL, Left);
+            PlusSpecial(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_LEVEL, Left);
+            PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, Left);
+            PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, Left);
+        }
+    }
+
+    if (Amulet->Type != -1 && Amulet->Durability != 0)
+    {
+        PlusSpecial(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_LEVEL, Amulet);
+        PlusSpecial(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_LEVEL, Amulet);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, Amulet);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, Amulet);
+    }
+
+    if (RRing->Type != -1 && RRing->Durability != 0)
+    {
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, RRing);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, RRing);
+    }
+    if (LRing->Type != -1 && LRing->Durability != 0)
+    {
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMin, AT_IMPROVE_MAGIC_PERCENT, LRing);
+        PlusSpecialPercentOfSlot(&Character.MagicDamageMax, AT_IMPROVE_MAGIC_PERCENT, LRing);
+    }
+
+    // The buffs' wizardry (Scroll of Wizardry, Jack O'Lantern Wrath, the cherry blossom petal, Seal of Strength).
+    {
+        const WORD value = static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("wizardryBaseDmg") +
+                                             GameLogic::Buffs::GetHeroPowerUpTotal("baseDamageBonus"));
+        Character.MagicDamageMin += value;
+        Character.MagicDamageMax += value;
+    }
+    // The server's value, which knows the caster, of every buff that raises it (Expansion of Wizardry and its master
+    // skills' buffs, buffs design B24); the hero's own formula for the base buff without it.
+    if (const std::optional<double> sent = GameLogic::Buffs::GetHeroSentTotal("minimumWizBaseDmg"); sent.has_value())
+    {
+        Character.MagicDamageMin += GameLogic::Buffs::CutToWhole(*sent);
+    }
+    else if (g_isCharacterBuff((&Hero->Object), eBuff_SwellOfMagicPower))
+    {
+        int iAdd_MP = (CharacterAttribute->Energy / 9) * 0.2f;
+        Character.MagicDamageMin += iAdd_MP;
+    }
+    Character.MagicDamageMin += g_SocketItemMgr.m_StatusBonus.m_iSkillAttackDamageBonus;
+    Character.MagicDamageMax += g_SocketItemMgr.m_StatusBonus.m_iSkillAttackDamageBonus;
+    Character.MagicDamageMin += g_SocketItemMgr.m_StatusBonus.m_iMagicPowerBonus;
+    Character.MagicDamageMax += g_SocketItemMgr.m_StatusBonus.m_iMagicPowerBonus;
+
+    if (g_isCharacterBuff((&Hero->Object), eBuff_StrengthOfSanta))
+    {
+        int _Temp = 30;
+
+        Character.MagicDamageMin += _Temp;
+        Character.MagicDamageMax += _Temp;
+    }
+}
+
+void CHARACTER_MACHINE::CalculateCurseDamage()
+{
+    if (CLASS_SUMMONER != gCharacterManager.GetBaseClass(Character.Class))
+        return;
+
+    WORD wEnergy = Character.Energy + Character.AddEnergy;
+    Character.CurseDamageMin = wEnergy / 9;
+    Character.CurseDamageMax = wEnergy / 4;
+
+    const ITEM* pEquipWing = GetEffectiveEquipment(EQUIPMENT_WING);
+    if (pEquipWing->Type != -1)
+    {
+        ITEM_ATTRIBUTE* pAttribute = &ItemAttribute[pEquipWing->Type];
+        WORD wDamageMin = 0;
+        WORD wDamageMax = 0;
+
+        ::PlusSpecial(&wDamageMin, AT_IMPROVE_CURSE, pEquipWing);
+        ::PlusSpecial(&wDamageMax, AT_IMPROVE_CURSE, pEquipWing);
+
+        float fPercent = ::CalcDurabilityPercent(pEquipWing->Durability,
+            pAttribute->Durability, pEquipWing->Level, 0);
+        wDamageMin -= WORD(wDamageMin * fPercent);
+        wDamageMax -= WORD(wDamageMax * fPercent);
+
+        Character.CurseDamageMin += wDamageMin;
+        Character.CurseDamageMax += wDamageMax;
+    }
+
+    const ITEM* pEquipLeft = GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT);
+    if (pEquipLeft->Type != -1 && pEquipLeft->Durability != 0)
+    {
+        ITEM_ATTRIBUTE* pAttribute = &ItemAttribute[pEquipLeft->Type];
+        WORD wDamageMin = 0;
+        WORD wDamageMax = 0;
+
+        ::PlusSpecial(&wDamageMin, AT_IMPROVE_CURSE, pEquipLeft);
+        ::PlusSpecial(&wDamageMax, AT_IMPROVE_CURSE, pEquipLeft);
+
+        float fPercent = CalcDurabilityPercent(pEquipLeft->Durability,
+            pAttribute->Durability, pEquipLeft->Level, pEquipLeft->ExcellentFlags,
+            pEquipLeft->AncientDiscriminator);
+
+        Character.CurseDamageMin += wDamageMin - WORD(wDamageMin * fPercent);
+        Character.CurseDamageMax += wDamageMax - WORD(wDamageMax * fPercent);
+
+        PlusSpecial(&Character.CurseDamageMin, AT_IMPROVE_MAGIC_LEVEL, pEquipLeft);
+        PlusSpecial(&Character.CurseDamageMax, AT_IMPROVE_MAGIC_LEVEL, pEquipLeft);
+        PlusSpecialPercentOfSlot(&Character.CurseDamageMin, AT_IMPROVE_MAGIC_PERCENT, pEquipLeft);
+        PlusSpecialPercentOfSlot(&Character.CurseDamageMax, AT_IMPROVE_MAGIC_PERCENT, pEquipLeft);
+    }
+
+    if (g_isCharacterBuff((&Hero->Object), eBuff_StrengthOfSanta))
+    {
+        int _Temp = 30;
+
+        Character.CurseDamageMin += _Temp;
+        Character.CurseDamageMax += _Temp;
+    }
+}
+
+void CHARACTER_MACHINE::CalculateAttackRating()
+{
+    WORD Strength = Character.Strength + Character.AddStrength;
+    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
+    WORD Charisma = Character.Charisma + Character.AddCharisma;
+
+    if (gCharacterManager.GetBaseClass(Character.Class) == CLASS_DARK_LORD)
+    {
+        Character.AttackRating = static_cast<WORD>((((Character.Level * 5) + (Dexterity * 5) / 2) + (Strength / 6) +
+                                                    GameLogic::Character::GetCommandAttackRate(Charisma)) &
+                                                   0xFFFF);
+    }
+    else if (gCharacterManager.GetBaseClass(Character.Class) == CLASS_RAGEFIGHTER)
+    {
+        Character.AttackRating =
+            static_cast<WORD>((((Character.Level * 3) + (Dexterity * 5) / 4) + (Strength / 6)) & 0xFFFF);
+    }
+    else
+    {
+        Character.AttackRating = static_cast<WORD>((((Character.Level * 5) + (Dexterity * 3) / 2) + (Strength / 4)) & 0xFFFF);
+    }
+
+    g_csItemOption.PlusSpecial(&Character.AttackRating, AT_SET_OPTION_IMPROVE_ATTACKING_PERCENT);
+
+    Character.AttackRating += g_SocketItemMgr.m_StatusBonus.m_iAttackRateBonus;
+}
+
+void CHARACTER_MACHINE::CalculateAttackRatingPK()
+{
+    WORD Dexterity;
+    Dexterity = Character.Dexterity + Character.AddDexterity;
+    int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
+
+    float tmpf = 0.f;
+    switch (CharacterClass)
+    {
+    case CLASS_KNIGHT:
+        tmpf = (float)Character.Level * 3 + (float)Dexterity * 4.5f;
+        break;
+    case CLASS_DARK_LORD:
+        tmpf = (float)Character.Level * 3 + (float)Dexterity * 4.f;
+        break;
+    case CLASS_ELF:
+        tmpf = (float)Character.Level * 3 + (float)Dexterity * 0.6f;
+        break;
+    case CLASS_DARK:
+    case CLASS_SUMMONER:
+        tmpf = (float)Character.Level * 3 + (float)Dexterity * 3.5f;
+        break;
+    case CLASS_WIZARD:
+        tmpf = (float)Character.Level * 3 + (float)Dexterity * 4.f;
+        break;
+    case CLASS_RAGEFIGHTER:
+        tmpf = (float)Character.Level * 2.6f + (float)Dexterity * 3.6f;
+        break;
+    }
+
+    Character.AttackRatingPK = (WORD)tmpf;
+}
+
+void CHARACTER_MACHINE::CalculateSuccessfulBlockingPK()
+{
+    WORD Dexterity;
+    Dexterity = Character.Dexterity + Character.AddDexterity;
+    int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
+
+    float tmpf = 0.f;
+    switch (CharacterClass)
+    {
+    case CLASS_KNIGHT:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.5f;
+        break;
+    case CLASS_DARK_LORD:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.5f;
+        break;
+    case CLASS_ELF:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.1f;
+        break;
+    case CLASS_DARK:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.25f;
+        break;
+    case CLASS_WIZARD:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.25f;
+        break;
+    case CLASS_SUMMONER:
+        tmpf = (float)Character.Level * 2 + (float)Dexterity * 0.5f;
+        break;
+    case CLASS_RAGEFIGHTER:
+        tmpf = (float)Character.Level * 1.5f + (float)Dexterity * 0.2f;
+        break;
+    }
+    Character.SuccessfulBlockingPK = (WORD)tmpf;
+}
+
+void CHARACTER_MACHINE::CalculateSuccessfulBlocking()
+{
+    WORD Dexterity = Character.Dexterity + Character.AddDexterity;
+
+    int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
+
+    if (CharacterClass == CLASS_ELF || CharacterClass == CLASS_SUMMONER)
+    {
+        Character.SuccessfulBlocking = Dexterity / 4;
+    }
+    else if (CharacterClass == CLASS_DARK_LORD)
+    {
+        Character.SuccessfulBlocking = Dexterity / 7;
+    }
+    else if (CharacterClass == CLASS_RAGEFIGHTER)
+    {
+        Character.SuccessfulBlocking = Dexterity / 10;
+    }
+    else
+    {
+        Character.SuccessfulBlocking = Dexterity / 3;
+    }
+
+    const ITEM* Left = GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT);
+    if (Left->Type != -1 && Left->Durability != 0)
+    {
+        ITEM_ATTRIBUTE* p = &ItemAttribute[Left->Type];
+        float percent = CalcDurabilityPercent(Left->Durability, p->Durability, Left->Level, Left->ExcellentFlags, Left->AncientDiscriminator);
+
+        WORD SuccessBlocking = Left->SuccessfulBlocking - (WORD)(Left->SuccessfulBlocking * percent);
+
+        Character.SuccessfulBlocking += SuccessBlocking;
+
+        SuccessBlocking = 0;
+        PlusSpecial(&SuccessBlocking, AT_IMPROVE_BLOCKING, Left);
+
+        Character.SuccessfulBlocking += SuccessBlocking - (WORD)(SuccessBlocking * percent);
+
+        PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT, Left);
+    }
+
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_HELM));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_ARMOR));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_PANTS));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_GLOVES));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_BOOTS));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_RING_LEFT));
+    PlusSpecialPercentOfSlot(&Character.SuccessfulBlocking, AT_IMPROVE_BLOCKING_PERCENT,
+                             GetEffectiveEquipment(EQUIPMENT_RING_RIGHT));
+
+    Character.SuccessfulBlocking *= g_SocketItemMgr.m_StatusBonus.m_fDefenceRateBonus;
+}
+
+void CHARACTER_MACHINE::CalculateDefense()
+{
+    WORD Dexterity;
+
+    Dexterity = Character.Dexterity + Character.AddDexterity;
+
+    int CharacterClass = gCharacterManager.GetBaseClass(Character.Class);
+
+    if (CharacterClass == CLASS_ELF)
+    {
+        Character.Defense = Dexterity / 10;
+    }
+    else if (CharacterClass == CLASS_KNIGHT || CharacterClass == CLASS_SUMMONER)
+    {
+        Character.Defense = Dexterity / 3;
+    }
+    else if (CharacterClass == CLASS_WIZARD)
+    {
+        Character.Defense = Dexterity / 4;
+    }
+    else if (CharacterClass == CLASS_DARK_LORD)
+    {
+        Character.Defense = Dexterity / 7;
+    }
+    else if (CharacterClass == CLASS_RAGEFIGHTER)
+    {
+        Character.Defense = Dexterity / 8;
+    }
+    else
+    {
+        Character.Defense = Dexterity / 5;
+    }
+
+    WORD    Defense = 0;
+    for (int i = EQUIPMENT_WEAPON_LEFT; i <= EQUIPMENT_WING; ++i)
+    {
+        const ITEM* item = GetEffectiveEquipment(i);
+        if (item->Durability != 0)
+        {
+            WORD defense = ItemDefense(item);
+
+            ITEM_ATTRIBUTE* p = &ItemAttribute[item->Type];
+            float percent;
+            if (i == EQUIPMENT_WING)
+            {
+                percent = CalcDurabilityPercent(item->Durability, p->Durability, item->Level, 0);
+            }
+            else
+            {
+                percent = CalcDurabilityPercent(item->Durability, p->Durability, item->Level, item->ExcellentFlags,
+                                                item->AncientDiscriminator);
+            }
+
+            defense -= (WORD)(defense * percent);
+
+            Defense += defense;
+        }
+    }
+    Character.Defense += Defense;
+
+    if (g_bAddDefense)
+    {
+        float addDefense = 0.f;
+        switch (EquipmentLevelSet)
+        {
+        case 10:
+            addDefense = 0.05f;
+            break;
+        case 11:
+            addDefense = 0.1f;
+            break;
+        case 12:
+            addDefense = 0.15f;
+            break;
+        case 13:
+            addDefense = 0.2f;
+            break;
+        case 14:
+            addDefense = 0.25f;
+            break;
+        case 15:
+            addDefense = 0.3f;
+            break;
+        }
+        Character.Defense += (WORD)(Character.Defense * addDefense);
+    }
+
+    // The buffs' defense (Scroll of Defense, Jack O'Lantern Cry, Seal of Strength).
+    Character.Defense += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("defenseBase"));
+    if (g_isCharacterBuff((&Hero->Object), eBuff_BlessingOfXmax))
+    {
+        int _Temp = 0;
+        _Temp = Character.Level / 5 + 50;
+
+        Character.Defense += _Temp;
+    }
+
+    if (g_isCharacterBuff((&Hero->Object), eBuff_DefenseOfSanta))
+    {
+        int _Temp = 100;
+        Character.Defense += _Temp;
+    }
+
+    g_csItemOption.PlusSpecial(&Character.Defense, AT_SET_OPTION_IMPROVE_DEFENCE);
+
+    if (GameLogic::Items::IsShieldType(GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT)->Type))
+    {
+        g_csItemOption.PlusSpecialPercent(&Character.Defense, AT_SET_OPTION_IMPROVE_SHIELD_DEFENCE);
+    }
+
+    PlusSpecial(&Character.Defense, AT_SET_OPTION_IMPROVE_DEFENCE, GetEffectiveEquipment(EQUIPMENT_HELPER));
+    if (GameLogic::Items::IsSecondTierCape(GetEffectiveEquipment(EQUIPMENT_WING)))
+    {
+        PlusSpecial(&Character.Defense, AT_SET_OPTION_IMPROVE_DEFENCE, GetEffectiveEquipment(EQUIPMENT_WING));
+    }
+
+    Character.Defense += g_SocketItemMgr.m_StatusBonus.m_iDefenceBonus;
+
+    const ITEM* shield = GetEffectiveEquipment(EQUIPMENT_WEAPON_LEFT);
+    if (shield->Type != -1 && shield->Durability != 0)
+    {
+        Character.Defense += shield->Defense * g_SocketItemMgr.m_StatusBonus.m_iShieldDefenceBonus * 0.01f;
+    }
+}
+
+void CHARACTER_MACHINE::CalculateMagicDefense()
+{
+    for (int i = EQUIPMENT_HELM; i <= EQUIPMENT_WING; ++i)
+    {
+        const ITEM* item = GetEffectiveEquipment(i);
+        if (item->Durability != 0)
+        {
+            Character.MagicDefense = ItemMagicDefense(item);
+        }
+    }
+}
+
+void CHARACTER_MACHINE::CalculateWalkSpeed()
+{
+    const ITEM* boots = GetEffectiveEquipment(EQUIPMENT_BOOTS);
+    if (boots->Durability != 0)
+    {
+        Character.WalkSpeed = ItemWalkSpeed(boots);
+    }
+
+    const ITEM* wing = GetEffectiveEquipment(EQUIPMENT_WING);
+    if (wing->Durability != 0)
+    {
+        Character.WalkSpeed += ItemWalkSpeed(wing);
+    }
+}
+
+void CHARACTER_MACHINE::CalculateNextExperince()
+{
+    const uint64_t characterLevel = static_cast<uint64_t>(Character.Level);
+
+    Character.Experience = Character.NextExperience;
+    Character.NextExperience = (9ull + characterLevel) * characterLevel * characterLevel * 10ull;
+
+    if (Character.Level > 255)
+    {
+        const uint64_t levelOverN = static_cast<uint64_t>(Character.Level - 255);
+        Character.NextExperience += (9ull + levelOverN) * levelOverN * levelOverN * 1000ull;
+    }
+}
+
+void CHARACTER_MACHINE::CalulateMasterLevelNextExperience()
+{
+    Master_Level_Data.lMasterLevel_Experince = Master_Level_Data.lNext_MasterLevel_Experince;
+
+    int64_t iTotalLevel = (int64_t)CharacterAttribute->Level + (int64_t)Master_Level_Data.nMLevel + 1;
+    int64_t iTOverLevel = iTotalLevel - 255;
+    int64_t iBaseExperience = 0;
+
+    int64_t iData_Master =
+        (
+            (
+                (int64_t)9 + (int64_t)iTotalLevel
+                )
+            * (int64_t)iTotalLevel
+            * (int64_t)iTotalLevel
+            * (int64_t)10
+            )
+        +
+        (
+            (
+                (int64_t)9 + (int64_t)iTOverLevel
+                )
+            * (int64_t)iTOverLevel
+            * (int64_t)iTOverLevel
+            * (int64_t)1000
+            );
+
+    Master_Level_Data.lNext_MasterLevel_Experince = (iData_Master - (int64_t)3892250000) / (int64_t)2;
+}
+
+namespace
+{
+// The item of a slot without effect: no item at all.
+const ITEM& NoEffectEquipment()
+{
+    static const ITEM item = []
+    {
+        ITEM empty{};
+        empty.Type = -1;
+        return empty;
+    }();
+    return item;
+}
+} // namespace
+
+const ITEM* CHARACTER_MACHINE::GetEffectiveEquipment(int slot) const
+{
+    const ITEM* item = &Equipment[slot];
+    if (item->Type != -1 && !GameLogic::Items::IsExpiredRental(item))
+    {
+        return item;
+    }
+
+    return &NoEffectEquipment();
+}
+
+bool CHARACTER_MACHINE::IsZeroDurability()
+{
+    for (int i = EQUIPMENT_WEAPON_RIGHT; i < MAX_EQUIPMENT; ++i)
+    {
+        if (Equipment[i].Durability == 0)
+        {
+            return  true;
+        }
+    }
+
+    return  false;
+}
+
+void CHARACTER_MACHINE::CalculateBasicState()
+{
+    // The elixirs' stats.
+    Character.AddStrength += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalStrength"));
+    Character.AddDexterity += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalAgility"));
+    Character.AddVitality += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalVitality"));
+    Character.AddEnergy += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalEnergy"));
+    Character.AddCharisma += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalLeadership"));
+    // The server's value, which knows the caster, of every buff that raises it (Increase Health and its master skill's
+    // buff, buffs design B24); the hero's own formula for the base buff without it.
+    if (const std::optional<double> sent = GameLogic::Buffs::GetHeroSentTotal("totalVitality"); sent.has_value())
+    {
+        Character.AddVitality += static_cast<WORD>(std::max(0, GameLogic::Buffs::CutToWhole(*sent)));
+    }
+    else if (GameLogic::Buffs::HasIncreaseHealth(&Hero->Object))
+    {
+        WORD _AddStat = 0;
+        if (Character.Energy >= 132)
+        {
+            _AddStat = (WORD)(30 + (WORD)((Character.Energy - 132) / 10));
+        }
+        if (_AddStat > 200)
+        {
+            _AddStat = 200;
+        }
+        Character.AddVitality += _AddStat;
+    }
+}
+
+void CHARACTER_MACHINE::getAllAddStateOnlyExValues(int& iAddStrengthExValues, int& iAddDexterityExValues, int& iAddVitalityExValues, int& iAddEnergyExValues, int& iAddCharismaExValues)
+{
+    // The elixirs' stats.
+    iAddStrengthExValues += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalStrength"));
+    iAddDexterityExValues += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalAgility"));
+    iAddVitalityExValues += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalVitality"));
+    iAddEnergyExValues += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalEnergy"));
+    iAddCharismaExValues += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("totalLeadership"));
+
+    iAddStrengthExValues += g_SocketItemMgr.m_StatusBonus.m_iStrengthBonus;
+    iAddDexterityExValues += g_SocketItemMgr.m_StatusBonus.m_iDexterityBonus;
+    iAddVitalityExValues += g_SocketItemMgr.m_StatusBonus.m_iVitalityBonus;
+    iAddEnergyExValues += g_SocketItemMgr.m_StatusBonus.m_iEnergyBonus;
+}
+
+void CHARACTER_MACHINE::CalculateAll()
+{
+    CalculateBasicState();
+    g_csItemOption.CheckItemSetOptions();
+    InitAddValue();
+
+    g_SocketItemMgr.CheckSocketSetOption();
+    g_SocketItemMgr.CalcSocketStatusBonus();
+    CharacterMachine->Character.AddStrength += g_SocketItemMgr.m_StatusBonus.m_iStrengthBonus;
+    CharacterMachine->Character.AddDexterity += g_SocketItemMgr.m_StatusBonus.m_iDexterityBonus;
+    CharacterMachine->Character.AddVitality += g_SocketItemMgr.m_StatusBonus.m_iVitalityBonus;
+    CharacterMachine->Character.AddEnergy += g_SocketItemMgr.m_StatusBonus.m_iEnergyBonus;
+
+    CalculateBasicState();
+
+    WORD wAddStrength = 0, wAddDexterity = 0, wAddEnergy = 0, wAddVitality = 0, wStrengthResult = 0, wDexterityResult = 0, wEnergyResult = 0, wVitalityResult = 0, wAddCharisma = 0, wCharismaResult = 0;
+
+    g_csItemOption.getAllAddStateOnlyAddValue(&wAddStrength, &wAddDexterity, &wAddEnergy, &wAddVitality, &wAddCharisma);
+
+    int iAddStrengthByExValues = 0, iAddDexterityByExValues = 0, iAddEnergyByExValues = 0, iAddVitalityByExValues = 0, iAddCharismaExValues = 0;
+
+    getAllAddStateOnlyExValues(iAddStrengthByExValues, iAddDexterityByExValues, iAddVitalityByExValues, iAddEnergyByExValues, iAddCharismaExValues);
+
+    wAddStrength += iAddStrengthByExValues;
+    wAddDexterity += iAddDexterityByExValues;
+    wAddEnergy += iAddEnergyByExValues;
+    wAddVitality += iAddVitalityByExValues;
+
+    wStrengthResult = CharacterMachine->Character.Strength + wAddStrength;
+    wDexterityResult = CharacterMachine->Character.Dexterity + wAddDexterity;
+    wEnergyResult = CharacterMachine->Character.Energy + wAddEnergy;
+    wVitalityResult = CharacterMachine->Character.Vitality + wAddVitality;
+
+    wCharismaResult = CharacterMachine->Character.Charisma + wAddCharisma;
+
+    g_csItemOption.getAllAddOptionStatesbyCompare(&Character.AddStrength, &Character.AddDexterity, &Character.AddEnergy, &Character.AddVitality, &Character.AddCharisma, wStrengthResult, wDexterityResult, wEnergyResult, wVitalityResult, wCharismaResult);
+    g_csItemOption.CheckItemSetOptions();
+
+    if (Data::Items::ToModelSlot(GetEffectiveEquipment(EQUIPMENT_WING)->Type) == MODEL_CAPE_OF_LORD)
+    {
+        PlusSpecial(&Character.AddCharisma, AT_SET_OPTION_IMPROVE_CHARISMA, GetEffectiveEquipment(EQUIPMENT_WING));
+    }
+
+    CalculateBasicState();
+    CalculateDamage();
+    CalculateMagicDamage();
+    CalculateCurseDamage();
+    CalculateAttackRating();
+    CalculateSuccessfulBlocking();
+    CalculateDefense();
+    CalculateMagicDefense();
+    CalculateWalkSpeed();
+    //CalculateNextExperince();
+    CalculateSuccessfulBlockingPK();
+    CalculateAttackRatingPK();
+
+    MONSTER_ATTRIBUTE* c = &Enemy.Attribute;
+    const int finalAttackDamageRight = static_cast<int>(AttackDamageRight) - c->Defense;
+    const int finalAttackDamageLeft = static_cast<int>(AttackDamageLeft) - c->Defense;
+    int EnemyAttackDamage = c->AttackDamageMin + Random::Rand() % (c->AttackDamageMax - c->AttackDamageMin + 1);
+    const int finalHitPoint = EnemyAttackDamage - Character.Defense;
+    const int finalAttackRating = static_cast<int>(Character.AttackRating) - c->SuccessfulBlocking;
+    const int finalDefenseRating = static_cast<int>(Character.SuccessfulBlocking) - c->AttackRating;
+
+    FinalAttackDamageRight = static_cast<WORD>(finalAttackDamageRight > 0 ? finalAttackDamageRight : 0);
+    FinalAttackDamageLeft = static_cast<WORD>(finalAttackDamageLeft > 0 ? finalAttackDamageLeft : 0);
+    FinalHitPoint = static_cast<WORD>(finalHitPoint > 0 ? finalHitPoint : 0);
+
+    if (finalAttackRating < 0)
+        FinalAttackRating = 0;
+    else if (finalAttackRating > 100)
+        FinalAttackRating = 100;
+    else
+        FinalAttackRating = static_cast<WORD>(finalAttackRating);
+
+    if (finalDefenseRating < 0)
+        FinalDefenseRating = 0;
+    else if (finalDefenseRating > 100)
+        FinalDefenseRating = 100;
+    else
+        FinalDefenseRating = static_cast<WORD>(finalDefenseRating);
+    if (Random::Rand() % 100 < FinalAttackRating)
+        FinalSuccessAttack = true;
+    else
+        FinalSuccessAttack = false;
+    if (Random::Rand() % 100 < FinalDefenseRating)
+        FinalSuccessDefense = true;
+    else
+        FinalSuccessDefense = false;
+
+    // Stats recalculated (equipment/items changed), invalidate skill requirements cache
+    gSkillManager.InvalidateSkillAttributeRequirementsCache();
+}

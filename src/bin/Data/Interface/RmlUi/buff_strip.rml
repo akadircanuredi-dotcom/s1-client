@@ -1,0 +1,30 @@
+<rml>
+	<!-- bound-geometry: a time bar's fill width is the buff's time left, a gauge -->
+<head>
+	<title>Buff Strip</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="buff_strip.rcss"/>
+</head>
+<body class="native-text" data-model="buff_strip">
+	<!-- Buff icon strip; #panel wraps the slots into rows (buff_strip.rcss). #strip_slot is the box
+	     the original gave the strip, which the theme centres in the screen width the docked panels
+	     leave free (--world-left / --world-right), at the HUD's scale, so it moves as docks open. A
+	     theme places #panel in it, or ignores it with position: fixed. -->
+	<div id="strip_slot">
+		<div id="panel">
+			<!-- A right-click offers to cancel the buffs the player can end early; hovering one shows
+			     its name, description and duration in the shared tooltip (CBuffStrip). -->
+			<div class="buff-slot" data-for="buff : buffs" data-event-mouseup="buff_cancel(it_index)"
+			     data-event-mouseover="buff_hover(it_index)" data-event-mouseout="buff_leave">
+				<div class="buff-icon-art" data-style-decorator="buff.decorator"></div>
+				<!-- The last seconds (buffs design B6): a shade over the icon and the whole seconds left. -->
+				<div class="buff-countdown" data-if="buff.countdown != ''">{{buff.countdown}}</div>
+				<!-- The time left (B4), only for a buff with a known time (B5); red for a debuff. -->
+				<div class="buff-bar" data-if="buff.has_bar">
+					<div class="buff-bar-fill" data-class-debuff="buff.debuff" data-style-width="buff.bar_width"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

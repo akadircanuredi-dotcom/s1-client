@@ -1,0 +1,140 @@
+
+.vs/
+.nuget/
+
+graphify-out
+
+
+src/source/Global Debug/
+src/Global Debug/
+src/Global Debug/Main
+src/source/Global Release/
+src/Global Release/
+src/Global Release/Main
+
+# External dependencies (built locally; matches the dir and the symlink form)
+_deps
+
+# CMake build directories
+/build/
+build-mingw/
+build-linux/
+/cmake-build-debug/
+/cmake-build-release/
+/CMakeFiles/
+**/cmake-build-debug/
+**/cmake-build-release/
+**/CMakeFiles/
+/Win32/
+/out/
+/diag/
+
+# .NET build outputs
+**/bin/**
+!**/bin/Translations/
+!**/bin/Translations/**
+!src/bin/
+!src/bin/MuMainIcon.png
+# Bundled UI fonts (curated, shipped with the client) are source-controlled.
+!**/bin/fonts/
+!**/bin/fonts/**
+# The map banner's ornament (OZT and its layout), cut out of the map-name images by
+# tools/MapNameFont/ornament.py.
+!src/bin/Data/Interface/MapNameOrnament/
+!src/bin/Data/Interface/MapNameOrnament/**
+# RmlUi UI content (RML/RCSS documents and themes) is authored source, not build output.
+!src/bin/Data/
+!src/bin/Data/Interface/
+!src/bin/Data/Interface/RmlUi/
+!src/bin/Data/Interface/RmlUi/**
+# The classic theme's original interface and login art (themes/classic).
+!src/bin/Data/Interface/Classic/
+!src/bin/Data/Interface/Classic/**
+!src/bin/Data/Logo/
+!src/bin/Data/Logo/Classic/
+!src/bin/Data/Logo/Classic/**
+# Item data (JSON, written by the item editor) is source-controlled.
+!src/bin/Data/Items/
+!src/bin/Data/Items/**
+src/bin/Data/Items/**/*.tmp
+# Monster data (JSON, written by the monster tools) is source-controlled.
+!src/bin/Data/Monsters/
+!src/bin/Data/Monsters/**
+src/bin/Data/Monsters/**/*.tmp
+# The skill table (Data/Skills/Skills.json) and the master skills' buff parts (Data/Skills/MasterSkills.json) are
+# source-controlled; the skill effects beside them (Data/Skill) are not.
+!src/bin/Data/Skills/
+!src/bin/Data/Skills/**
+src/bin/Data/Skills/**/*.tmp
+# Effect data (JSON), e.g. the glow colors of the items.
+!src/bin/Data/Effects/
+!src/bin/Data/Effects/**
+# Map data (JSON), e.g. the light mood of the world maps.
+!src/bin/Data/Maps/
+!src/bin/Data/Maps/**
+# Buff data (JSON), the buffs and debuffs the game shows.
+!src/bin/Data/Buffs/
+!src/bin/Data/Buffs/**
+src/bin/Data/Buffs/**/*.tmp
+# The chaos-mix recipes (Data/Mix/MixRecipes.json).
+!src/bin/Data/Mix/
+!src/bin/Data/Mix/**
+# Render data (JSON), e.g. the look profile of the Enhanced features.
+!src/bin/Data/Render/
+!src/bin/Data/Render/**
+# Colour grading tables (PNG) of the Enhanced post-processing, one per world.
+!src/bin/Data/Grading/
+!src/bin/Data/Grading/**
+# Model data (JSON), e.g. the model files that replace a model's BMD.
+!src/bin/Data/Models/
+!src/bin/Data/Models/**
+# Sound data (JSON, written by the Sound Editor), e.g. the files of the code's sounds.
+!src/bin/Data/Audio/
+!src/bin/Data/Audio/**
+src/bin/Data/Audio/**/*.tmp
+**/obj/
+*.user
+*.suo
+
+# Jetbrains Ides
+/.idea/
+**/.idea/
+
+# ImGui
+**/imgui.ini
+
+**/*.log
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Local build outputs
+/out/
+/build_validation/
+/build-test-upstream-sync/
+src/graphify-out/
+
+# Local agent/tool state
+.claude/
+.paw/
+.remember/
+.superpowers/
+.worktrees/
+
+# Test caches
+.pytest_cache/
+
+# Interrupted editor/temp files
+.!*
+**/.!*
+
+# Local-only files
+docs/reviews/
+
+# In-game test runner output (docs/in-game-tests.md)
+in-game-test-results/
+__pycache__/
+# Camera data (Data/Camera/PlayerZoom.json).
+!src/bin/Data/Camera/
+!src/bin/Data/Camera/**

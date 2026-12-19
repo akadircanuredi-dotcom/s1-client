@@ -1,0 +1,174 @@
+/* Modern theme for CJewelBankWindow: docked_panel_frame.rcss forged panel + modern theme tokens. */
+
+#panel { height: 432px; pointer-events: auto; }
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; text-align: left; pointer-events: none; transform-origin: left top; }
+
+.jb-title {
+	top: 12px;
+	font-weight: bold;
+	color: token(accent-gold);
+}
+
+.jb-toolbar {
+	display: block;
+	position: absolute;
+	left: 16px;
+	top: 34px;
+	width: 158px;
+	height: 18px;
+}
+
+.jb-tab, .jb-pill {
+	display: block;
+	position: absolute;
+	top: 0;
+	height: 18px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.jb-tab:hover, .jb-pill:hover { border-color: token(accent-steel-hover); }
+.jb-tab.active {
+	background-color: token(surface-recessed);
+	border-color: token(accent-gold);
+}
+
+#tab_p1 { left: 0; width: 32px; }
+#tab_p2 { left: 35px; width: 32px; }
+#btn_step { left: 74px; width: 40px; }
+#btn_sync { right: 0; width: 40px; }
+
+.jb-ctrl-text { color: token(text-primary); }
+.jb-tab.active .jb-ctrl-text { color: token(accent-gold); font-weight: bold; }
+.jb-step-text { color: token(accent-steel); font-weight: bold; }
+
+.jb-body {
+	display: block;
+	position: absolute;
+	left: 16px;
+	top: 56px;
+	width: 158px;
+	height: 296px;
+}
+
+.jb-rows { display: block; width: 158px; }
+.jb-row {
+	display: block;
+	position: relative;
+	width: 158px;
+	height: 25px;
+}
+.jb-zen-row { height: 26px; margin-bottom: 1px; }
+.jb-rows.page-two .jb-row { height: 25px; }
+
+.jb-row-bg {
+	position: absolute;
+	left: 0;
+	top: 1px;
+	right: 0;
+	bottom: 1px;
+	background-color: token(surface-recessed);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	pointer-events: none;
+}
+.jb-zen-bg {
+	border-color: token(accent-gold);
+}
+
+.jb-name { left: 5px; color: token(text-primary); }
+.jb-zen-name { color: token(accent-gold); font-weight: bold; }
+
+.jb-count { right: 47px; color: token(text-muted); }
+.jb-count.positive { color: token(accent-gold); font-weight: bold; }
+
+.jb-mini-btn {
+	display: block;
+	position: absolute;
+	top: 4px;
+	width: 16px;
+	height: 16px;
+	border-radius: token(radius-sm)px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.jb-zen-row .jb-mini-btn { top: 5px; }
+.jb-rows.page-two .jb-mini-btn { top: 4px; }
+
+.jb-plus {
+	right: 21px;
+	background-color: rgba(24, 72, 42, 230);
+	border: 1px rgba(95, 190, 120, 215);
+}
+.jb-plus:hover { background-color: rgba(36, 108, 62, 245); border-color: rgb(145, 240, 170); }
+
+.jb-minus {
+	right: 3px;
+	background-color: rgba(84, 30, 30, 230);
+	border: 1px rgba(205, 105, 105, 215);
+}
+.jb-minus:hover { background-color: rgba(122, 44, 44, 245); border-color: rgb(245, 145, 145); }
+
+.jb-mini-glyph { color: token(text-primary); font-weight: bold; }
+
+.jb-p2-note {
+	position: relative;
+	width: 158px;
+	height: 16px;
+	margin-top: 6px;
+}
+.jb-note-text { top: 0; color: token(text-secondary); }
+
+.jb-btn {
+	display: block;
+	position: absolute;
+	top: 358px;
+	width: 64px;
+	height: 28px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.jb-btn:hover { border-color: token(accent-steel-hover); }
+.jb-btn:active { background-color: token(surface-recessed); }
+#btn_deposit_all { left: 22px; }
+#btn_page_toggle { left: 104px; }
+.jb-btn-label { color: token(text-primary); font-weight: bold; }
+
+.jb-hint {
+	left: 52px;
+	top: 398px;
+	color: token(text-secondary);
+}
+
+#btn_auto {
+	right: 16px;
+	top: 394px;
+	width: 60px;
+}
+#btn_auto.active {
+	background-color: rgba(24, 72, 42, 235);
+	border-color: rgb(110, 220, 145);
+}
+#btn_auto.active .jb-auto-text { color: rgb(180, 255, 200); font-weight: bold; }
+
+#btn_exit {
+	position: absolute;
+	left: 13px;
+	top: 392px;
+	width: 18px;
+	height: 18px;
+	padding: 5px 9px;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+	pointer-events: auto;
+	decorator: image(icons/icon_close.tga contain) content-box;
+	image-color: token(text-secondary);
+}
+#btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }

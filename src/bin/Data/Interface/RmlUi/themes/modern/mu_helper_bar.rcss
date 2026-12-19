@@ -1,0 +1,72 @@
+/* Modern theme for the MU Helper mini control bar + hero position readout -- flat programmatic
+   chrome, no legacy sprite art. Same layout as themes/legacy/mu_helper_bar.rcss. */
+
+#panel.workspace-placed { transform-origin: left top; }
+/* One row, everything centred on the bar's height; 19dp tall, the same as the top-right button bar
+   (main_frame_top.rcss). 207dp wide whatever the map, as legacy's bar, with the text filling the
+   room before the buttons, so the buttons never move. */
+#panel {
+	position: absolute;
+	box-sizing: border-box;
+	width: 207dp;
+	height: 19dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 0 2dp 0 8dp;
+	font-family: "token(font-body)";
+	font-size: calc(10dp * var(--text-scale, 1));
+	background-color: rgba(15, 16, 13, 190);
+	border: 1dp token(border-frame);
+	border-radius: token(radius-sm)dp;
+}
+
+/* No legacy seam art -- the three segments collapse into #panel's own flat fill; elements stay in
+   the document (data bindings target them by id) but render nothing of their own. */
+#seg_a, #seg_b, #seg_c {
+	display: none;
+}
+
+/* Centred in about 149dp, as legacy centres it in its 132dp box. That holds every English map name
+   with its position at 10dp except the longest, "Balgass' Resting Place (255 , 255)" (about 154dp),
+   which, like a longer translated name, shrinks to fit (text-fit, this theme's mu_helper_bar.rml)
+   rather than pushing the buttons. */
+#text {
+	flex: 1;
+	width: 0;
+	min-width: 0;
+	text-align: center;
+	white-space: nowrap;
+	margin-right: 6dp;
+	color: token(text-primary);
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
+
+.mu-btn {
+	flex-shrink: 0;
+	margin-right: 2dp;
+	width: 18dp;
+	height: 15dp;
+	box-sizing: border-box;
+	padding: 1dp 4dp;
+	cursor: pointer;
+	pointer-events: auto;
+	background-color: token(surface-control);
+	border: 1dp token(border-frame);
+	border-radius: 2dp;
+	image-color: token(text-secondary);
+}
+.mu-btn:hover {
+	background-color: token(accent-steel);
+	border: 1dp token(accent-steel);
+	image-color: token(accent-gold-hover);
+}
+
+/* Icons from the heavier small set (icons/small/), in each button's content box: the settings cog, and the
+   circling play mark that starts the helper. While it runs, the stop button shows the same mark
+   lit on gold, the theme's "on" state. The shared markup's dots are not used here. */
+#btn_config { decorator: image(icons/small/icon_gear.tga contain) content-box; }
+#btn_start, #btn_stop { decorator: image(icons/small/icon_auto.tga contain) content-box; }
+#btn_stop { background-color: token(accent-gold); border-color: token(accent-gold); image-color: token(surface-deep); }
+.dot { display: none; }

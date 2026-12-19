@@ -1,0 +1,65 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct FSInput
+{
+    float4 pos;
+    float2 uv;
+};
+
+struct BloomUniforms
+{
+    float2 sourceTexelSize;
+    float levelWeight;
+    float padding;
+};
+
+struct main0_out
+{
+    float4 _entryPointOutput [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 input_uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 Finite(thread const float3& value)
+{
+    uint3 keep = uint3((as_type<uint3>(value) & uint3(2147483647u)) < uint3(2139095040u)) * uint3(4294967295u);
+    return as_type<float3>(as_type<uint3>(value) & keep);
+}
+
+static inline __attribute__((always_inline))
+float4 _main(thread const FSInput& _input, constant BloomUniforms& _54, texture2d<float> source, sampler linearSampler)
+{
+    float2 halfTexel = _54.sourceTexelSize * 0.5;
+    float3 param = source.sample(linearSampler, _input.uv, level(0.0)).xyz;
+    float3 sum = Finite(param) * 4.0;
+    float3 param_1 = source.sample(linearSampler, (_input.uv - halfTexel), level(0.0)).xyz;
+    sum += Finite(param_1);
+    float3 param_2 = source.sample(linearSampler, (_input.uv + halfTexel), level(0.0)).xyz;
+    sum += Finite(param_2);
+    float3 param_3 = source.sample(linearSampler, (_input.uv + float2(halfTexel.x, -halfTexel.y)), level(0.0)).xyz;
+    sum += Finite(param_3);
+    float3 param_4 = source.sample(linearSampler, (_input.uv - float2(halfTexel.x, -halfTexel.y)), level(0.0)).xyz;
+    sum += Finite(param_4);
+    return float4(sum / float3(8.0), 1.0);
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant BloomUniforms& _54 [[buffer(0)]], texture2d<float> source [[texture(0)]], sampler linearSampler [[sampler(0)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = in.input_uv;
+    FSInput param = _input;
+    out._entryPointOutput = _main(param, _54, source, linearSampler);
+    return out;
+}
+
