@@ -5,6 +5,7 @@
 
 #include "Audio/DSPlaySound.h"
 #include "Character/CharacterManager.h"
+#include "Core/Season1Config.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Network/Server/WSclient.h"
@@ -23,6 +24,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <string_view>
 #include <cwchar>
 
 using namespace SEASON3B;
@@ -507,6 +509,14 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
         if (def.page != m_page)
         {
             continue;
+        }
+        if (mu::kSeason1Mode)
+        {
+            const std::string_view key = def.key;
+            if (key == "harmony" || key == "lowstone" || key == "highstone" || key == "gemstone" || key == "luckycoin")
+            {
+                continue;
+            }
         }
         const int bal = m_balances[static_cast<size_t>(i)];
         nextRows.push_back({

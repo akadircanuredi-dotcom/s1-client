@@ -2318,7 +2318,7 @@ bool StartClient(char* szCmdLine)
     const SDL_WindowFlags windowFlags =
         Core::Platform::BuildSDLWindowFlags(windowMode != WindowMode::Windowed, false) | SDL_WINDOW_HIDDEN;
 
-    g_sdlWindow = SDL_CreateWindow("Veylora MU - Season 6 Episode 3 | veyloramu.com", static_cast<int>(WindowWidth),
+    g_sdlWindow = SDL_CreateWindow("Veylora MU - Season 1 Classic | s1.veyloramu.com", static_cast<int>(WindowWidth),
                                    static_cast<int>(WindowHeight), windowFlags);
     if (!g_sdlWindow)
     {

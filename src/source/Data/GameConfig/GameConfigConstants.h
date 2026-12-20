@@ -162,7 +162,7 @@ inline constexpr wchar_t CfgDefaultFont[] = L"";
 
 // "legacy" reproduces the pre-RmlUi look with programmatic RCSS and no sprite dependency.
 // Defaults to legacy so nothing changes for existing players until they opt in.
-inline constexpr wchar_t CfgDefaultRmlTheme[] = L"modern";
+inline constexpr wchar_t CfgDefaultRmlTheme[] = L"legacy";
 
 // 100% = unscaled. The options window's UI tab offers a fixed ladder of values
 // (UI::Options::UIScalePercentChoices()); a hand-edited config.ini may hold anything in
