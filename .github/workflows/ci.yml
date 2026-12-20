@@ -457,6 +457,8 @@ jobs:
 
       - name: Build
         # Trim compiler cache keeps the objects used from here on.
+        env:
+          VEYLORA_GUARD_KEY: ${{ secrets.VEYLORA_GUARD_KEY }}
         run: |
           $started = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
           "BUILD_STARTED=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -886,6 +888,8 @@ jobs:
 
       - name: Build
         # Trim compiler cache keeps the objects used from here on.
+        env:
+          VEYLORA_GUARD_KEY: ${{ secrets.VEYLORA_GUARD_KEY }}
         run: |
           echo "BUILD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
           ccache --zero-stats
@@ -1101,6 +1105,8 @@ jobs:
 
       - name: Build
         # Trim compiler cache keeps the objects used from here on.
+        env:
+          VEYLORA_GUARD_KEY: ${{ secrets.VEYLORA_GUARD_KEY }}
         run: |
           echo "BUILD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
           ccache --zero-stats

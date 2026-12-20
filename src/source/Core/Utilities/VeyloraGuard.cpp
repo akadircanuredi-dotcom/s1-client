@@ -3,7 +3,9 @@
 
 #include "Core/Content/ContentStore.h"
 #include "Core/Platform/Quit.h"
+#include "Core/Utilities/VeyloraSha256.h"
 #include "Network/Server/WSclient.h"
+#include "VeyloraGuardKey.h"
 
 #include <algorithm>
 #include <array>
@@ -16,11 +18,16 @@
 #include <cwctype>
 #include <filesystem>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 #ifdef _WIN32
+#include <softpub.h>
 #include <tlhelp32.h>
+#include <wintrust.h>
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
 #include <intrin.h>
 #endif
@@ -32,8 +39,67 @@ namespace
 {
 constexpr std::array<BYTE, 4> kSerialMagic = {0xF3, 0xE2, 0x97, 0x93};
 constexpr uint32_t kHeartbeatSalt = 0x5645594Cu; // "VEYL"
+constexpr uint8_t kGuardPacketCode = 0xFAu;
+constexpr uint8_t kNonceSubCode = 0x01u;
+[[maybe_unused]] constexpr uint8_t kHeartbeatSubCode = 0x02u;
+constexpr size_t kNonceLength = 16;
+[[maybe_unused]] constexpr size_t kMacLength = 16;
+constexpr size_t kDigestLength = 32;
+constexpr size_t kNoncePacketLength = 4 + kNonceLength + 1;
+[[maybe_unused]] constexpr size_t kHeartbeatPacketLength = 4 + 4 + 1 + kDigestLength + kMacLength;
+
+[[maybe_unused]] constexpr uint8_t kFlagFilesOk = 0x01u;
+[[maybe_unused]] constexpr uint8_t kFlagDebugger = 0x02u;
+[[maybe_unused]] constexpr uint8_t kFlagInjectedModule = 0x04u;
+constexpr uint8_t kFlagCodeTampered = 0x08u;
+[[maybe_unused]] constexpr uint8_t kFlagBlacklistedTool = 0x10u;
+[[maybe_unused]] constexpr uint8_t kFlagClockTampered = 0x20u;
+
 constexpr uint64_t kHeartbeatIntervalMs = 20000;
 constexpr uint64_t kScanIntervalMs = 5000;
+
+template <typename CharT, size_t N, uint8_t Key>
+struct ObfStr
+{
+    std::array<CharT, N> data{};
+
+    constexpr explicit ObfStr(const CharT (&str)[N])
+    {
+        for (size_t i = 0; i < N; ++i)
+        {
+            const CharT mask = static_cast<CharT>(static_cast<uint8_t>(Key ^ (i * 31u + 17u)));
+            data[i] = static_cast<CharT>(str[i] ^ mask);
+        }
+    }
+
+    std::basic_string<CharT> Decode() const
+    {
+        std::basic_string<CharT> out;
+        out.resize(N - 1);
+        for (size_t i = 0; i + 1 < N; ++i)
+        {
+            const CharT mask = static_cast<CharT>(static_cast<uint8_t>(Key ^ (i * 31u + 17u)));
+            out[i] = static_cast<CharT>(data[i] ^ mask);
+        }
+        return out;
+    }
+};
+
+#define VEYLORA_OBF_A(lit)                                                                                             \
+    (                                                                                                                  \
+        []() -> std::string                                                                                            \
+        {                                                                                                              \
+            constexpr ObfStr<char, sizeof(lit), 0x5Au> s(lit);                                                         \
+            return s.Decode();                                                                                         \
+        }())
+
+#define VEYLORA_OBF_W(lit)                                                                                             \
+    (                                                                                                                  \
+        []() -> std::wstring                                                                                           \
+        {                                                                                                              \
+            constexpr ObfStr<wchar_t, sizeof(lit) / sizeof(wchar_t), 0xA5u> s(lit);                                    \
+            return s.Decode();                                                                                         \
+        }())
 
 std::mutex g_guardMutex;
 std::condition_variable g_guardCv;
@@ -42,13 +108,33 @@ std::atomic<bool> g_initialized{false};
 std::atomic<bool> g_stopping{false};
 std::atomic<bool> g_filesOk{true};
 std::atomic<uint8_t> g_detectedReason{0};
+std::atomic<uint8_t> g_detectedFlags{0};
 std::atomic<uint8_t> g_heartbeatCounter{0};
+
+std::mutex g_sessionMutex;
+std::array<uint8_t, kNonceLength> g_sessionNonce{};
+bool g_hasSessionNonce = false;
+bool g_serverUsesSecureGuard = false;
+uint32_t g_secureCounter = 1;
+
+std::mutex g_digestMutex;
+std::array<uint8_t, kDigestLength> g_filesSha256{};
+bool g_hasFilesSha256 = false;
+
 uint64_t g_expectedFilesDigest = 0;
 bool g_cheatActionTriggered = false;
 uint64_t g_lastHeartbeatMs = 0;
 
 std::array<BYTE, 12> g_hwidBytes12{};
 std::once_flag g_hwidOnce;
+
+#ifdef _WIN32
+std::array<uint8_t, 32> g_baselineTextHash{};
+bool g_hasBaselineTextHash = false;
+std::set<std::wstring> g_baselineModules;
+std::wstring g_gameDirLower;
+HANDLE g_mainThreadHandle = nullptr;
+#endif
 
 void Fnv1aUpdate(uint64_t& h, const void* data, size_t len)
 {
@@ -86,6 +172,13 @@ uint64_t NowMonotonicMs()
             .count());
 }
 
+void SetDetection(uint8_t reason, uint8_t flagBit)
+{
+    g_detectedFlags.fetch_or(flagBit, std::memory_order_acq_rel);
+    uint8_t expected = 0;
+    g_detectedReason.compare_exchange_strong(expected, reason, std::memory_order_acq_rel);
+}
+
 void EnsureHwidComputed()
 {
     std::call_once(g_hwidOnce,
@@ -95,15 +188,17 @@ void EnsureHwidComputed()
                        uint64_t h2 = 0x9E3779B97F4A7C15ULL;
 
 #ifdef _WIN32
+                       const std::wstring regPath = VEYLORA_OBF_W(L"SOFTWARE\\Microsoft\\Cryptography");
+                       const std::wstring valueName = VEYLORA_OBF_W(L"MachineGuid");
                        HKEY hKey = nullptr;
-                       if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", 0,
-                                         KEY_READ | KEY_WOW64_64KEY, &hKey) == ERROR_SUCCESS)
+                       if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, regPath.c_str(), 0, KEY_READ | KEY_WOW64_64KEY, &hKey) ==
+                           ERROR_SUCCESS)
                        {
                            wchar_t guidBuf[128]{};
                            DWORD bufSize = sizeof(guidBuf);
                            DWORD type = 0;
-                           if (RegQueryValueExW(hKey, L"MachineGuid", nullptr, &type, reinterpret_cast<LPBYTE>(guidBuf),
-                                                &bufSize) == ERROR_SUCCESS &&
+                           if (RegQueryValueExW(hKey, valueName.c_str(), nullptr, &type,
+                                                reinterpret_cast<LPBYTE>(guidBuf), &bufSize) == ERROR_SUCCESS &&
                                bufSize > 0)
                            {
                                Fnv1aUpdate(h1, guidBuf, bufSize);
@@ -127,9 +222,9 @@ void EnsureHwidComputed()
                        Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
 #endif
 #else
-        constexpr const char kFallbackSeed[] = "VeyloraNonWin32Fallback";
-        Fnv1aUpdate(h1, kFallbackSeed, sizeof(kFallbackSeed) - 1);
-        Fnv1aUpdate(h2, kFallbackSeed, sizeof(kFallbackSeed) - 1);
+                       const std::string fallbackSeed = VEYLORA_OBF_A("VeyloraNonWin32Fallback");
+                       Fnv1aUpdate(h1, fallbackSeed.data(), fallbackSeed.size());
+                       Fnv1aUpdate(h2, fallbackSeed.data(), fallbackSeed.size());
 #endif
 
                        // Guarantee non-zero 12-byte fingerprint
@@ -181,28 +276,6 @@ bool CheckCriticalDataFiles()
 }
 
 #ifdef _WIN32
-bool ContainsBlacklistedName(const std::wstring& lowerText)
-{
-    static constexpr const wchar_t* kBlacklist[] = {
-        L"cheat engine", L"cheatengine", L"x64dbg",       L"x32dbg",      L"ollydbg",        L"wpe pro",
-        L"wpepro",       L"hastymu",     L"muproxy",      L"mu proxy",    L"process hacker", L"processhacker",
-        L"artmoney",     L"hithack",     L"speedhack",    L"cpoint",      L"cpotion",        L"xpotion",
-        L"mupot",        L"autoqwe",     L"qweclicker",   L"autoclicker", L"auto clicker",   L"auto-clicker",
-        L"autopot",      L"auto pot",    L"auto-pot",     L"autohotkey",  L"combobot",       L"combo bot",
-        L"muclicker",    L"mu clicker",  L"eliteclicker", L"tinytask",    L"macro recorder", L"clickermann",
-        L"fastclicker",  L"pulover",     L"jitbit",       L"keyran",      L"botmek",
-    };
-
-    for (const wchar_t* sig : kBlacklist)
-    {
-        if (lowerText.find(sig) != std::wstring::npos)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 std::wstring ToLowerCopy(const wchar_t* text)
 {
     std::wstring s(text);
@@ -214,6 +287,248 @@ std::wstring ToLowerCopy(const wchar_t* text)
         }
     }
     return s;
+}
+
+bool ContainsBlacklistedName(const std::wstring& lowerText)
+{
+    static const std::vector<std::wstring> kBlacklist = {
+        VEYLORA_OBF_W(L"cheat engine"),   VEYLORA_OBF_W(L"cheatengine"),    VEYLORA_OBF_W(L"x64dbg"),
+        VEYLORA_OBF_W(L"x32dbg"),         VEYLORA_OBF_W(L"ollydbg"),        VEYLORA_OBF_W(L"wpe pro"),
+        VEYLORA_OBF_W(L"wpepro"),         VEYLORA_OBF_W(L"hastymu"),        VEYLORA_OBF_W(L"muproxy"),
+        VEYLORA_OBF_W(L"mu proxy"),       VEYLORA_OBF_W(L"process hacker"), VEYLORA_OBF_W(L"processhacker"),
+        VEYLORA_OBF_W(L"artmoney"),       VEYLORA_OBF_W(L"hithack"),        VEYLORA_OBF_W(L"speedhack"),
+        VEYLORA_OBF_W(L"cpoint"),         VEYLORA_OBF_W(L"cpotion"),        VEYLORA_OBF_W(L"xpotion"),
+        VEYLORA_OBF_W(L"mupot"),          VEYLORA_OBF_W(L"autoqwe"),        VEYLORA_OBF_W(L"qweclicker"),
+        VEYLORA_OBF_W(L"autoclicker"),    VEYLORA_OBF_W(L"auto clicker"),   VEYLORA_OBF_W(L"auto-clicker"),
+        VEYLORA_OBF_W(L"autopot"),        VEYLORA_OBF_W(L"auto pot"),       VEYLORA_OBF_W(L"auto-pot"),
+        VEYLORA_OBF_W(L"autohotkey"),     VEYLORA_OBF_W(L"combobot"),       VEYLORA_OBF_W(L"combo bot"),
+        VEYLORA_OBF_W(L"muclicker"),      VEYLORA_OBF_W(L"mu clicker"),     VEYLORA_OBF_W(L"eliteclicker"),
+        VEYLORA_OBF_W(L"tinytask"),       VEYLORA_OBF_W(L"macro recorder"), VEYLORA_OBF_W(L"clickermann"),
+        VEYLORA_OBF_W(L"fastclicker"),    VEYLORA_OBF_W(L"pulover"),        VEYLORA_OBF_W(L"jitbit"),
+        VEYLORA_OBF_W(L"keyran"),         VEYLORA_OBF_W(L"botmek"),         VEYLORA_OBF_W(L"scylla"),
+        VEYLORA_OBF_W(L"extreme injector"),
+    };
+
+    for (const auto& sig : kBlacklist)
+    {
+        if (lowerText.find(sig) != std::wstring::npos)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CheckPebAndBreakpoints()
+{
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#ifdef _M_X64
+    const uint8_t* peb = reinterpret_cast<const uint8_t*>(__readgsqword(0x60));
+    if (peb != nullptr)
+    {
+        if (peb[0x02] != 0)
+        {
+            return true;
+        }
+        const uint32_t ntGlobalFlag = *reinterpret_cast<const uint32_t*>(peb + 0xBC);
+        if ((ntGlobalFlag & 0x70u) != 0)
+        {
+            return true;
+        }
+    }
+#else
+    const uint8_t* peb = reinterpret_cast<const uint8_t*>(__readfsdword(0x30));
+    if (peb != nullptr)
+    {
+        if (peb[0x02] != 0)
+        {
+            return true;
+        }
+        const uint32_t ntGlobalFlag = *reinterpret_cast<const uint32_t*>(peb + 0x68);
+        if ((ntGlobalFlag & 0x70u) != 0)
+        {
+            return true;
+        }
+    }
+#endif
+#endif
+
+    CONTEXT ctx{};
+    ctx.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+    if (GetThreadContext(GetCurrentThread(), &ctx))
+    {
+        if (ctx.Dr0 != 0 || ctx.Dr1 != 0 || ctx.Dr2 != 0 || ctx.Dr3 != 0)
+        {
+            return true;
+        }
+    }
+
+    if (g_mainThreadHandle != nullptr)
+    {
+        CONTEXT mainCtx{};
+        mainCtx.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+        if (GetThreadContext(g_mainThreadHandle, &mainCtx))
+        {
+            if (mainCtx.Dr0 != 0 || mainCtx.Dr1 != 0 || mainCtx.Dr2 != 0 || mainCtx.Dr3 != 0)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+bool ComputeSelfTextSectionHash(std::array<uint8_t, 32>& outHash)
+{
+    HMODULE mod = GetModuleHandleW(nullptr);
+    if (mod == nullptr)
+    {
+        return false;
+    }
+
+    const auto* base = reinterpret_cast<const uint8_t*>(mod);
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE)
+    {
+        return false;
+    }
+
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    if (nt->Signature != IMAGE_NT_SIGNATURE)
+    {
+        return false;
+    }
+
+    const auto* sec = IMAGE_FIRST_SECTION(nt);
+    for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++sec)
+    {
+        if (std::memcmp(sec->Name, ".text", 5) == 0 && sec->Name[5] == '\0')
+        {
+            const size_t size = sec->Misc.VirtualSize;
+            if (size == 0 || size > 128u * 1024u * 1024u)
+            {
+                return false;
+            }
+            outHash = VeyloraCrypto::Sha256::Hash(base + sec->VirtualAddress, size);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool VerifyAuthenticodeSignature(const std::wstring& filePath)
+{
+    using WinVerifyTrustFn = LONG(WINAPI*)(HWND, GUID*, LPVOID);
+    static WinVerifyTrustFn fn = []() -> WinVerifyTrustFn
+    {
+        HMODULE mod = LoadLibraryW(L"wintrust.dll");
+        if (mod == nullptr)
+        {
+            return nullptr;
+        }
+        return reinterpret_cast<WinVerifyTrustFn>(GetProcAddress(mod, "WinVerifyTrust"));
+    }();
+
+    if (fn == nullptr)
+    {
+        return true; // fail open if wintrust unavailable
+    }
+
+    WINTRUST_FILE_INFO fileInfo{};
+    fileInfo.cbStruct = sizeof(fileInfo);
+    fileInfo.pcwszFilePath = filePath.c_str();
+
+    WINTRUST_DATA trustData{};
+    trustData.cbStruct = sizeof(trustData);
+    trustData.dwUIChoice = WTD_UI_NONE;
+    trustData.fdwRevocationChecks = WTD_REVOKE_NONE;
+    trustData.dwUnionChoice = WTD_CHOICE_FILE;
+    trustData.pFile = &fileInfo;
+    trustData.dwStateAction = WTD_STATEACTION_VERIFY;
+    trustData.dwProvFlags = WTD_CACHE_ONLY_URL_RETRIEVAL;
+
+    GUID actionId = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    const LONG status = fn(nullptr, &actionId, &trustData);
+
+    trustData.dwStateAction = WTD_STATEACTION_CLOSE;
+    fn(nullptr, &actionId, &trustData);
+
+    return status == ERROR_SUCCESS;
+}
+
+void CaptureBaselineModules()
+{
+    g_baselineModules.clear();
+    wchar_t exeBuf[MAX_PATH]{};
+    const DWORD len = GetModuleFileNameW(nullptr, exeBuf, MAX_PATH);
+    if (len > 0 && len < MAX_PATH)
+    {
+        std::filesystem::path dir = std::filesystem::path(exeBuf).parent_path();
+        g_gameDirLower = ToLowerCopy(dir.wstring().c_str());
+        if (!g_gameDirLower.empty() && g_gameDirLower.back() != L'\\' && g_gameDirLower.back() != L'/')
+        {
+            g_gameDirLower.push_back(L'\\');
+        }
+    }
+
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    MODULEENTRY32W me{};
+    me.dwSize = sizeof(me);
+    if (Module32FirstW(snap, &me))
+    {
+        do
+        {
+            g_baselineModules.insert(ToLowerCopy(me.szExePath));
+        } while (Module32NextW(snap, &me));
+    }
+    CloseHandle(snap);
+}
+
+uint8_t CheckLoadedModules()
+{
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE)
+    {
+        return 0;
+    }
+
+    uint8_t result = 0;
+    MODULEENTRY32W me{};
+    me.dwSize = sizeof(me);
+    if (Module32FirstW(snap, &me))
+    {
+        do
+        {
+            const std::wstring modNameLower = ToLowerCopy(me.szModule);
+            if (ContainsBlacklistedName(modNameLower))
+            {
+                result = 1;
+                break;
+            }
+
+            const std::wstring fullLower = ToLowerCopy(me.szExePath);
+            if (!g_gameDirLower.empty() && fullLower.rfind(g_gameDirLower, 0) == 0 &&
+                g_baselineModules.find(fullLower) == g_baselineModules.end())
+            {
+                if (!VerifyAuthenticodeSignature(me.szExePath))
+                {
+                    result = 6;
+                    break;
+                }
+                g_baselineModules.insert(fullLower);
+            }
+        } while (Module32NextW(snap, &me));
+    }
+
+    CloseHandle(snap);
+    return result;
 }
 
 BOOL CALLBACK EnumWindowsCheckProc(HWND hwnd, LPARAM lParam)
@@ -233,17 +548,17 @@ BOOL CALLBACK EnumWindowsCheckProc(HWND hwnd, LPARAM lParam)
     return TRUE;
 }
 
-uint8_t RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int& clockStrikes)
+std::pair<uint8_t, uint8_t> RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int& clockStrikes)
 {
-    if (IsDebuggerPresent())
+    if (IsDebuggerPresent() || CheckPebAndBreakpoints())
     {
-        return 2;
+        return {2, kFlagDebugger};
     }
 
     BOOL remoteDebugger = FALSE;
     if (CheckRemoteDebuggerPresent(GetCurrentProcess(), &remoteDebugger) && remoteDebugger)
     {
-        return 2;
+        return {2, kFlagDebugger};
     }
 
     const uint64_t nowTickMs = GetTickCount64();
@@ -264,7 +579,7 @@ uint8_t RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int&
             {
                 if (++clockStrikes >= 3)
                 {
-                    return 3;
+                    return {3, kFlagClockTampered};
                 }
             }
             else
@@ -280,11 +595,21 @@ uint8_t RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int&
     prevTickMs = nowTickMs;
     prevWallMs = nowWallMs;
 
+    const uint8_t modResult = CheckLoadedModules();
+    if (modResult == 1)
+    {
+        return {1, kFlagBlacklistedTool};
+    }
+    if (modResult == 6)
+    {
+        return {6, kFlagInjectedModule};
+    }
+
     bool foundWindow = false;
     EnumWindows(EnumWindowsCheckProc, reinterpret_cast<LPARAM>(&foundWindow));
     if (foundWindow)
     {
-        return 1;
+        return {1, kFlagBlacklistedTool};
     }
 
     const DWORD selfPid = GetCurrentProcessId();
@@ -300,19 +625,19 @@ uint8_t RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int&
                 if (pe.th32ProcessID != selfPid && ContainsBlacklistedName(ToLowerCopy(pe.szExeFile)))
                 {
                     CloseHandle(snap);
-                    return 1;
+                    return {1, kFlagBlacklistedTool};
                 }
             } while (Process32NextW(snap, &pe));
         }
         CloseHandle(snap);
     }
 
-    return 0;
+    return {0, 0};
 }
 
 void ShowCheatTerminationNotice(uint8_t reason)
 {
-    const char* msg = "[TR] Yasakli arac veya mudahale tespit edildi. Oyun kapatiliyor.\n"
+    std::string msg = "[TR] Yasakli arac veya mudahale tespit edildi. Oyun kapatiliyor.\n"
                       "[EN] Forbidden tool or tampering detected. Closing game.\n"
                       "[RU] Обнаружена запрещенная программа. Игра закрывается.\n"
                       "[ES] Herramienta prohibida detectada. Cerrando el juego.\n"
@@ -350,17 +675,28 @@ void ShowCheatTerminationNotice(uint8_t reason)
               "[ES] El juego solo puede iniciarse mediante VeyloraLauncher.\n"
               "[PT] O jogo so pode ser iniciado pelo VeyloraLauncher.";
     }
+    else if (reason == 6)
+    {
+        msg = "[TR] Yetkisiz DLL enjeksiyonu tespit edildi. Oyun kapatiliyor.\n"
+              "[EN] Unauthorized DLL injection detected. Closing game.";
+    }
+    else if (reason == 7)
+    {
+        msg = "[TR] Bellek / kod butunlugu bozuldu. Oyun kapatiliyor.\n"
+              "[EN] Memory / code integrity violation detected. Closing game.";
+    }
 
-    Core::Platform::ShowFatalError(std::string("VeyloraGuard"), std::string(msg));
+    Core::Platform::ShowFatalError(VEYLORA_OBF_A("VeyloraGuard"), msg);
 }
 
-uint64_t ComputeCriticalFilesDigest()
+std::pair<uint64_t, std::array<uint8_t, kDigestLength>> ComputeCriticalFilesDigests()
 {
+    std::array<uint8_t, kDigestLength> sha{};
     wchar_t exeBuf[MAX_PATH]{};
     const DWORD len = GetModuleFileNameW(nullptr, exeBuf, MAX_PATH);
     if (len == 0 || len >= MAX_PATH)
     {
-        return 0;
+        return {0, sha};
     }
 
     const std::filesystem::path exePath(exeBuf);
@@ -377,7 +713,8 @@ uint64_t ComputeCriticalFilesDigest()
         baseDir / L"Data" / L"InGameShopScript" / L"512.2012.084" / L"IBSPackage.txt",
     };
 
-    uint64_t hash = 14695981039346656037ULL;
+    uint64_t fnv = 14695981039346656037ULL;
+    VeyloraCrypto::Sha256 shaCtx;
     constexpr std::array<uint8_t, 4> kMissingSentinel = {0xFF, 0x00, 0xAA, 0x55};
 
     for (const auto& filePath : targets)
@@ -385,23 +722,27 @@ uint64_t ComputeCriticalFilesDigest()
         const std::optional<std::string> bytes = Content::ReadFile(filePath);
         if (!bytes)
         {
-            Fnv1aUpdate(hash, kMissingSentinel.data(), kMissingSentinel.size());
+            Fnv1aUpdate(fnv, kMissingSentinel.data(), kMissingSentinel.size());
+            shaCtx.Update(kMissingSentinel.data(), kMissingSentinel.size());
             continue;
         }
 
         if (!bytes->empty())
         {
-            Fnv1aUpdate(hash, bytes->data(), bytes->size());
+            Fnv1aUpdate(fnv, bytes->data(), bytes->size());
+            shaCtx.Update(bytes->data(), bytes->size());
         }
     }
 
-    return hash;
+    sha = shaCtx.Final();
+    return {fnv, sha};
 }
 
 bool VerifyLauncherTokenAndFiles()
 {
+    const std::string envName = VEYLORA_OBF_A("VEYLORA_LAUNCH_TOKEN");
     char tokenBuf[256]{};
-    const DWORD tokenLen = GetEnvironmentVariableA("VEYLORA_LAUNCH_TOKEN", tokenBuf, sizeof(tokenBuf));
+    const DWORD tokenLen = GetEnvironmentVariableA(envName.c_str(), tokenBuf, sizeof(tokenBuf));
     if (tokenLen == 0 || tokenLen >= sizeof(tokenBuf))
     {
         ShowCheatTerminationNotice(5);
@@ -442,7 +783,7 @@ bool VerifyLauncherTokenAndFiles()
         return false;
     }
 
-    const std::string payload = tsStr + ":" + digestHex + ":VeyloraMU_LaunchGuard_2026";
+    const std::string payload = tsStr + ":" + digestHex + ":" + VEYLORA_OBF_A("VeyloraMU_LaunchGuard_2026");
     uint64_t expectedSig = 14695981039346656037ULL;
     Fnv1aUpdate(expectedSig, payload.data(), payload.size());
 
@@ -462,8 +803,8 @@ bool VerifyLauncherTokenAndFiles()
         return false;
     }
 
-    const uint64_t actualDigest = ComputeCriticalFilesDigest();
-    if (actualDigest == 0 || actualDigest != expectedDigest)
+    const auto [actualFnv, actualSha] = ComputeCriticalFilesDigests();
+    if (actualFnv == 0 || actualFnv != expectedDigest)
     {
         g_filesOk.store(false, std::memory_order_release);
         ShowCheatTerminationNotice(4);
@@ -471,12 +812,48 @@ bool VerifyLauncherTokenAndFiles()
     }
 
     g_expectedFilesDigest = expectedDigest;
+    {
+        std::lock_guard<std::mutex> lock(g_digestMutex);
+        g_filesSha256 = actualSha;
+        g_hasFilesSha256 = true;
+    }
     return true;
 }
-#else
-uint8_t RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
+
+void InitializePlatformBaselines()
 {
-    return 0;
+    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_mainThreadHandle,
+                    THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
+    CaptureBaselineModules();
+    g_hasBaselineTextHash = ComputeSelfTextSectionHash(g_baselineTextHash);
+}
+
+void ShutdownPlatformBaselines()
+{
+    if (g_mainThreadHandle != nullptr)
+    {
+        CloseHandle(g_mainThreadHandle);
+        g_mainThreadHandle = nullptr;
+    }
+}
+
+bool CheckSelfTextIntegrity()
+{
+    if (!g_hasBaselineTextHash)
+    {
+        return true;
+    }
+    std::array<uint8_t, 32> current{};
+    if (!ComputeSelfTextSectionHash(current))
+    {
+        return true;
+    }
+    return current == g_baselineTextHash;
+}
+#else
+std::pair<uint8_t, uint8_t> RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
+{
+    return {0, 0};
 }
 
 void ShowCheatTerminationNotice(uint8_t reason)
@@ -485,12 +862,25 @@ void ShowCheatTerminationNotice(uint8_t reason)
     Core::Platform::RequestQuit();
 }
 
-uint64_t ComputeCriticalFilesDigest()
+std::pair<uint64_t, std::array<uint8_t, kDigestLength>> ComputeCriticalFilesDigests()
 {
-    return 0;
+    return {0, {}};
 }
 
 bool VerifyLauncherTokenAndFiles()
+{
+    return true;
+}
+
+void InitializePlatformBaselines()
+{
+}
+
+void ShutdownPlatformBaselines()
+{
+}
+
+bool CheckSelfTextIntegrity()
 {
     return true;
 }
@@ -506,18 +896,42 @@ void GuardWorkerLoop()
     while (!g_stopping.load(std::memory_order_acquire))
     {
         const bool digestDue = (digestTick++ % 6) == 0;
-        if (!CheckCriticalDataFiles() ||
-            (digestDue && g_expectedFilesDigest != 0 && ComputeCriticalFilesDigest() != g_expectedFilesDigest))
+        if (!CheckCriticalDataFiles())
         {
             g_filesOk.store(false, std::memory_order_release);
-            g_detectedReason.store(4, std::memory_order_release);
+            SetDetection(4, 0);
             break;
         }
 
-        const uint8_t reason = RunPlatformSecurityScan(prevTickMs, prevWallMs, clockStrikes);
+        if (digestDue)
+        {
+            if (g_expectedFilesDigest != 0)
+            {
+                const auto [actualFnv, actualSha] = ComputeCriticalFilesDigests();
+                {
+                    std::lock_guard<std::mutex> lock(g_digestMutex);
+                    g_filesSha256 = actualSha;
+                    g_hasFilesSha256 = true;
+                }
+                if (actualFnv != g_expectedFilesDigest)
+                {
+                    g_filesOk.store(false, std::memory_order_release);
+                    SetDetection(4, 0);
+                    break;
+                }
+            }
+
+            if (!CheckSelfTextIntegrity())
+            {
+                SetDetection(7, kFlagCodeTampered);
+                break;
+            }
+        }
+
+        const auto [reason, flagBit] = RunPlatformSecurityScan(prevTickMs, prevWallMs, clockStrikes);
         if (reason != 0)
         {
-            g_detectedReason.store(reason, std::memory_order_release);
+            SetDetection(reason, flagBit);
             break;
         }
 
@@ -525,6 +939,69 @@ void GuardWorkerLoop()
         g_guardCv.wait_for(lock, std::chrono::milliseconds(kScanIntervalMs),
                            [] { return g_stopping.load(std::memory_order_acquire); });
     }
+}
+
+void SendSecureHeartbeatIfReady()
+{
+#if VEYLORA_GUARD_KEY_CONFIGURED
+    std::array<uint8_t, kNonceLength> nonce{};
+    uint32_t counter = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_sessionMutex);
+        if (!g_hasSessionNonce || !g_serverUsesSecureGuard)
+        {
+            return;
+        }
+        nonce = g_sessionNonce;
+        counter = g_secureCounter++;
+    }
+
+    std::array<uint8_t, kDigestLength> digest{};
+    {
+        std::lock_guard<std::mutex> lock(g_digestMutex);
+        if (g_hasFilesSha256)
+        {
+            digest = g_filesSha256;
+        }
+    }
+
+    uint8_t flags = g_detectedFlags.load(std::memory_order_acquire);
+    if (g_filesOk.load(std::memory_order_acquire))
+    {
+        flags = static_cast<uint8_t>(flags | kFlagFilesOk);
+    }
+
+    std::array<uint8_t, kNonceLength + 12 + 4 + 1 + kDigestLength> msg{};
+    std::memcpy(msg.data(), nonce.data(), kNonceLength);
+    std::memcpy(msg.data() + kNonceLength, g_hwidBytes12.data(), 12);
+    msg[kNonceLength + 12] = static_cast<uint8_t>(counter & 0xFFu);
+    msg[kNonceLength + 13] = static_cast<uint8_t>((counter >> 8) & 0xFFu);
+    msg[kNonceLength + 14] = static_cast<uint8_t>((counter >> 16) & 0xFFu);
+    msg[kNonceLength + 15] = static_cast<uint8_t>((counter >> 24) & 0xFFu);
+    msg[kNonceLength + 16] = flags;
+    std::memcpy(msg.data() + kNonceLength + 17, digest.data(), kDigestLength);
+
+    std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        key[i] = static_cast<uint8_t>(kVeyloraGuardKeyMasked[i] ^ kVeyloraGuardKeyMask[i]);
+    }
+
+    const auto fullMac = VeyloraCrypto::HmacSha256(key.data(), key.size(), msg.data(), msg.size());
+    VeyloraCrypto::SecureZero(key.data(), key.size());
+
+    std::array<BYTE, kHeartbeatPacketLength> pkt{};
+    pkt[0] = 0xC1u;
+    pkt[1] = static_cast<BYTE>(kHeartbeatPacketLength);
+    pkt[2] = kGuardPacketCode;
+    pkt[3] = kHeartbeatSubCode;
+    std::memcpy(pkt.data() + 4, msg.data() + kNonceLength + 12, 4);
+    pkt[8] = flags;
+    std::memcpy(pkt.data() + 9, digest.data(), kDigestLength);
+    std::memcpy(pkt.data() + 9 + kDigestLength, fullMac.data(), kMacLength);
+
+    SocketClient->Send(pkt.data(), static_cast<int32_t>(pkt.size()));
+#endif
 }
 } // namespace
 
@@ -541,9 +1018,11 @@ void VeyloraGuard::Initialize()
         return;
     }
 
+    InitializePlatformBaselines();
     g_filesOk.store(CheckCriticalDataFiles(), std::memory_order_release);
     g_stopping.store(false, std::memory_order_release);
     g_detectedReason.store(0, std::memory_order_release);
+    g_detectedFlags.store(0, std::memory_order_release);
     g_cheatActionTriggered = false;
     g_lastHeartbeatMs = 0;
     g_guardThread = std::thread(GuardWorkerLoop);
@@ -562,6 +1041,7 @@ void VeyloraGuard::Shutdown()
     {
         g_guardThread.join();
     }
+    ShutdownPlatformBaselines();
 }
 
 void VeyloraGuard::BuildLoginSerial(BYTE outSerial[16])
@@ -579,6 +1059,25 @@ uint32_t VeyloraGuard::ComputeHeartbeatToken()
     return ComputeTokenForMeta(g_hwidBytes12.data(), meta);
 }
 
+void VeyloraGuard::OnServerNoncePacket(const BYTE* data, int32_t size)
+{
+    if (data == nullptr || size < static_cast<int32_t>(kNoncePacketLength))
+    {
+        return;
+    }
+    if (data[0] != 0xC1u || data[2] != kGuardPacketCode || data[3] != kNonceSubCode)
+    {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock(g_sessionMutex);
+    std::memcpy(g_sessionNonce.data(), data + 4, kNonceLength);
+    g_serverUsesSecureGuard = (data[4 + kNonceLength] & 0x01u) != 0;
+    g_secureCounter = 1;
+    g_hasSessionNonce = true;
+    g_lastHeartbeatMs = 0;
+}
+
 void VeyloraGuard::Tick()
 {
     if (!g_initialized.load(std::memory_order_acquire))
@@ -593,6 +1092,7 @@ void VeyloraGuard::Tick()
         if (SocketClient != nullptr && SocketClient->State() == Network::ConnectionState::Open &&
             SocketClient->ToGameServer() != nullptr)
         {
+            SendSecureHeartbeatIfReady();
             SocketClient->ToGameServer()->SendLogOutByCheatDetection(detected, 4);
         }
         ShowCheatTerminationNotice(detected);
@@ -602,6 +1102,8 @@ void VeyloraGuard::Tick()
     if (!g_bGameServerConnected || SocketClient == nullptr || SocketClient->State() != Network::ConnectionState::Open ||
         SocketClient->ToGameServer() == nullptr)
     {
+        std::lock_guard<std::mutex> lock(g_sessionMutex);
+        g_hasSessionNonce = false;
         g_lastHeartbeatMs = 0;
         return;
     }
@@ -610,6 +1112,18 @@ void VeyloraGuard::Tick()
     if (g_lastHeartbeatMs == 0 || (nowMs - g_lastHeartbeatMs) >= kHeartbeatIntervalMs)
     {
         g_lastHeartbeatMs = nowMs;
+#if VEYLORA_GUARD_KEY_CONFIGURED
+        bool useSecure = false;
+        {
+            std::lock_guard<std::mutex> lock(g_sessionMutex);
+            useSecure = g_hasSessionNonce && g_serverUsesSecureGuard;
+        }
+        if (useSecure)
+        {
+            SendSecureHeartbeatIfReady();
+            return;
+        }
+#endif
         SocketClient->ToGameServer()->SendChecksumResponse(ComputeHeartbeatToken());
     }
 }

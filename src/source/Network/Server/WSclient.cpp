@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
+#include "Core/Utilities/VeyloraGuard.h"
 #include "UI/Core/UiExtension.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
@@ -15289,6 +15290,9 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
     case 0xAE:
         // Received mu helper config from server
         ReceiveMuHelperConfigurationData(received_span);
+        break;
+    case 0xFA:
+        VeyloraGuard::OnServerNoncePacket(ReceiveBuffer, Size);
         break;
     default:
         break;

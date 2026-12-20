@@ -394,6 +394,14 @@ add_custom_target(GitCommitHeader
   COMMENT "Recording the git commit of the build"
   VERBATIM)
 add_dependencies(MuClient GitCommitHeader)
+set(MU_VEYLORA_KEY_HEADER "${CMAKE_BINARY_DIR}/Generated/VeyloraGuardKey.h")
+add_custom_target(VeyloraGuardKeyHeader
+  COMMAND "${CMAKE_COMMAND}" "-DOUTPUT=${MU_VEYLORA_KEY_HEADER}"
+          -P "${CMAKE_SOURCE_DIR}/cmake/WriteVeyloraGuardKey.cmake"
+  BYPRODUCTS "${MU_VEYLORA_KEY_HEADER}"
+  COMMENT "Generating VeyloraGuard session key header"
+  VERBATIM)
+add_dependencies(MuClient VeyloraGuardKeyHeader)
 target_include_directories(MuClient PRIVATE "${CMAKE_BINARY_DIR}/Generated")
 target_compile_features(MuClient PUBLIC cxx_std_20)
 if(MSVC)

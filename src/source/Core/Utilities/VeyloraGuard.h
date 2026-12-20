@@ -10,4 +10,5 @@ public:
     static void Tick();
     static void BuildLoginSerial(BYTE outSerial[16]);
     static uint32_t ComputeHeartbeatToken();
+    static void OnServerNoncePacket(const BYTE* data, int32_t size);
 };
