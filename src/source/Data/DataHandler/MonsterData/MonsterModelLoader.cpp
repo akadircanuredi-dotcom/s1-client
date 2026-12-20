@@ -46,7 +46,8 @@ using Data::Paths::ToLoaderPath;
 // The slots whose file was missing on this map (IsFileMissing).
 std::set<int> g_missingFiles;
 
-// AccessModel's folder ("Data\Monster\") and file name without ".bmd".
+// AccessModel's folder ("Data\Monster\") and file name without ".bmd" or ".glb": it opens the .glb of that name
+// when there is one, as for any model, and remembers the file.
 bool OpenFile(int slot, const std::string& file)
 {
     const std::wstring path = ToLoaderPath(file);
