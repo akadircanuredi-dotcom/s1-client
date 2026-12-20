@@ -3,8 +3,11 @@
    are tokens, the shop's icon buttons and page arrows keep their art. Reference px under the
    window's root transform; text counter-scales out of it (.sharp-text). */
 
+body { z-index: 500; }
+
 #panel {
 	position: absolute;
+	z-index: 500;
 	transform-origin: left top;
 	width: 640px;
 	height: 429px;
