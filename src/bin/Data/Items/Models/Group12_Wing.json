@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Wing01.bmd",
+      "file": "Data/Item/Wing01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -29,7 +29,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Wing02.bmd",
+      "file": "Data/Item/Wing02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -50,7 +50,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Wing03.bmd",
+      "file": "Data/Item/Wing03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -71,7 +71,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Wing04.bmd",
+      "file": "Data/Item/Wing04.glb",
       "textureFolders": [
         "Item"
       ],
@@ -100,7 +100,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Wing05.bmd",
+      "file": "Data/Item/Wing05.glb",
       "textureFolders": [
         "Item"
       ],
@@ -126,7 +126,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Wing06.bmd",
+      "file": "Data/Item/Wing06.glb",
       "textureFolders": [
         "Item"
       ],
@@ -152,7 +152,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Wing07.bmd",
+      "file": "Data/Item/Wing07.glb",
       "textureFolders": [
         "Item"
       ],
@@ -179,7 +179,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Gem01.bmd",
+      "file": "Data/Item/Gem01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -208,7 +208,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Gem02.bmd",
+      "file": "Data/Item/Gem02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -233,7 +233,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Gem03.bmd",
+      "file": "Data/Item/Gem03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -258,7 +258,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Gem04.bmd",
+      "file": "Data/Item/Gem04.glb",
       "textureFolders": [
         "Item"
       ],
@@ -283,7 +283,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/Gem05.bmd",
+      "file": "Data/Item/Gem05.glb",
       "textureFolders": [
         "Item"
       ],
@@ -332,7 +332,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/Gem07.bmd",
+      "file": "Data/Item/Gem07.glb",
       "textureFolders": [
         "Item"
       ],
@@ -356,7 +356,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/Gem08.bmd",
+      "file": "Data/Item/Gem08.glb",
       "textureFolders": [
         "Item"
       ],
@@ -398,7 +398,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Gem10.bmd",
+      "file": "Data/Item/Gem10.glb",
       "textureFolders": [
         "Item"
       ],
@@ -422,7 +422,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Gem11.bmd",
+      "file": "Data/Item/Gem11.glb",
       "textureFolders": [
         "Item"
       ],
@@ -446,7 +446,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Gem12.bmd",
+      "file": "Data/Item/Gem12.glb",
       "textureFolders": [
         "Item"
       ],
@@ -470,7 +470,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Gem13.bmd",
+      "file": "Data/Item/Gem13.glb",
       "textureFolders": [
         "Item"
       ],
@@ -494,7 +494,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/Gem14.bmd",
+      "file": "Data/Item/Gem14.glb",
       "textureFolders": [
         "Item"
       ],
@@ -617,7 +617,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/giftbox_r.bmd",
+      "file": "Data/Item/giftbox_r.glb",
       "textureFolders": [
         "Item"
       ],
@@ -639,7 +639,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/giftbox_g.bmd",
+      "file": "Data/Item/giftbox_g.glb",
       "textureFolders": [
         "Item"
       ],
@@ -661,7 +661,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/giftbox_b.bmd",
+      "file": "Data/Item/giftbox_b.glb",
       "textureFolders": [
         "Item"
       ],
@@ -698,7 +698,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Item/wing08.bmd",
+      "file": "Data/Item/wing08.glb",
       "textureFolders": [
         "Item"
       ],
@@ -721,7 +721,7 @@
     },
     {
       "number": 37,
-      "file": "Data/Item/wing09.bmd",
+      "file": "Data/Item/wing09.glb",
       "textureFolders": [
         "Item"
       ],
@@ -747,7 +747,7 @@
     },
     {
       "number": 38,
-      "file": "Data/Item/wing10.bmd",
+      "file": "Data/Item/wing10.glb",
       "textureFolders": [
         "Item"
       ],
@@ -773,7 +773,7 @@
     },
     {
       "number": 39,
-      "file": "Data/Item/wing11.bmd",
+      "file": "Data/Item/wing11.glb",
       "textureFolders": [
         "Item"
       ],
@@ -801,7 +801,7 @@
     },
     {
       "number": 40,
-      "file": "Data/Item/DarkLordRobe02.bmd",
+      "file": "Data/Item/DarkLordRobe02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -828,7 +828,7 @@
     },
     {
       "number": 41,
-      "file": "Data/Item/Wing42.bmd",
+      "file": "Data/Item/Wing42.glb",
       "textureFolders": [
         "Item"
       ],
@@ -849,7 +849,7 @@
     },
     {
       "number": 42,
-      "file": "Data/Item/Wing43.bmd",
+      "file": "Data/Item/Wing43.glb",
       "textureFolders": [
         "Item"
       ],
@@ -880,7 +880,7 @@
     },
     {
       "number": 43,
-      "file": "Data/Item/Wing44.bmd",
+      "file": "Data/Item/Wing44.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1054,7 +1054,7 @@
     },
     {
       "number": 50,
-      "file": "Data/Item/Wing51.bmd",
+      "file": "Data/Item/Wing51.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1241,7 +1241,7 @@
     },
     {
       "number": 70,
-      "file": "Data/Item/s30_sphere_body01.bmd",
+      "file": "Data/Item/s30_sphere_body01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1262,7 +1262,7 @@
     },
     {
       "number": 71,
-      "file": "Data/Item/s30_sphere_body02.bmd",
+      "file": "Data/Item/s30_sphere_body02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1283,7 +1283,7 @@
     },
     {
       "number": 72,
-      "file": "Data/Item/s30_sphere_body03.bmd",
+      "file": "Data/Item/s30_sphere_body03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1304,7 +1304,7 @@
     },
     {
       "number": 73,
-      "file": "Data/Item/s30_sphere_body04.bmd",
+      "file": "Data/Item/s30_sphere_body04.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1325,7 +1325,7 @@
     },
     {
       "number": 74,
-      "file": "Data/Item/s30_sphere_body05.bmd",
+      "file": "Data/Item/s30_sphere_body05.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2145,7 +2145,7 @@
     },
     {
       "number": 131,
-      "file": "Data/Item/Ingameshop/alice1wing.bmd",
+      "file": "Data/Item/Ingameshop/alice1wing.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -2165,7 +2165,7 @@
     },
     {
       "number": 132,
-      "file": "Data/Item/Ingameshop/elf_wing.bmd",
+      "file": "Data/Item/Ingameshop/elf_wing.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -2189,7 +2189,7 @@
     },
     {
       "number": 133,
-      "file": "Data/Item/Ingameshop/angel_wing.bmd",
+      "file": "Data/Item/Ingameshop/angel_wing.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -2209,7 +2209,7 @@
     },
     {
       "number": 134,
-      "file": "Data/Item/Ingameshop/devil_wing.bmd",
+      "file": "Data/Item/Ingameshop/devil_wing.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],

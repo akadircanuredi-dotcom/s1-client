@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Potion01.bmd",
+      "file": "Data/Item/Potion01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -19,7 +19,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Potion02.bmd",
+      "file": "Data/Item/Potion02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -34,7 +34,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Potion03.bmd",
+      "file": "Data/Item/Potion03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -49,7 +49,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Potion04.bmd",
+      "file": "Data/Item/Potion04.glb",
       "textureFolders": [
         "Item"
       ],
@@ -64,7 +64,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Potion05.bmd",
+      "file": "Data/Item/Potion05.glb",
       "textureFolders": [
         "Item"
       ],
@@ -79,7 +79,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Potion06.bmd",
+      "file": "Data/Item/Potion06.glb",
       "textureFolders": [
         "Item"
       ],
@@ -94,7 +94,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Potion07.bmd",
+      "file": "Data/Item/Potion07.glb",
       "textureFolders": [
         "Item"
       ],
@@ -109,7 +109,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/SpecialPotion.bmd",
+      "file": "Data/Item/SpecialPotion.glb",
       "textureFolders": [
         "Item"
       ],
@@ -124,7 +124,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Antidote01.bmd",
+      "file": "Data/Item/Antidote01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -138,7 +138,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Beer01.bmd",
+      "file": "Data/Item/Beer01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -152,7 +152,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Scroll01.bmd",
+      "file": "Data/Item/Scroll01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -166,7 +166,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/MagicBox01.bmd",
+      "file": "Data/Item/MagicBox01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -180,7 +180,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/Event01.bmd",
+      "file": "Data/Item/Event01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -238,7 +238,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Gold01.bmd",
+      "file": "Data/Item/Gold01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -276,7 +276,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Devil00.bmd",
+      "file": "Data/Item/Devil00.glb",
       "textureFolders": [
         "Item"
       ],
@@ -318,7 +318,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Devil01.bmd",
+      "file": "Data/Item/Devil01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -360,7 +360,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Devil02.bmd",
+      "file": "Data/Item/Devil02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -402,7 +402,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/Drink00.bmd",
+      "file": "Data/Item/Drink00.glb",
       "textureFolders": [
         "Item"
       ],
@@ -431,7 +431,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/ConChip00.bmd",
+      "file": "Data/Item/ConChip00.glb",
       "textureFolders": [
         "Item"
       ],
@@ -474,7 +474,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/Quest00.bmd",
+      "file": "Data/Item/Quest00.glb",
       "textureFolders": [
         "Item"
       ],
@@ -494,7 +494,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Item/Quest01.bmd",
+      "file": "Data/Item/Quest01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -514,7 +514,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Item/Quest02.bmd",
+      "file": "Data/Item/Quest02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -539,7 +539,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Item/Quest03.bmd",
+      "file": "Data/Item/Quest03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -564,7 +564,7 @@
     },
     {
       "number": 27,
-      "file": "Data/Item/godesteel.bmd",
+      "file": "Data/Item/godesteel.glb",
       "textureFolders": [
         "Item"
       ],
@@ -584,7 +584,7 @@
     },
     {
       "number": 28,
-      "file": "Data/Item/HELLASITEM00.bmd",
+      "file": "Data/Item/HELLASITEM00.glb",
       "textureFolders": [
         "Item"
       ],
@@ -599,7 +599,7 @@
     },
     {
       "number": 29,
-      "file": "Data/Item/HELLASITEM01.bmd",
+      "file": "Data/Item/HELLASITEM01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -635,7 +635,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/giftbox_bp.bmd",
+      "file": "Data/Item/giftbox_bp.glb",
       "textureFolders": [
         "Item"
       ],
@@ -666,7 +666,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/giftbox_br.bmd",
+      "file": "Data/Item/giftbox_br.glb",
       "textureFolders": [
         "Item"
       ],
@@ -697,7 +697,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/giftbox_bb.bmd",
+      "file": "Data/Item/giftbox_bb.glb",
       "textureFolders": [
         "Item"
       ],
@@ -728,7 +728,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Item/sdwater01.bmd",
+      "file": "Data/Item/sdwater01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -742,7 +742,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Item/sdwater02.bmd",
+      "file": "Data/Item/sdwater02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -756,7 +756,7 @@
     },
     {
       "number": 37,
-      "file": "Data/Item/sdwater03.bmd",
+      "file": "Data/Item/sdwater03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -770,7 +770,7 @@
     },
     {
       "number": 38,
-      "file": "Data/Item/megawater01.bmd",
+      "file": "Data/Item/megawater01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -784,7 +784,7 @@
     },
     {
       "number": 39,
-      "file": "Data/Item/megawater02.bmd",
+      "file": "Data/Item/megawater02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -798,7 +798,7 @@
     },
     {
       "number": 40,
-      "file": "Data/Item/megawater03.bmd",
+      "file": "Data/Item/megawater03.glb",
       "textureFolders": [
         "Item"
       ],
@@ -926,7 +926,7 @@
     },
     {
       "number": 45,
-      "file": "Data/Item/hobakhead.bmd",
+      "file": "Data/Item/hobakhead.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1004,7 +1004,7 @@
     },
     {
       "number": 49,
-      "file": "Data/Item/Gogi.bmd",
+      "file": "Data/Item/Gogi.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1026,7 +1026,7 @@
     },
     {
       "number": 50,
-      "file": "Data/Item/pumpkincup.bmd",
+      "file": "Data/Item/pumpkincup.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1048,7 +1048,7 @@
     },
     {
       "number": 51,
-      "file": "Data/Item/MagicBox02.bmd",
+      "file": "Data/Item/MagicBox02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1065,7 +1065,7 @@
     },
     {
       "number": 52,
-      "file": "Data/Item/GM02.bmd",
+      "file": "Data/Item/GM02.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1093,7 +1093,7 @@
     },
     {
       "number": 53,
-      "file": "Data/Item/partCharge1/bujuck01.bmd",
+      "file": "Data/Item/partCharge1/bujuck01.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1125,7 +1125,7 @@
     },
     {
       "number": 54,
-      "file": "Data/Item/partCharge1/juju.bmd",
+      "file": "Data/Item/partCharge1/juju.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1153,7 +1153,7 @@
     },
     {
       "number": 58,
-      "file": "Data/Item/partCharge1/expensiveitem01.bmd",
+      "file": "Data/Item/partCharge1/expensiveitem01.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1185,7 +1185,7 @@
     },
     {
       "number": 59,
-      "file": "Data/Item/partCharge1/expensiveitem02a.bmd",
+      "file": "Data/Item/partCharge1/expensiveitem02a.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1217,7 +1217,7 @@
     },
     {
       "number": 60,
-      "file": "Data/Item/partCharge1/expensiveitem02b.bmd",
+      "file": "Data/Item/partCharge1/expensiveitem02b.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1249,7 +1249,7 @@
     },
     {
       "number": 61,
-      "file": "Data/Item/partCharge1/expensiveitem03a.bmd",
+      "file": "Data/Item/partCharge1/expensiveitem03a.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1281,7 +1281,7 @@
     },
     {
       "number": 62,
-      "file": "Data/Item/partCharge1/expensiveitem03b.bmd",
+      "file": "Data/Item/partCharge1/expensiveitem03b.glb",
       "textureFolders": [
         "Item/partCharge1"
       ],
@@ -1313,7 +1313,7 @@
     },
     {
       "number": 63,
-      "file": "Data/Item/GM01.bmd",
+      "file": "Data/Item/GM01.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1345,7 +1345,7 @@
     },
     {
       "number": 64,
-      "file": "Data/Item/songss.bmd",
+      "file": "Data/Item/songss.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1378,7 +1378,7 @@
     },
     {
       "number": 65,
-      "file": "Data/Item/deathbeamstone.bmd",
+      "file": "Data/Item/deathbeamstone.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1410,7 +1410,7 @@
     },
     {
       "number": 66,
-      "file": "Data/Item/hellhorn.bmd",
+      "file": "Data/Item/hellhorn.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1442,7 +1442,7 @@
     },
     {
       "number": 67,
-      "file": "Data/Item/phoenixfeather.bmd",
+      "file": "Data/Item/phoenixfeather.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1474,7 +1474,7 @@
     },
     {
       "number": 68,
-      "file": "Data/Item/Deye.bmd",
+      "file": "Data/Item/Deye.glb",
       "textureFolders": [
         "Item"
       ],
@@ -1526,7 +1526,7 @@
     },
     {
       "number": 71,
-      "file": "Data/Item/partCharge2/EPotionB.bmd",
+      "file": "Data/Item/partCharge2/EPotionB.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1558,7 +1558,7 @@
     },
     {
       "number": 72,
-      "file": "Data/Item/partCharge2/elitescroll_quick.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_quick.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1589,7 +1589,7 @@
     },
     {
       "number": 73,
-      "file": "Data/Item/partCharge2/elitescroll_depence.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_depence.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1620,7 +1620,7 @@
     },
     {
       "number": 74,
-      "file": "Data/Item/partCharge2/elitescroll_anger.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_anger.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1651,7 +1651,7 @@
     },
     {
       "number": 75,
-      "file": "Data/Item/partCharge2/elitescroll_magic.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_magic.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1682,7 +1682,7 @@
     },
     {
       "number": 76,
-      "file": "Data/Item/partCharge2/elitescroll_strenth.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_strenth.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1713,7 +1713,7 @@
     },
     {
       "number": 77,
-      "file": "Data/Item/partCharge2/elitescroll_mana.bmd",
+      "file": "Data/Item/partCharge2/elitescroll_mana.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1744,7 +1744,7 @@
     },
     {
       "number": 78,
-      "file": "Data/Item/partCharge2/secret_power.bmd",
+      "file": "Data/Item/partCharge2/secret_power.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1775,7 +1775,7 @@
     },
     {
       "number": 79,
-      "file": "Data/Item/partCharge2/secret_quick.bmd",
+      "file": "Data/Item/partCharge2/secret_quick.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1806,7 +1806,7 @@
     },
     {
       "number": 80,
-      "file": "Data/Item/partCharge2/secret_strenth.bmd",
+      "file": "Data/Item/partCharge2/secret_strenth.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1837,7 +1837,7 @@
     },
     {
       "number": 81,
-      "file": "Data/Item/partCharge2/secret_energe.bmd",
+      "file": "Data/Item/partCharge2/secret_energe.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1868,7 +1868,7 @@
     },
     {
       "number": 82,
-      "file": "Data/Item/partCharge2/secret_command.bmd",
+      "file": "Data/Item/partCharge2/secret_command.glb",
       "textureFolders": [
         "Item/partCharge2"
       ],
@@ -1899,7 +1899,7 @@
     },
     {
       "number": 83,
-      "file": "Data/Item/partCharge2/expensiveitem04b.bmd",
+      "file": "Data/Item/partCharge2/expensiveitem04b.glb",
       "textureFolders": [
         "Item/partCharge2",
         "Item/partCharge1"
@@ -1932,7 +1932,7 @@
     },
     {
       "number": 84,
-      "file": "Data/Item/cherryblossom/cherrybox.bmd",
+      "file": "Data/Item/cherryblossom/cherrybox.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -1964,7 +1964,7 @@
     },
     {
       "number": 85,
-      "file": "Data/Item/cherryblossom/chwine.bmd",
+      "file": "Data/Item/cherryblossom/chwine.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -1996,7 +1996,7 @@
     },
     {
       "number": 86,
-      "file": "Data/Item/cherryblossom/chgateaux.bmd",
+      "file": "Data/Item/cherryblossom/chgateaux.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -2028,7 +2028,7 @@
     },
     {
       "number": 87,
-      "file": "Data/Item/cherryblossom/chpetal.bmd",
+      "file": "Data/Item/cherryblossom/chpetal.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -2060,7 +2060,7 @@
     },
     {
       "number": 88,
-      "file": "Data/Item/cherryblossom/chbranche.bmd",
+      "file": "Data/Item/cherryblossom/chbranche.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -2092,7 +2092,7 @@
     },
     {
       "number": 89,
-      "file": "Data/Item/cherryblossom/chbranche_red.bmd",
+      "file": "Data/Item/cherryblossom/chbranche_red.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -2124,7 +2124,7 @@
     },
     {
       "number": 90,
-      "file": "Data/Item/cherryblossom/chbranche_yellow.bmd",
+      "file": "Data/Item/cherryblossom/chbranche_yellow.glb",
       "textureFolders": [
         "Item/cherryblossom"
       ],
@@ -2156,7 +2156,7 @@
     },
     {
       "number": 91,
-      "file": "Data/Item/partCharge3/alicecard.bmd",
+      "file": "Data/Item/partCharge3/alicecard.glb",
       "textureFolders": [
         "Item/partCharge3"
       ],
@@ -2292,7 +2292,7 @@
     },
     {
       "number": 96,
-      "file": "Data/Item/partcharge4/strengamulet.bmd",
+      "file": "Data/Item/partcharge4/strengamulet.glb",
       "textureFolders": [
         "Item/partcharge4"
       ],
@@ -2324,7 +2324,7 @@
     },
     {
       "number": 97,
-      "file": "Data/Item/partcharge4/battlescroll.bmd",
+      "file": "Data/Item/partcharge4/battlescroll.glb",
       "textureFolders": [
         "Item/partcharge4"
       ],
@@ -2356,7 +2356,7 @@
     },
     {
       "number": 98,
-      "file": "Data/Item/partcharge4/strengscroll.bmd",
+      "file": "Data/Item/partcharge4/strengscroll.glb",
       "textureFolders": [
         "Item/partcharge4"
       ],
@@ -2388,7 +2388,7 @@
     },
     {
       "number": 99,
-      "file": "Data/Item/xmas/xmasfire.bmd",
+      "file": "Data/Item/xmas/xmasfire.glb",
       "textureFolders": [
         "Item/xmas"
       ],
@@ -2418,7 +2418,7 @@
     },
     {
       "number": 100,
-      "file": "Data/Item/coin7.bmd",
+      "file": "Data/Item/coin7.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2450,7 +2450,7 @@
     },
     {
       "number": 101,
-      "file": "Data/Item/doubt_paper.bmd",
+      "file": "Data/Item/doubt_paper.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2468,7 +2468,7 @@
     },
     {
       "number": 102,
-      "file": "Data/Item/warrant.bmd",
+      "file": "Data/Item/warrant.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2611,7 +2611,7 @@
     },
     {
       "number": 109,
-      "file": "Data/Item/secromicon.bmd",
+      "file": "Data/Item/secromicon.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2634,7 +2634,7 @@
     },
     {
       "number": 110,
-      "file": "Data/Item/indication.bmd",
+      "file": "Data/Item/indication.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2660,7 +2660,7 @@
     },
     {
       "number": 111,
-      "file": "Data/Item/speculum.bmd",
+      "file": "Data/Item/speculum.glb",
       "textureFolders": [
         "Item"
       ],
@@ -2686,7 +2686,7 @@
     },
     {
       "number": 112,
-      "file": "Data/Item/Ingameshop/ItemBoxKey_silver.bmd",
+      "file": "Data/Item/Ingameshop/ItemBoxKey_silver.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -2718,7 +2718,7 @@
     },
     {
       "number": 113,
-      "file": "Data/Item/Ingameshop/ItemBoxKey_gold.bmd",
+      "file": "Data/Item/Ingameshop/ItemBoxKey_gold.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -2876,7 +2876,7 @@
     },
     {
       "number": 120,
-      "file": "Data/Item/Ingameshop/gold_coin.bmd",
+      "file": "Data/Item/Ingameshop/gold_coin.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
@@ -3095,7 +3095,7 @@
     },
     {
       "number": 133,
-      "file": "Data/Item/partcharge7/ESDPotion.bmd",
+      "file": "Data/Item/partcharge7/ESDPotion.glb",
       "textureFolders": [
         "Item/partcharge7",
         "Item/partCharge2"
@@ -3253,7 +3253,7 @@
     },
     {
       "number": 140,
-      "file": "Data/Item/strengscroll.bmd",
+      "file": "Data/Item/strengscroll.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3284,7 +3284,7 @@
     },
     {
       "number": 141,
-      "file": "Data/Item/requitalbox_red.bmd",
+      "file": "Data/Item/requitalbox_red.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3299,7 +3299,7 @@
     },
     {
       "number": 142,
-      "file": "Data/Item/requitalbox_violet.bmd",
+      "file": "Data/Item/requitalbox_violet.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3314,7 +3314,7 @@
     },
     {
       "number": 143,
-      "file": "Data/Item/requitalbox_blue.bmd",
+      "file": "Data/Item/requitalbox_blue.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3329,7 +3329,7 @@
     },
     {
       "number": 144,
-      "file": "Data/Item/requitalbox_wood.bmd",
+      "file": "Data/Item/requitalbox_wood.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3344,7 +3344,7 @@
     },
     {
       "number": 145,
-      "file": "Data/Item/partCharge8/rareitem_ticket7.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket7.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3376,7 +3376,7 @@
     },
     {
       "number": 146,
-      "file": "Data/Item/partCharge8/rareitem_ticket8.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket8.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3408,7 +3408,7 @@
     },
     {
       "number": 147,
-      "file": "Data/Item/partCharge8/rareitem_ticket9.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket9.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3440,7 +3440,7 @@
     },
     {
       "number": 148,
-      "file": "Data/Item/partCharge8/rareitem_ticket10.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket10.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3472,7 +3472,7 @@
     },
     {
       "number": 149,
-      "file": "Data/Item/partCharge8/rareitem_ticket11.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket11.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3504,7 +3504,7 @@
     },
     {
       "number": 150,
-      "file": "Data/Item/partCharge8/rareitem_ticket12.bmd",
+      "file": "Data/Item/partCharge8/rareitem_ticket12.glb",
       "textureFolders": [
         "Item/partCharge8"
       ],
@@ -3536,7 +3536,7 @@
     },
     {
       "number": 160,
-      "file": "Data/Item/LuckyItem/lucky_items01.bmd",
+      "file": "Data/Item/LuckyItem/lucky_items01.glb",
       "textureFolders": [
         "Item/LuckyItem"
       ],
@@ -3567,7 +3567,7 @@
     },
     {
       "number": 161,
-      "file": "Data/Item/LuckyItem/lucky_items02.bmd",
+      "file": "Data/Item/LuckyItem/lucky_items02.glb",
       "textureFolders": [
         "Item/LuckyItem"
       ],
@@ -3598,7 +3598,7 @@
     },
     {
       "number": 162,
-      "file": "Data/Item/Mbag.bmd",
+      "file": "Data/Item/Mbag.glb",
       "textureFolders": [
         "Item"
       ],
@@ -3625,7 +3625,7 @@
     },
     {
       "number": 163,
-      "file": "Data/Item/Ingameshop/lock.bmd",
+      "file": "Data/Item/Ingameshop/lock.glb",
       "textureFolders": [
         "Item/Ingameshop"
       ],
