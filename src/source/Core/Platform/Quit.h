@@ -14,6 +14,10 @@ bool QuitRequested();
 void ShowFatalError(const std::string& title, const std::string& message);
 void ShowFatalError(const wchar_t* title, const wchar_t* message);
 
+// Shows a standalone top-most native warning dialog on Windows (even before the game window is visible),
+// then asks the loop to stop. On non-Windows platforms it logs the message and requests quit. Texts are UTF-8.
+void ShowNativeWarningAndQuit(const std::string& title, const std::string& message);
+
 // Shows an error the game can go on after: "Continue" returns, "Quit" asks the loop to stop. Shows nothing once a quit
 // is requested. The texts are UTF-8.
 void ShowError(const std::string& title, const std::string& message);

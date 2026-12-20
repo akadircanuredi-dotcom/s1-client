@@ -3,7 +3,6 @@
 
 #include "Core/Content/ContentStore.h"
 #include "Core/Platform/Quit.h"
-#include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/VeyloraSha256.h"
 #include "Network/Server/WSclient.h"
 #include "VeyloraGuardKey.h"
@@ -276,24 +275,6 @@ bool CheckCriticalDataFiles()
 }
 
 #ifdef _WIN32
-std::atomic<bool> g_terminationNoticeShown{false};
-
-std::wstring Utf8ToWide(const std::string& utf8)
-{
-    if (utf8.empty())
-    {
-        return {};
-    }
-    const int needed = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
-    if (needed <= 0)
-    {
-        return {};
-    }
-    std::wstring wide(static_cast<size_t>(needed), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), wide.data(), needed);
-    return wide;
-}
-
 std::wstring ToLowerCopy(const wchar_t* text)
 {
     std::wstring s(text);
@@ -719,20 +700,7 @@ void ShowCheatTerminationNotice(uint8_t reason)
               "[PT] Violacao de integridade de memoria ou codigo detectada. Fechando o jogo.";
     }
 
-    const std::string title = VEYLORA_OBF_A("VeyloraGuard");
-    MU_LOG_ERROR(mu::log::Get("core"), "{}: {}", title, msg);
-
-    if (!g_terminationNoticeShown.exchange(true))
-    {
-        // Use a standalone top-most native Win32 dialog instead of ErrorDialog/SDL_ShowMessageBox,
-        // because VeyloraGuard::Initialize runs while g_sdlWindow is still created with SDL_WINDOW_HIDDEN.
-        const std::wstring wideTitle = Utf8ToWide(title);
-        const std::wstring wideMsg = Utf8ToWide(msg);
-        MessageBoxW(nullptr, wideMsg.c_str(), wideTitle.c_str(),
-                    MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
-    }
-
-    Core::Platform::RequestQuit();
+    Core::Platform::ShowNativeWarningAndQuit(VEYLORA_OBF_A("VeyloraGuard"), msg);
 }
 
 std::pair<uint64_t, std::array<uint8_t, kDigestLength>> ComputeCriticalFilesDigests()

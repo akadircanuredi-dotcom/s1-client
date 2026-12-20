@@ -9,13 +9,34 @@
 #include <SDL3/SDL.h>
 
 #include <atomic>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace Core::Platform
 {
 namespace
 {
 std::atomic<bool> s_quitRequested = false;
+
+#ifdef _WIN32
+std::wstring Utf8ToWide(const std::string& utf8)
+{
+    if (utf8.empty())
+    {
+        return {};
+    }
+    const int needed = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+    if (needed <= 0)
+    {
+        return {};
+    }
+    std::wstring wide(static_cast<size_t>(needed), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), wide.data(), needed);
+    return wide;
 }
+#endif
+} // namespace
 
 void RequestQuit()
 {
@@ -49,6 +70,25 @@ void ShowFatalError(const std::string& title, const std::string& message)
 void ShowFatalError(const wchar_t* title, const wchar_t* message)
 {
     ShowFatalError(title != nullptr ? mu_wchar_to_utf8(title) : std::string("Error"), mu_wchar_to_utf8(message));
+}
+
+void ShowNativeWarningAndQuit(const std::string& title, const std::string& message)
+{
+    MU_LOG_ERROR(mu::log::Get("core"), "{}: {}", title, message);
+    if (!s_quitRequested.exchange(true))
+    {
+#ifdef _WIN32
+        // Standalone top-most Win32 dialog so startup notices are visible even while g_sdlWindow is hidden.
+        const std::wstring wideTitle = Utf8ToWide(title);
+        const std::wstring wideMsg = Utf8ToWide(message);
+        MessageBoxW(nullptr, wideMsg.c_str(), wideTitle.c_str(),
+                    MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
+#else
+        (void)title;
+        (void)message;
+#endif
+    }
+    RequestQuit();
 }
 
 void ShowError(const std::string& title, const std::string& message)
