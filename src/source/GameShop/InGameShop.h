@@ -61,7 +61,7 @@ public:
     bool UpdateKeyEvent() override;
     float GetLayerDepth() override
     {
-        return 10.08f;
+        return 10.8f;
     }
 
     void OpeningProcess();

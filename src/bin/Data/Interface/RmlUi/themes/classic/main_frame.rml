@@ -51,7 +51,7 @@
 			<span class="gauge-num value-current">{{hp_current_text}}</span>
 			<span class="gauge-num value-full">{{hp_text}}</span>
 		</div>
-		<div id="bar_sd" class="gauge-slot slot-frame slot-fill" data-attr-data-hint="sd_tooltip">
+		<div id="bar_sd" class="gauge-slot slot-frame slot-fill" style="display: none;" data-attr-data-hint="sd_tooltip">
 			<div class="gauge-fill gauge-fill-sd gauge-fill-vertical" data-style-height="sd_fraction * 100 + '%'"></div>
 			<div class="gauge-fill gauge-fill-sd gauge-fill-horizontal" data-style-width="sd_fraction * 100 + '%'"></div>
 			<span class="gauge-num value-current">{{sd_current_text}}</span>
