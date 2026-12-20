@@ -3,6 +3,7 @@
 
 #include "Core/Content/ContentStore.h"
 #include "Core/Platform/Quit.h"
+#include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/VeyloraSha256.h"
 #include "Network/Server/WSclient.h"
 #include "VeyloraGuardKey.h"
@@ -275,6 +276,24 @@ bool CheckCriticalDataFiles()
 }
 
 #ifdef _WIN32
+std::atomic<bool> g_terminationNoticeShown{false};
+
+std::wstring Utf8ToWide(const std::string& utf8)
+{
+    if (utf8.empty())
+    {
+        return {};
+    }
+    const int needed = MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+    if (needed <= 0)
+    {
+        return {};
+    }
+    std::wstring wide(static_cast<size_t>(needed), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), wide.data(), needed);
+    return wide;
+}
+
 std::wstring ToLowerCopy(const wchar_t* text)
 {
     std::wstring s(text);
@@ -641,6 +660,7 @@ void ShowCheatTerminationNotice(uint8_t reason)
     std::string msg = "[TR] Yasakli arac veya mudahale tespit edildi. Oyun kapatiliyor.\n"
                       "[EN] Forbidden tool or tampering detected. Closing game.\n"
                       "[RU] Обнаружена запрещенная программа. Игра закрывается.\n"
+                      "[PL] Wykryto niedozwolone narzedzie lub ingerencje. Zamykanie gry.\n"
                       "[ES] Herramienta prohibida detectada. Cerrando el juego.\n"
                       "[PT] Ferramenta proibida detectada. Fechando o jogo.";
 
@@ -649,6 +669,7 @@ void ShowCheatTerminationNotice(uint8_t reason)
         msg = "[TR] Debugger tespit edildi. Oyun kapatiliyor.\n"
               "[EN] Debugger detected. Closing game.\n"
               "[RU] Обнаружен отладчик. Игра закрывается.\n"
+              "[PL] Wykryto debugger. Zamykanie gry.\n"
               "[ES] Depurador detectado. Cerrando el juego.\n"
               "[PT] Depurador detectado. Fechando o jogo.";
     }
@@ -657,6 +678,7 @@ void ShowCheatTerminationNotice(uint8_t reason)
         msg = "[TR] Zaman / Hiz hilesi tespit edildi. Oyun kapatiliyor.\n"
               "[EN] Speed / Clock manipulation detected. Closing game.\n"
               "[RU] Обнаружен спидхак (ускорение времени). Игра закрывается.\n"
+              "[PL] Wykryto manipulacje predkoscia lub zegarem. Zamykanie gry.\n"
               "[ES] Manipulacion de velocidad detectada. Cerrando el juego.\n"
               "[PT] Manipulacao de velocidade detectada. Fechando o jogo.";
     }
@@ -665,29 +687,52 @@ void ShowCheatTerminationNotice(uint8_t reason)
         msg = "[TR] Oyun dosyalari eksik veya degistirilmis. Launcher ile onarin.\n"
               "[EN] Game files missing or modified. Repair via Launcher.\n"
               "[RU] Файлы игры изменены или повреждены. Запустите Launcher.\n"
+              "[PL] Brakuje plikow gry lub zostaly zmodyfikowane. Napraw przez Launcher.\n"
               "[ES] Archivos del juego modificados o danados. Repare con el Launcher.\n"
               "[PT] Arquivos do jogo modificados ou corrompidos. Repare pelo Launcher.";
     }
     else if (reason == 5)
     {
-        msg = "[TR] Oyun yalnizca VeyloraLauncher uzerinden baslatilabilir.\n"
-              "[EN] The game must be launched strictly via VeyloraLauncher.\n"
-              "[RU] Запуск игры возможен только через VeyloraLauncher.\n"
-              "[ES] El juego solo puede iniciarse mediante VeyloraLauncher.\n"
-              "[PT] O jogo so pode ser iniciado pelo VeyloraLauncher.";
+        msg = "[TR] Oyun yalnizca Veylora Launcher uzerinden baslatilabilir. Lutfen oyunu Launcher ile acin.\n"
+              "[EN] The game must be started via the Veylora Launcher. Please launch the game from the Launcher.\n"
+              "[RU] Запуск игры возможен только через Veylora Launcher. Пожалуйста, запустите игру через Launcher.\n"
+              "[PL] Gre mozna uruchomic wylacznie przez Veylora Launcher. Uruchom gre za pomoca Launchera.\n"
+              "[ES] El juego solo puede iniciarse mediante Veylora Launcher. Inicie el juego desde el Launcher.\n"
+              "[PT] O jogo so pode ser iniciado pelo Veylora Launcher. Inicie o jogo pelo Launcher.";
     }
     else if (reason == 6)
     {
         msg = "[TR] Yetkisiz DLL enjeksiyonu tespit edildi. Oyun kapatiliyor.\n"
-              "[EN] Unauthorized DLL injection detected. Closing game.";
+              "[EN] Unauthorized DLL injection detected. Closing game.\n"
+              "[RU] Обнаружено внедрение несанкционированной DLL. Игра закрывается.\n"
+              "[PL] Wykryto nieautoryzowane wstrzykniecie DLL. Zamykanie gry.\n"
+              "[ES] Inyeccion de DLL no autorizada detectada. Cerrando el juego.\n"
+              "[PT] Injecao de DLL nao autorizada detectada. Fechando o jogo.";
     }
     else if (reason == 7)
     {
         msg = "[TR] Bellek / kod butunlugu bozuldu. Oyun kapatiliyor.\n"
-              "[EN] Memory / code integrity violation detected. Closing game.";
+              "[EN] Memory / code integrity violation detected. Closing game.\n"
+              "[RU] Нарушена целостность памяти или кода. Игра закрывается.\n"
+              "[PL] Wykryto naruszenie integralnosci pamieci lub kodu. Zamykanie gry.\n"
+              "[ES] Violacion de integridad de memoria o codigo detectada. Cerrando el juego.\n"
+              "[PT] Violacao de integridade de memoria ou codigo detectada. Fechando o jogo.";
     }
 
-    Core::Platform::ShowFatalError(VEYLORA_OBF_A("VeyloraGuard"), msg);
+    const std::string title = VEYLORA_OBF_A("VeyloraGuard");
+    MU_LOG_ERROR(mu::log::Get("core"), "{}: {}", title, msg);
+
+    if (!g_terminationNoticeShown.exchange(true))
+    {
+        // Use a standalone top-most native Win32 dialog instead of ErrorDialog/SDL_ShowMessageBox,
+        // because VeyloraGuard::Initialize runs while g_sdlWindow is still created with SDL_WINDOW_HIDDEN.
+        const std::wstring wideTitle = Utf8ToWide(title);
+        const std::wstring wideMsg = Utf8ToWide(msg);
+        MessageBoxW(nullptr, wideMsg.c_str(), wideTitle.c_str(),
+                    MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
+    }
+
+    Core::Platform::RequestQuit();
 }
 
 std::pair<uint64_t, std::array<uint8_t, kDigestLength>> ComputeCriticalFilesDigests()
