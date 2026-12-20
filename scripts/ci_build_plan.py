@@ -166,9 +166,15 @@ def write_plan():
     else:
         base = "HEAD~1"
     # No paths count as a change that needs every build (needs_native_build).
-    paths = [] if build_everything else subprocess.check_output(
-        ["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD"],
-    ).decode("utf-8").split("\0")[:-1]
+    if build_everything:
+        paths = []
+    else:
+        try:
+            paths = subprocess.check_output(
+                ["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD"],
+            ).decode("utf-8").split("\0")[:-1]
+        except subprocess.CalledProcessError:
+            paths = []
     plan = build_plan(
         event_name, os.environ["GITHUB_REF"], os.environ["GITHUB_REPOSITORY"], event, paths,
     )
