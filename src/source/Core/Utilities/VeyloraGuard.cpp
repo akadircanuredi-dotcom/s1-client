@@ -58,8 +58,7 @@ constexpr uint8_t kFlagCodeTampered = 0x08u;
 constexpr uint64_t kHeartbeatIntervalMs = 20000;
 constexpr uint64_t kScanIntervalMs = 5000;
 
-template <typename CharT, size_t N, uint8_t Key>
-struct ObfStr
+template <typename CharT, size_t N, uint8_t Key> struct ObfStr
 {
     std::array<CharT, N> data{};
 
@@ -291,6 +290,7 @@ std::wstring ToLowerCopy(const wchar_t* text)
 
 bool ContainsBlacklistedName(const std::wstring& lowerText)
 {
+    // clang-format off
     static const std::vector<std::wstring> kBlacklist = {
         VEYLORA_OBF_W(L"cheat engine"),   VEYLORA_OBF_W(L"cheatengine"),    VEYLORA_OBF_W(L"x64dbg"),
         VEYLORA_OBF_W(L"x32dbg"),         VEYLORA_OBF_W(L"ollydbg"),        VEYLORA_OBF_W(L"wpe pro"),
@@ -308,6 +308,7 @@ bool ContainsBlacklistedName(const std::wstring& lowerText)
         VEYLORA_OBF_W(L"keyran"),         VEYLORA_OBF_W(L"botmek"),         VEYLORA_OBF_W(L"scylla"),
         VEYLORA_OBF_W(L"extreme injector"),
     };
+    // clang-format on
 
     for (const auto& sig : kBlacklist)
     {
@@ -872,13 +873,9 @@ bool VerifyLauncherTokenAndFiles()
     return true;
 }
 
-void InitializePlatformBaselines()
-{
-}
+void InitializePlatformBaselines() {}
 
-void ShutdownPlatformBaselines()
-{
-}
+void ShutdownPlatformBaselines() {}
 
 bool CheckSelfTextIntegrity()
 {

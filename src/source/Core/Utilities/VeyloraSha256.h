@@ -10,7 +10,10 @@ namespace VeyloraCrypto
 class Sha256
 {
 public:
-    Sha256() { Reset(); }
+    Sha256()
+    {
+        Reset();
+    }
 
     void Reset()
     {
