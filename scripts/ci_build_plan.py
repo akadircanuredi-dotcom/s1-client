@@ -174,6 +174,7 @@ def write_plan():
                 ["git", "diff", "--name-only", "--no-renames", "-z", f"{base}...HEAD"],
             ).decode("utf-8").split("\0")[:-1]
         except subprocess.CalledProcessError:
+            base = "HEAD~1"
             paths = []
     plan = build_plan(
         event_name, os.environ["GITHUB_REF"], os.environ["GITHUB_REPOSITORY"], event, paths,
