@@ -6,6 +6,7 @@ class VeyloraGuard
 {
 public:
     static bool EnsureLaunchedViaLauncherEarly();
+    static void EnsureGuardKeyPushed();
     static void Initialize();
     static void Shutdown();
     static void Tick();

@@ -122,6 +122,7 @@ std::mutex g_guardMutex;
 std::condition_variable g_guardCv;
 std::thread g_guardThread;
 std::atomic<bool> g_initialized{false};
+std::atomic<bool> g_guardKeyPushed{false};
 std::atomic<bool> g_stopping{false};
 std::atomic<bool> g_filesOk{true};
 std::atomic<uint8_t> g_detectedReason{0};
@@ -820,6 +821,10 @@ void SendPendingSigReportsIfReady()
 void PushGuardKeyToNetwork()
 {
 #if VEYLORA_GUARD_KEY_CONFIGURED
+    if (g_guardKeyPushed.load(std::memory_order_acquire))
+    {
+        return;
+    }
     if (DotNetBridge::ProcessManagedSymbols().State() != DotNetBridge::ManagedSymbolsState::Resolved)
     {
         return;
@@ -831,6 +836,7 @@ void PushGuardKeyToNetwork()
     }
     SetConnectionGuardKey(key.data(), static_cast<int32_t>(key.size()));
     VeyloraCrypto::SecureZero(key.data(), key.size());
+    g_guardKeyPushed.store(true, std::memory_order_release);
 #endif
 }
 
@@ -2552,6 +2558,11 @@ bool VeyloraGuard::EnsureLaunchedViaLauncherEarly()
     return true;
 }
 
+void VeyloraGuard::EnsureGuardKeyPushed()
+{
+    PushGuardKeyToNetwork();
+}
+
 void VeyloraGuard::Initialize()
 {
     EnsureHwidComputed();
@@ -2763,6 +2774,11 @@ void VeyloraGuard::Tick()
     if (!g_initialized.load(std::memory_order_acquire))
     {
         return;
+    }
+
+    if (!g_guardKeyPushed.load(std::memory_order_acquire))
+    {
+        PushGuardKeyToNetwork();
     }
 
     const uint8_t detected = g_detectedReason.load(std::memory_order_acquire);

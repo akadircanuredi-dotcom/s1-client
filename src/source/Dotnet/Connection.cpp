@@ -15,6 +15,7 @@
 #include "Network/IncomingPacketQueue.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Network/EndpointForLog.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 
 // Full definitions required: Connection.cpp allocates and frees these types (unique_ptr members).
 // Connection.h uses only forward declarations to avoid include-order failures in TUs
@@ -289,6 +290,8 @@ Connection::Connection(const char16_t* host, int32_t port, bool isEncrypted,
         _lifecycle.Apply(Network::ConnectionEvent::Closed); // no connect could start
         return;
     }
+
+    VeyloraGuard::EnsureGuardKeyPushed();
 
     // Before connecting, so a failure the library logs follows the address it was for.
     mu::log::Get("dotnet")->info("NET: connecting to {} (encrypted={})",
