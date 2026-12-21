@@ -2162,6 +2162,11 @@ static std::string RendererErrorMessage()
 // succeeds pushes how to undo it, so ShutdownClient undoes a failed startup and a normal quit the same way.
 bool StartClient(char* szCmdLine)
 {
+    if (!VeyloraGuard::EnsureLaunchedViaLauncherEarly())
+    {
+        return false;
+    }
+
     const std::string contentRoot = InitializeWorkingDirectoryAndLog();
     g_teardown.Push([] { mu::log::Shutdown(); });
     // Runs late in the quit: after the last settings are written.

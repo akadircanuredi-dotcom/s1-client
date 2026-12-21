@@ -2537,6 +2537,28 @@ void SendSecureHeartbeatIfReady()
 }
 } // namespace
 
+bool VeyloraGuard::EnsureLaunchedViaLauncherEarly()
+{
+#ifdef _WIN32
+    const std::string envName = VEYLORA_OBF_A("VEYLORA_LAUNCH_TOKEN");
+    char tokenBuf[512]{};
+    const DWORD tokenLen = GetEnvironmentVariableA(envName.c_str(), tokenBuf, sizeof(tokenBuf));
+    if (tokenLen == 0 || tokenLen >= sizeof(tokenBuf))
+    {
+        const wchar_t* msg =
+            L"[TR] Oyun yalnizca Veylora Launcher uzerinden baslatilabilir. Lutfen oyunu Launcher ile acin.\n"
+            L"[EN] The game must be started via the Veylora Launcher. Please launch the game from the Launcher.\n"
+            L"[RU] Запуск игры возможен только через Veylora Launcher. Пожалуйста, запустите игру через Launcher.\n"
+            L"[PL] Gre mozna uruchomic wylacznie przez Veylora Launcher. Uruchom gre za pomoca Launchera.\n"
+            L"[ES] El juego solo puede iniciarse mediante Veylora Launcher. Inicie el juego desde el Launcher.\n"
+            L"[PT] O jogo so pode ser iniciado pelo Veylora Launcher. Inicie o jogo pelo Launcher.";
+        MessageBoxW(nullptr, msg, L"VeyloraGuard", MB_OK | MB_ICONWARNING | MB_TOPMOST | MB_SETFOREGROUND);
+        return false;
+    }
+#endif
+    return true;
+}
+
 void VeyloraGuard::Initialize()
 {
     EnsureHwidComputed();
