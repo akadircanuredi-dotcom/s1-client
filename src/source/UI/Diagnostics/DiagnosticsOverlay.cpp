@@ -2,6 +2,7 @@
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/Diagnostics/DiagnosticsModel.h"
 
+#include "Core/Platform/GameWindow.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "UI/Placement/WindowPlacement.h"
@@ -10,6 +11,7 @@
 #include "UI/RmlBridge/RmlWorkspaceParticipant.h"
 #include "VeyloraModules/FpsHud.h"
 
+#include <SDL3/SDL_video.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -23,7 +25,31 @@ using View = UI::RmlBridge::ThemedView<DiagnosticsModel>;
 std::unique_ptr<View> g_view;
 constexpr auto RefreshInterval = std::chrono::milliseconds(250);
 auto g_nextRefresh = std::chrono::steady_clock::time_point{};
+constexpr auto TitleRefreshInterval = std::chrono::milliseconds(500);
+auto g_nextTitleRefresh = std::chrono::steady_clock::time_point{};
+int g_lastTitleFps = -1;
 constexpr size_t GraphBars = 60;
+
+void UpdateWindowTitleFps(double fps)
+{
+    const auto now = std::chrono::steady_clock::now();
+    if (now < g_nextTitleRefresh)
+        return;
+    g_nextTitleRefresh = now + TitleRefreshInterval;
+
+    SDL_Window* window = Core::Platform::GameWindow();
+    if (window == nullptr)
+        return;
+
+    const int roundedFps = std::max(0, static_cast<int>(fps + 0.5));
+    if (roundedFps == g_lastTitleFps)
+        return;
+    g_lastTitleFps = roundedFps;
+
+    char title[128];
+    std::snprintf(title, sizeof(title), "Veylora MU - Season 1 Classic | s1.veyloramu.com | FPS: %d", roundedFps);
+    SDL_SetWindowTitle(window, title);
+}
 
 void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& model)
 {
@@ -215,7 +241,8 @@ void Initialize()
 
 void Update(const FrameSummary& summary)
 {
-    const bool rawShown = summary.details || summary.counters || summary.fpsOnly;
+    UpdateWindowTitleFps(summary.fps);
+    const bool rawShown = summary.details || summary.counters;
     const bool shown = VeyloraModules::FpsHud::ShouldShow(rawShown);
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
