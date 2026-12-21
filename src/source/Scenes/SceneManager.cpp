@@ -28,7 +28,7 @@
 #include "Network/RoundTripMeter.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/PlatformInfo.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 #include "Core/Text/Utf8.h"
 #include "Core/Text/WideString.h"
 #include "Render/Text/CUIRenderText.h"

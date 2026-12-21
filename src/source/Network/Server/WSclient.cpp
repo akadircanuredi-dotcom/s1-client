@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 #include "UI/Core/UiExtension.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"

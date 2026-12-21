@@ -38,7 +38,7 @@
 #include "UI/RmlBridge/RmlNativeText.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Core/Utilities/StringUtils.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Context.h>

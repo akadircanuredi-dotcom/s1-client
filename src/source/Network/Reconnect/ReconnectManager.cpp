@@ -15,7 +15,7 @@
 #include "MUHelper/MuHelper.h"         // MUHelper::g_MuHelper
 #include "UI/Chat/ChatMessages.h"
 #include "I18N/All.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 
 // Timing (milliseconds). WorldTime is the wall-clock ms timer the rest of the
 // client uses for timeouts (see ZzzAI.cpp).

@@ -1,13 +1,13 @@
 #include "stdafx.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 
 #include "Core/Content/ContentStore.h"
 #include "Core/Platform/Quit.h"
-#include "Core/Utilities/VeyloraSha256.h"
-#include "Core/Utilities/VeyloraSignatures.h"
 #include "Dotnet/Connection.h"
 #include "Dotnet/ManagedSymbols.h"
 #include "Network/Server/WSclient.h"
+#include "VeyloraGuard/VeyloraSha256.h"
+#include "VeyloraGuard/VeyloraSignatures.h"
 #include "VeyloraGuardKey.h"
 
 #include <algorithm>

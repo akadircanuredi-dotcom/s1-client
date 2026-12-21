@@ -5,7 +5,7 @@
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
-#include "Core/Utilities/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h"
 #include "Core/Input/SyntheticInput.h"
 #include "Core/Platform/ErrorDialog.h"
 #include "Core/Platform/GameWindow.h"
