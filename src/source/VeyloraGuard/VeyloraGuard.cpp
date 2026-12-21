@@ -825,10 +825,6 @@ void PushGuardKeyToNetwork()
     {
         return;
     }
-    if (DotNetBridge::ProcessManagedSymbols().State() != DotNetBridge::ManagedSymbolsState::Resolved)
-    {
-        return;
-    }
     std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
     for (size_t i = 0; i < key.size(); ++i)
     {
@@ -836,7 +832,10 @@ void PushGuardKeyToNetwork()
     }
     SetConnectionGuardKey(key.data(), static_cast<int32_t>(key.size()));
     VeyloraCrypto::SecureZero(key.data(), key.size());
-    g_guardKeyPushed.store(true, std::memory_order_release);
+    if (DotNetBridge::ProcessManagedSymbols().State() == DotNetBridge::ManagedSymbolsState::Resolved)
+    {
+        g_guardKeyPushed.store(true, std::memory_order_release);
+    }
 #endif
 }
 

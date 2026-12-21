@@ -475,6 +475,7 @@ BOOL CreateSocket(const wchar_t* IpAddr, unsigned short Port)
 
 std::unique_ptr<Connection> OpenConnectionForLater(const wchar_t* IpAddr, unsigned short Port)
 {
+    VeyloraGuard::EnsureGuardKeyPushed();
     return std::make_unique<Connection>(MU_C16(IpAddr), Port, IsGameServerPort(Port), &HandleIncomingPacket,
                                         /*startReceiving=*/false);
 }
