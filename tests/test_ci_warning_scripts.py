@@ -70,6 +70,9 @@ class WarningLineTests(unittest.TestCase):
             "Warnings are errors in the game's own code",
             "Installing 3/11 cryptopp:x64-windows@2026-03-02...",
             "-- Build files have been written to: D:/a/MuMain/MuMain/out/build/windows-ci-x64-release",
+            "EXEC : warning : /var/folders/9d/abc/C/clang/ModuleCache/X/Foundation-3EJO.pcm: No such file or directory",
+            "note: while processing /var/folders/9d/abc/C/clang/ModuleCache/X/Foundation-3EJO.pcm",
+            "note: Linking a static library that was built with -gmodules, but the module cache was not found.",
         ):
             with self.subTest(line=line):
                 self.assertIsNone(ci_warnings.find_problem(line))

@@ -43,12 +43,22 @@ PATTERNS = (
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # GitHub job logs start each line with a timestamp.
 LOG_TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ")
+# Prebuilt macOS .NET 10 NativeAOT runtime archives (Apple CryptoKit/Swift) reference the build host's -gmodules
+# clang module cache; ld64 warns on every link even with zero warnings in this repository's code.
+IGNORED_PATTERNS = (
+    re.compile(r"EXEC\s*:\s*warning\s*:\s*[^\n]*clang/ModuleCache/[^\n]*\.pcm:\s*No such file or directory", re.IGNORECASE),
+    re.compile(r"note:\s*while processing [^\n]*clang/ModuleCache/[^\n]*\.pcm", re.IGNORECASE),
+    re.compile(r"note:\s*Linking a static library that was built with -gmodules, but the module cache was not found\.", re.IGNORECASE),
+)
 MAX_ANNOTATIONS = 50
 
 
 def find_problem(line):
     """The kind of problem the line reports, or None."""
     text = LOG_TIMESTAMP.sub("", ANSI_ESCAPE.sub("", line))
+    for ignored in IGNORED_PATTERNS:
+        if ignored.search(text):
+            return None
     for kind, pattern in PATTERNS:
         if pattern.search(text):
             return kind
