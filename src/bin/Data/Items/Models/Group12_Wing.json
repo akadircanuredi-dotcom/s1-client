@@ -2576,6 +2576,48 @@
         "level": 0,
         "excellent": false
       }
+    },
+    {
+      "number": 268,
+      "file": "Data/Item/Robotwing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 269,
+      "file": "Data/Item/Robotwing_gold.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
     }
   ]
 }
