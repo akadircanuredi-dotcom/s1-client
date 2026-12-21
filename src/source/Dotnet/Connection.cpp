@@ -62,6 +62,7 @@ using ManagedLogCallback = void(CORECLR_DELEGATE_CALLTYPE*)(BYTE, const char*);
 using SetManagedLogCallback = void(CORECLR_DELEGATE_CALLTYPE*)(ManagedLogCallback);
 using GetManagedLibraryVersion = const char*(CORECLR_DELEGATE_CALLTYPE*)();
 using SetManagedRelay = void(CORECLR_DELEGATE_CALLTYPE*)(const char16_t*);
+using SetManagedGuardKey = void(CORECLR_DELEGATE_CALLTYPE*)(const BYTE*, int32_t);
 
 // In a release download the library's commit is the client's, so a different one means a library from another
 // download. (A local build rebuilds the library only when its sources change, so there it can be older.)
@@ -137,6 +138,15 @@ void SetConnectionRelay(const char16_t* relay)
     else if (wanted)
     {
         mu::log::Get("dotnet")->error("NET: this network library can't connect through a relay; connecting over TCP");
+    }
+}
+
+void SetConnectionGuardKey(const BYTE* key, int32_t length)
+{
+    const auto setGuardKey = LoadManagedSymbol<SetManagedGuardKey>("ConnectionManager_SetGuardKey");
+    if (setGuardKey != nullptr)
+    {
+        setGuardKey(key, length);
     }
 }
 

@@ -4,6 +4,9 @@
 #include "Core/Content/ContentStore.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/VeyloraSha256.h"
+#include "Core/Utilities/VeyloraSignatures.h"
+#include "Dotnet/Connection.h"
+#include "Dotnet/ManagedSymbols.h"
 #include "Network/Server/WSclient.h"
 #include "VeyloraGuardKey.h"
 
@@ -13,10 +16,12 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <cwctype>
 #include <filesystem>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -25,8 +30,10 @@
 #include <vector>
 
 #ifdef _WIN32
+#include <iphlpapi.h>
 #include <softpub.h>
 #include <tlhelp32.h>
+#include <winioctl.h>
 #include <wintrust.h>
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
 #include <intrin.h>
@@ -42,11 +49,20 @@ constexpr uint32_t kHeartbeatSalt = 0x5645594Cu; // "VEYL"
 constexpr uint8_t kGuardPacketCode = 0xFAu;
 constexpr uint8_t kNonceSubCode = 0x01u;
 [[maybe_unused]] constexpr uint8_t kHeartbeatSubCode = 0x02u;
+[[maybe_unused]] constexpr uint8_t kSessionSignalsSubCode = 0x04u;
+[[maybe_unused]] constexpr uint8_t kHeartbeatV2SubCode = 0x05u;
+[[maybe_unused]] constexpr uint8_t kSignaturePushSubCode = 0x06u;
+[[maybe_unused]] constexpr uint8_t kSignatureMatchSubCode = 0x07u;
 constexpr size_t kNonceLength = 16;
 [[maybe_unused]] constexpr size_t kMacLength = 16;
 constexpr size_t kDigestLength = 32;
+constexpr size_t kSignalCount = 5;
+constexpr size_t kSignalHashLength = 8;
 constexpr size_t kNoncePacketLength = 4 + kNonceLength + 1;
 [[maybe_unused]] constexpr size_t kHeartbeatPacketLength = 4 + 4 + 1 + kDigestLength + kMacLength;
+[[maybe_unused]] constexpr size_t kSessionSignalsPacketLength =
+    4 + 4 + (kSignalCount * kSignalHashLength) + kDigestLength + kMacLength;
+[[maybe_unused]] constexpr size_t kHeartbeatV2PacketLength = 4 + 4 + 1 + 8 + kDigestLength + kMacLength;
 
 [[maybe_unused]] constexpr uint8_t kFlagFilesOk = 0x01u;
 [[maybe_unused]] constexpr uint8_t kFlagDebugger = 0x02u;
@@ -54,6 +70,8 @@ constexpr size_t kNoncePacketLength = 4 + kNonceLength + 1;
 constexpr uint8_t kFlagCodeTampered = 0x08u;
 [[maybe_unused]] constexpr uint8_t kFlagBlacklistedTool = 0x10u;
 [[maybe_unused]] constexpr uint8_t kFlagClockTampered = 0x20u;
+[[maybe_unused]] constexpr uint8_t kFlagApiHook = 0x40u;
+[[maybe_unused]] constexpr uint8_t kFlagVmDetected = 0x80u;
 
 constexpr uint64_t kHeartbeatIntervalMs = 20000;
 constexpr uint64_t kScanIntervalMs = 5000;
@@ -114,13 +132,36 @@ std::mutex g_sessionMutex;
 std::array<uint8_t, kNonceLength> g_sessionNonce{};
 bool g_hasSessionNonce = false;
 bool g_serverUsesSecureGuard = false;
+bool g_sessionSignalsSent = false;
 uint32_t g_secureCounter = 1;
 
 std::mutex g_digestMutex;
 std::array<uint8_t, kDigestLength> g_filesSha256{};
 bool g_hasFilesSha256 = false;
+[[maybe_unused]] std::array<uint8_t, kDigestLength> g_launcherTokenHash{};
+[[maybe_unused]] bool g_hasLauncherTokenHash = false;
+
+std::mutex g_sigMutex;
+[[maybe_unused]] VeyloraSig::Database g_serverSigDb;
+[[maybe_unused]] bool g_hasServerSigDb = false;
+[[maybe_unused]] std::vector<uint8_t> g_sigReasmBuf;
+[[maybe_unused]] uint32_t g_sigReasmExpectedTotal = 0;
+[[maybe_unused]] uint32_t g_sigReasmExpectedRaw = 0;
+[[maybe_unused]] uint8_t g_sigReasmChunksTotal = 0;
+[[maybe_unused]] uint8_t g_sigReasmChunksReceived = 0;
+[[maybe_unused]] std::array<uint8_t, kMacLength> g_sigReasmMac{};
+std::set<std::string> g_reportedSigIds;
+std::vector<std::pair<std::string, char>> g_pendingSigReports;
+
+[[maybe_unused]] std::array<std::array<uint8_t, kSignalHashLength>, kSignalCount> g_hwidSignalHashes{};
+[[maybe_unused]] uint8_t g_hwidPresentMask = 0;
+[[maybe_unused]] uint8_t g_hwidSpoofMask = 0;
+[[maybe_unused]] std::atomic<bool> g_isVmDetected{false};
+[[maybe_unused]] std::once_flag g_signalsOnce;
 
 uint64_t g_expectedFilesDigest = 0;
+[[maybe_unused]] std::array<uint8_t, kDigestLength> g_expectedFilesSha256{};
+[[maybe_unused]] bool g_hasExpectedFilesSha256 = false;
 bool g_cheatActionTriggered = false;
 uint64_t g_lastHeartbeatMs = 0;
 
@@ -128,11 +169,42 @@ std::array<BYTE, 12> g_hwidBytes12{};
 std::once_flag g_hwidOnce;
 
 #ifdef _WIN32
+struct HookBaseline
+{
+    const char* moduleName;
+    const char* funcName;
+    void* address = nullptr;
+    std::array<uint8_t, 16> prologue{};
+    bool valid = false;
+};
+
+struct IatBaseline
+{
+    void** slot = nullptr;
+    void* original = nullptr;
+};
+
 std::array<uint8_t, 32> g_baselineTextHash{};
 bool g_hasBaselineTextHash = false;
 std::set<std::wstring> g_baselineModules;
 std::wstring g_gameDirLower;
+std::wstring g_system32Lower;
+std::wstring g_syswow64Lower;
 HANDLE g_mainThreadHandle = nullptr;
+std::vector<HookBaseline> g_hookBaselines;
+std::vector<IatBaseline> g_iatBaselines;
+bool g_invariantTsc = false;
+bool g_tscBaselineReady = false;
+uint64_t g_baseTsc = 0;
+uint64_t g_baseTick64 = 0;
+uint64_t g_baseQpcMs = 0;
+uint64_t g_baseTgtMs = 0;
+double g_baseTickPerTsc = 0.0;
+double g_baseQpcPerTsc = 0.0;
+double g_baseTgtPerTsc = 0.0;
+int g_rdtscStrikes = 0;
+std::map<std::wstring, std::string> g_processShaCache;
+uintptr_t g_patternScanCursor = 0;
 #endif
 
 void Fnv1aUpdate(uint64_t& h, const void* data, size_t len)
@@ -176,6 +248,590 @@ void SetDetection(uint8_t reason, uint8_t flagBit)
     g_detectedFlags.fetch_or(flagBit, std::memory_order_acq_rel);
     uint8_t expected = 0;
     g_detectedReason.compare_exchange_strong(expected, reason, std::memory_order_acq_rel);
+}
+
+#ifdef _WIN32
+std::string NormalizeAsciiLower(const std::string& input)
+{
+    std::string out;
+    out.reserve(input.size());
+    for (unsigned char ch : input)
+    {
+        if (ch <= 0x20 || ch == '\x7F')
+        {
+            continue;
+        }
+        if (ch >= 'A' && ch <= 'Z')
+        {
+            out.push_back(static_cast<char>(ch + ('a' - 'A')));
+        }
+        else
+        {
+            out.push_back(static_cast<char>(ch));
+        }
+    }
+    return out;
+}
+
+std::string WideToUtf8(const wchar_t* wide)
+{
+    if (wide == nullptr || wide[0] == L'\0')
+    {
+        return {};
+    }
+    const int needed = WideCharToMultiByte(CP_UTF8, 0, wide, -1, nullptr, 0, nullptr, nullptr);
+    if (needed <= 1)
+    {
+        return {};
+    }
+    std::string out(static_cast<size_t>(needed - 1), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide, -1, out.data(), needed - 1, nullptr, nullptr);
+    return out;
+}
+
+std::string BytesToHexLower(const uint8_t* data, size_t len)
+{
+    static constexpr char kHex[] = "0123456789abcdef";
+    std::string out;
+    out.resize(len * 2);
+    for (size_t i = 0; i < len; ++i)
+    {
+        out[i * 2] = kHex[(data[i] >> 4) & 0x0Fu];
+        out[i * 2 + 1] = kHex[data[i] & 0x0Fu];
+    }
+    return out;
+}
+
+bool ConstantTimeEqual(const uint8_t* a, const uint8_t* b, size_t len)
+{
+    uint8_t diff = 0;
+    for (size_t i = 0; i < len; ++i)
+    {
+        diff |= static_cast<uint8_t>(a[i] ^ b[i]);
+    }
+    return diff == 0;
+}
+
+bool ParseHexExact(const std::string& hex, uint8_t* out, size_t expectedBytes)
+{
+    if (hex.size() != expectedBytes * 2)
+    {
+        return false;
+    }
+    auto nibble = [](char c) -> int
+    {
+        if (c >= '0' && c <= '9')
+        {
+            return c - '0';
+        }
+        if (c >= 'a' && c <= 'f')
+        {
+            return c - 'a' + 10;
+        }
+        if (c >= 'A' && c <= 'F')
+        {
+            return c - 'A' + 10;
+        }
+        return -1;
+    };
+    for (size_t i = 0; i < expectedBytes; ++i)
+    {
+        const int hi = nibble(hex[i * 2]);
+        const int lo = nibble(hex[i * 2 + 1]);
+        if (hi < 0 || lo < 0)
+        {
+            return false;
+        }
+        out[i] = static_cast<uint8_t>((hi << 4) | lo);
+    }
+    return true;
+}
+
+bool IsSpoofedSignalValue(size_t index, const std::string& norm)
+{
+    if (norm.empty())
+    {
+        return false;
+    }
+
+    bool allSame = true;
+    for (size_t i = 1; i < norm.size(); ++i)
+    {
+        if (norm[i] != norm[0])
+        {
+            allSame = false;
+            break;
+        }
+    }
+    if (allSame && (norm[0] == '0' || norm[0] == 'f'))
+    {
+        return true;
+    }
+
+    if (norm.find("tobefilled") != std::string::npos || norm.find("defaultstring") != std::string::npos ||
+        norm.find("o.e.m.") != std::string::npos || norm == "none" || norm == "unknown" || norm == "123456" ||
+        norm == "123456789" || norm == "00000000")
+    {
+        return true;
+    }
+
+    if (index == 1 && norm == "03000200-0400-0500-0006-000700080009")
+    {
+        return true;
+    }
+    if (index == 2 && (norm.find("qemu") != std::string::npos || norm.find("vbox") != std::string::npos ||
+                       norm.find("vmware") != std::string::npos))
+    {
+        return true;
+    }
+    if (index == 3)
+    {
+        if (norm.size() >= 6 &&
+            (norm.rfind("000569", 0) == 0 || norm.rfind("000c29", 0) == 0 || norm.rfind("005056", 0) == 0 ||
+             norm.rfind("080027", 0) == 0 || norm.rfind("525400", 0) == 0))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void RecordHwidSignal(size_t index, const std::string& rawValue)
+{
+    if (index >= kSignalCount)
+    {
+        return;
+    }
+    const std::string norm = NormalizeAsciiLower(rawValue);
+    if (norm.empty())
+    {
+        return;
+    }
+    g_hwidPresentMask = static_cast<uint8_t>(g_hwidPresentMask | (1u << index));
+    if (IsSpoofedSignalValue(index, norm))
+    {
+        g_hwidSpoofMask = static_cast<uint8_t>(g_hwidSpoofMask | (1u << index));
+    }
+
+    const std::string salted = std::string("VLP-HWID-v1:") + std::to_string(index) + ":" + norm;
+    const auto full = VeyloraCrypto::Sha256::Hash(salted.data(), salted.size());
+    std::memcpy(g_hwidSignalHashes[index].data(), full.data(), kSignalHashLength);
+}
+
+std::string GetSmbiosString(const uint8_t* strStart, const uint8_t* tableEnd, uint8_t index)
+{
+    if (index == 0 || strStart >= tableEnd)
+    {
+        return {};
+    }
+    const uint8_t* p = strStart;
+    uint8_t cur = 1;
+    while (p < tableEnd)
+    {
+        const size_t maxLen = static_cast<size_t>(tableEnd - p);
+        const size_t len = strnlen(reinterpret_cast<const char*>(p), maxLen);
+        if (len == 0)
+        {
+            break;
+        }
+        if (cur == index)
+        {
+            return std::string(reinterpret_cast<const char*>(p), len);
+        }
+        p += len + 1;
+        ++cur;
+    }
+    return {};
+}
+
+std::string ReadSmbiosUuidAndDetectVm(bool& outVmFound)
+{
+    using GetSystemFirmwareTableFn = UINT(WINAPI*)(DWORD, DWORD, PVOID, DWORD);
+    static GetSystemFirmwareTableFn fn = []() -> GetSystemFirmwareTableFn
+    {
+        HMODULE mod = GetModuleHandleW(L"kernel32.dll");
+        return mod != nullptr
+                   ? reinterpret_cast<GetSystemFirmwareTableFn>(GetProcAddress(mod, "GetSystemFirmwareTable"))
+                   : nullptr;
+    }();
+    if (fn == nullptr)
+    {
+        return {};
+    }
+
+    constexpr DWORD kRsmb = 0x52534D42u; // 'RSMB'
+    const UINT size = fn(kRsmb, 0, nullptr, 0);
+    if (size < 16 || size > 65536)
+    {
+        return {};
+    }
+    std::vector<uint8_t> buf(size);
+    if (fn(kRsmb, 0, buf.data(), size) != size)
+    {
+        return {};
+    }
+
+    const uint32_t tableLen = *reinterpret_cast<const uint32_t*>(buf.data() + 4);
+    const size_t avail = buf.size() - 8;
+    const uint8_t* p = buf.data() + 8;
+    const uint8_t* end = p + (tableLen < avail ? tableLen : avail);
+    std::string uuidStr;
+
+    while (p + 4 <= end)
+    {
+        const uint8_t type = p[0];
+        const uint8_t len = p[1];
+        if (len < 4 || p + len > end)
+        {
+            break;
+        }
+        const uint8_t* strStart = p + len;
+        if (type == 1 && len >= 24)
+        {
+            const uint8_t* u = p + 8;
+            char formatted[40]{};
+            std::snprintf(formatted, sizeof(formatted),
+                          "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x", u[3], u[2], u[1],
+                          u[0], u[5], u[4], u[7], u[6], u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15]);
+            uuidStr = formatted;
+
+            const std::string mfg = NormalizeAsciiLower(GetSmbiosString(strStart, end, p[4]));
+            const std::string prod = NormalizeAsciiLower(GetSmbiosString(strStart, end, p[5]));
+            if (mfg.find("vmware") != std::string::npos || mfg.find("virtualbox") != std::string::npos ||
+                mfg.find("innotek") != std::string::npos || mfg.find("qemu") != std::string::npos ||
+                mfg.find("bochs") != std::string::npos || prod.find("vmware") != std::string::npos ||
+                prod.find("virtualbox") != std::string::npos || prod.find("qemu") != std::string::npos)
+            {
+                outVmFound = true;
+            }
+        }
+
+        const uint8_t* next = strStart;
+        while (next + 1 < end && !(next[0] == 0 && next[1] == 0))
+        {
+            ++next;
+        }
+        p = (next + 2 <= end) ? (next + 2) : end;
+    }
+
+    return uuidStr;
+}
+
+std::string ReadPhysicalDiskSerial()
+{
+    using OpenDeviceFn = HANDLE(WINAPI*)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+    static OpenDeviceFn openDev = []() -> OpenDeviceFn
+    {
+        HMODULE mod = GetModuleHandleW(L"kernel32.dll");
+        const std::string apiName = VEYLORA_OBF_A("CreateFileW");
+        return mod != nullptr ? reinterpret_cast<OpenDeviceFn>(GetProcAddress(mod, apiName.c_str())) : nullptr;
+    }();
+    if (openDev == nullptr)
+    {
+        return {};
+    }
+
+    const std::wstring devPath = VEYLORA_OBF_W(L"\\\\.\\PhysicalDrive0");
+    HANDLE hDisk = openDev(devPath.c_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (hDisk == INVALID_HANDLE_VALUE)
+    {
+        return {};
+    }
+
+    STORAGE_PROPERTY_QUERY query{};
+    query.PropertyId = StorageDeviceProperty;
+    query.QueryType = PropertyStandardQuery;
+    std::array<uint8_t, 1024> outBuf{};
+    DWORD bytesReturned = 0;
+    std::string serial;
+    if (DeviceIoControl(hDisk, IOCTL_STORAGE_QUERY_PROPERTY, &query, sizeof(query), outBuf.data(),
+                        static_cast<DWORD>(outBuf.size()), &bytesReturned, nullptr) &&
+        bytesReturned >= sizeof(STORAGE_DEVICE_DESCRIPTOR))
+    {
+        const auto* desc = reinterpret_cast<const STORAGE_DEVICE_DESCRIPTOR*>(outBuf.data());
+        if (desc->SerialNumberOffset > 0 && desc->SerialNumberOffset < bytesReturned)
+        {
+            const char* raw = reinterpret_cast<const char*>(outBuf.data() + desc->SerialNumberOffset);
+            const size_t maxLen = bytesReturned - desc->SerialNumberOffset;
+            serial.assign(raw, strnlen(raw, maxLen));
+        }
+    }
+
+    CloseHandle(hDisk);
+    return serial;
+}
+
+std::string ReadPrimaryMac(bool& outVmOui)
+{
+    using GetAdaptersAddressesFn = ULONG(WINAPI*)(ULONG, ULONG, PVOID, PIP_ADAPTER_ADDRESSES, PULONG);
+    static GetAdaptersAddressesFn fn = []() -> GetAdaptersAddressesFn
+    {
+        HMODULE mod = LoadLibraryW(L"iphlpapi.dll");
+        return mod != nullptr ? reinterpret_cast<GetAdaptersAddressesFn>(GetProcAddress(mod, "GetAdaptersAddresses"))
+                              : nullptr;
+    }();
+    if (fn == nullptr)
+    {
+        return {};
+    }
+
+    ULONG bufLen = 16384;
+    std::vector<uint8_t> buf(bufLen);
+    const ULONG flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+    ULONG ret = fn(AF_UNSPEC, flags, nullptr, reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf.data()), &bufLen);
+    if (ret == ERROR_BUFFER_OVERFLOW && bufLen <= 1024u * 1024u)
+    {
+        buf.resize(bufLen);
+        ret = fn(AF_UNSPEC, flags, nullptr, reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf.data()), &bufLen);
+    }
+    if (ret != NO_ERROR)
+    {
+        return {};
+    }
+
+    std::string fallbackMac;
+    for (auto* addr = reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buf.data()); addr != nullptr; addr = addr->Next)
+    {
+        if (addr->IfType == IF_TYPE_SOFTWARE_LOOPBACK || addr->IfType == IF_TYPE_TUNNEL ||
+            addr->PhysicalAddressLength != 6)
+        {
+            continue;
+        }
+        bool allZero = true;
+        for (ULONG i = 0; i < 6; ++i)
+        {
+            if (addr->PhysicalAddress[i] != 0)
+            {
+                allZero = false;
+                break;
+            }
+        }
+        if (allZero)
+        {
+            continue;
+        }
+        const std::string mac = BytesToHexLower(addr->PhysicalAddress, 6);
+        if (mac.rfind("000569", 0) == 0 || mac.rfind("000c29", 0) == 0 || mac.rfind("005056", 0) == 0 ||
+            mac.rfind("080027", 0) == 0 || mac.rfind("525400", 0) == 0)
+        {
+            outVmOui = true;
+            if (fallbackMac.empty())
+            {
+                fallbackMac = mac;
+            }
+            continue;
+        }
+        if (addr->IfType == IF_TYPE_ETHERNET_CSMACD || addr->IfType == IF_TYPE_IEEE80211)
+        {
+            return mac;
+        }
+        if (fallbackMac.empty())
+        {
+            fallbackMac = mac;
+        }
+    }
+    return fallbackMac;
+}
+
+std::string ReadGpuAdapterId()
+{
+    DISPLAY_DEVICEW dd{};
+    dd.cb = sizeof(dd);
+    std::string fallback;
+    for (DWORD i = 0; i < 16; ++i)
+    {
+        if (!EnumDisplayDevicesW(nullptr, i, &dd, 0))
+        {
+            break;
+        }
+        const std::string devId = WideToUtf8(dd.DeviceID);
+        if (devId.empty())
+        {
+            continue;
+        }
+        const std::string norm = NormalizeAsciiLower(devId);
+        if (norm.find("pci\\ven_") != std::string::npos)
+        {
+            return devId;
+        }
+        if (fallback.empty())
+        {
+            fallback = devId;
+        }
+    }
+    return fallback;
+}
+
+bool DetectVmViaCpuid()
+{
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+    int info[4]{};
+    __cpuid(info, 1);
+    if ((static_cast<uint32_t>(info[2]) & (1u << 31)) != 0)
+    {
+        return true;
+    }
+    int hvInfo[4]{};
+    __cpuid(hvInfo, 0x40000000);
+    char vendor[13]{};
+    std::memcpy(vendor + 0, &hvInfo[1], 4);
+    std::memcpy(vendor + 4, &hvInfo[2], 4);
+    std::memcpy(vendor + 8, &hvInfo[3], 4);
+    const std::string v(vendor);
+    return v == "VMwareVMware" || v == "VBoxVBoxVBox" || v == "KVMKVMKVM" || v == "XenVMMXenVMM" ||
+           v == "Microsoft Hv" || v == "prl hyperv  ";
+#else
+    return false;
+#endif
+}
+
+uint64_t GetTimeGetTimeMs()
+{
+    using TimeGetTimeFn = DWORD(WINAPI*)();
+    static TimeGetTimeFn fn = []() -> TimeGetTimeFn
+    {
+        HMODULE mod = LoadLibraryW(L"winmm.dll");
+        return mod != nullptr ? reinterpret_cast<TimeGetTimeFn>(GetProcAddress(mod, "timeGetTime")) : nullptr;
+    }();
+    return fn != nullptr ? static_cast<uint64_t>(fn()) : GetTickCount64();
+}
+
+uint64_t GetQpcMs()
+{
+    static LARGE_INTEGER freq = []()
+    {
+        LARGE_INTEGER f{};
+        QueryPerformanceFrequency(&f);
+        return f;
+    }();
+    LARGE_INTEGER now{};
+    if (freq.QuadPart <= 0 || !QueryPerformanceCounter(&now))
+    {
+        return 0;
+    }
+    return static_cast<uint64_t>((now.QuadPart * 1000LL) / freq.QuadPart);
+}
+#endif
+
+void EnsureHwidSignalsCollected()
+{
+    std::call_once(g_signalsOnce,
+                   []
+                   {
+#ifdef _WIN32
+                       bool vmFound = DetectVmViaCpuid();
+
+                       const std::wstring regPath = VEYLORA_OBF_W(L"SOFTWARE\\Microsoft\\Cryptography");
+                       const std::wstring valueName = VEYLORA_OBF_W(L"MachineGuid");
+                       HKEY hKey = nullptr;
+                       if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, regPath.c_str(), 0, KEY_READ | KEY_WOW64_64KEY, &hKey) ==
+                           ERROR_SUCCESS)
+                       {
+                           wchar_t guidBuf[128]{};
+                           DWORD bufSize = sizeof(guidBuf);
+                           DWORD type = 0;
+                           if (RegQueryValueExW(hKey, valueName.c_str(), nullptr, &type,
+                                                reinterpret_cast<LPBYTE>(guidBuf), &bufSize) == ERROR_SUCCESS &&
+                               bufSize > 0)
+                           {
+                               RecordHwidSignal(0, WideToUtf8(guidBuf));
+                           }
+                           RegCloseKey(hKey);
+                       }
+
+                       RecordHwidSignal(1, ReadSmbiosUuidAndDetectVm(vmFound));
+                       RecordHwidSignal(2, ReadPhysicalDiskSerial());
+                       RecordHwidSignal(3, ReadPrimaryMac(vmFound));
+                       RecordHwidSignal(4, ReadGpuAdapterId());
+
+                       g_isVmDetected.store(vmFound, std::memory_order_release);
+#endif
+                   });
+}
+
+[[maybe_unused]] void QueueSigReport(const std::string& id, char category)
+{
+    std::lock_guard<std::mutex> lock(g_sigMutex);
+    if (g_reportedSigIds.insert(id).second)
+    {
+        g_pendingSigReports.emplace_back(id, category);
+    }
+}
+
+void SendPendingSigReportsIfReady()
+{
+#if VEYLORA_GUARD_KEY_CONFIGURED
+    std::vector<std::pair<std::string, char>> toSend;
+    std::array<uint8_t, kNonceLength> nonce{};
+    {
+        std::lock_guard<std::mutex> slock(g_sessionMutex);
+        if (!g_hasSessionNonce || !g_serverUsesSecureGuard)
+        {
+            return;
+        }
+        nonce = g_sessionNonce;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_sigMutex);
+        if (g_pendingSigReports.empty())
+        {
+            return;
+        }
+        toSend.swap(g_pendingSigReports);
+    }
+
+    std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        key[i] = static_cast<uint8_t>(kVeyloraGuardKeyMasked[i] ^ kVeyloraGuardKeyMask[i]);
+    }
+
+    for (const auto& [sigId, category] : toSend)
+    {
+        if (sigId.empty() || sigId.size() > 64)
+        {
+            continue;
+        }
+        const uint8_t idLen = static_cast<uint8_t>(sigId.size());
+        std::vector<uint8_t> macInput(kNonceLength + 12 + 2 + idLen);
+        std::memcpy(macInput.data(), nonce.data(), kNonceLength);
+        std::memcpy(macInput.data() + kNonceLength, g_hwidBytes12.data(), 12);
+        macInput[kNonceLength + 12] = static_cast<uint8_t>(category);
+        macInput[kNonceLength + 13] = idLen;
+        std::memcpy(macInput.data() + kNonceLength + 14, sigId.data(), idLen);
+        const auto fullMac = VeyloraCrypto::HmacSha256(key.data(), key.size(), macInput.data(), macInput.size());
+
+        std::vector<BYTE> pkt(4 + 1 + idLen + 1 + kMacLength);
+        pkt[0] = 0xC1u;
+        pkt[1] = static_cast<BYTE>(pkt.size());
+        pkt[2] = kGuardPacketCode;
+        pkt[3] = kSignatureMatchSubCode;
+        pkt[4] = idLen;
+        std::memcpy(pkt.data() + 5, sigId.data(), idLen);
+        pkt[5 + idLen] = static_cast<BYTE>(category);
+        std::memcpy(pkt.data() + 6 + idLen, fullMac.data(), kMacLength);
+        SocketClient->Send(pkt.data(), static_cast<int32_t>(pkt.size()));
+    }
+
+    VeyloraCrypto::SecureZero(key.data(), key.size());
+#endif
+}
+
+void PushGuardKeyToNetwork()
+{
+#if VEYLORA_GUARD_KEY_CONFIGURED
+    if (DotNetBridge::ProcessManagedSymbols().State() != DotNetBridge::ManagedSymbolsState::Resolved)
+    {
+        return;
+    }
+    std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        key[i] = static_cast<uint8_t>(kVeyloraGuardKeyMasked[i] ^ kVeyloraGuardKeyMask[i]);
+    }
+    SetConnectionGuardKey(key.data(), static_cast<int32_t>(key.size()));
+    VeyloraCrypto::SecureZero(key.data(), key.size());
+#endif
 }
 
 void EnsureHwidComputed()
@@ -549,6 +1205,660 @@ BOOL CALLBACK EnumWindowsCheckProc(HWND hwnd, LPARAM lParam)
     return TRUE;
 }
 
+bool IsAddressInAnyModule(const void* addr)
+{
+    if (addr == nullptr)
+    {
+        return true;
+    }
+    HMODULE owner = nullptr;
+    return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                              reinterpret_cast<LPCWSTR>(addr), &owner) != FALSE &&
+           owner != nullptr;
+}
+
+bool IsAddressInSystemModule(const void* addr)
+{
+    if (addr == nullptr)
+    {
+        return false;
+    }
+    HMODULE owner = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            reinterpret_cast<LPCWSTR>(addr), &owner) ||
+        owner == nullptr)
+    {
+        return false;
+    }
+    wchar_t pathBuf[MAX_PATH]{};
+    const DWORD len = GetModuleFileNameW(owner, pathBuf, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH)
+    {
+        return false;
+    }
+    const std::wstring lower = ToLowerCopy(pathBuf);
+    return (!g_system32Lower.empty() && lower.rfind(g_system32Lower, 0) == 0) ||
+           (!g_syswow64Lower.empty() && lower.rfind(g_syswow64Lower, 0) == 0);
+}
+
+const void* ResolveJmpTarget(const uint8_t* code)
+{
+    if (code[0] == 0xE9)
+    {
+        int32_t rel = 0;
+        std::memcpy(&rel, code + 1, 4);
+        return code + 5 + rel;
+    }
+    if (code[0] == 0xEB)
+    {
+        int8_t rel = 0;
+        std::memcpy(&rel, code + 1, 1);
+        return code + 2 + rel;
+    }
+#ifdef _M_X64
+    if (code[0] == 0xFF && code[1] == 0x25)
+    {
+        int32_t disp = 0;
+        std::memcpy(&disp, code + 2, 4);
+        const auto* slot = reinterpret_cast<const void* const*>(code + 6 + disp);
+        MEMORY_BASIC_INFORMATION mbi{};
+        if (VirtualQuery(slot, &mbi, sizeof(mbi)) && mbi.State == MEM_COMMIT)
+        {
+            return *slot;
+        }
+    }
+    if (code[0] == 0x48 && code[1] == 0xB8 && code[10] == 0xFF && code[11] == 0xE0)
+    {
+        uint64_t target = 0;
+        std::memcpy(&target, code + 2, 8);
+        return reinterpret_cast<const void*>(static_cast<uintptr_t>(target));
+    }
+#endif
+    return nullptr;
+}
+
+void CaptureHookAndIatBaselines()
+{
+    wchar_t winDir[MAX_PATH]{};
+    const UINT winLen = GetWindowsDirectoryW(winDir, MAX_PATH);
+    if (winLen > 0 && winLen < MAX_PATH)
+    {
+        const std::wstring base = ToLowerCopy(winDir);
+        g_system32Lower = base + L"\\system32\\";
+        g_syswow64Lower = base + L"\\syswow64\\";
+    }
+
+    static const std::pair<const char*, const char*> kTargets[] = {
+        {"ws2_32.dll", "send"},
+        {"ws2_32.dll", "recv"},
+        {"ws2_32.dll", "WSASend"},
+        {"kernel32.dll", "GetTickCount"},
+        {"kernel32.dll", "QueryPerformanceCounter"},
+        {"winmm.dll", "timeGetTime"},
+    };
+
+    g_hookBaselines.clear();
+    for (const auto& [modName, fnName] : kTargets)
+    {
+        HMODULE mod = GetModuleHandleA(modName);
+        if (mod == nullptr)
+        {
+            mod = LoadLibraryA(modName);
+        }
+        HookBaseline b{};
+        b.moduleName = modName;
+        b.funcName = fnName;
+        if (mod != nullptr)
+        {
+            b.address = reinterpret_cast<void*>(GetProcAddress(mod, fnName));
+            if (b.address != nullptr)
+            {
+                std::memcpy(b.prologue.data(), b.address, b.prologue.size());
+                b.valid = true;
+            }
+        }
+        g_hookBaselines.push_back(b);
+    }
+
+    g_iatBaselines.clear();
+    HMODULE selfMod = GetModuleHandleW(nullptr);
+    if (selfMod == nullptr)
+    {
+        return;
+    }
+    const auto* base = reinterpret_cast<const uint8_t*>(selfMod);
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE)
+    {
+        return;
+    }
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    if (nt->Signature != IMAGE_NT_SIGNATURE)
+    {
+        return;
+    }
+    const auto& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if (dir.VirtualAddress == 0 || dir.Size == 0)
+    {
+        return;
+    }
+
+    const auto* desc = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR*>(base + dir.VirtualAddress);
+    for (; desc->Name != 0; ++desc)
+    {
+        if (desc->OriginalFirstThunk == 0 || desc->FirstThunk == 0)
+        {
+            continue;
+        }
+        const auto* orig = reinterpret_cast<const IMAGE_THUNK_DATA*>(base + desc->OriginalFirstThunk);
+        auto* iat = reinterpret_cast<IMAGE_THUNK_DATA*>(const_cast<uint8_t*>(base + desc->FirstThunk));
+        for (; orig->u1.AddressOfData != 0; ++orig, ++iat)
+        {
+            if (IMAGE_SNAP_BY_ORDINAL(orig->u1.Ordinal))
+            {
+                continue;
+            }
+            const auto* byName = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + orig->u1.AddressOfData);
+            const char* name = reinterpret_cast<const char*>(byName->Name);
+            for (const auto& target : kTargets)
+            {
+                if (std::strcmp(name, target.second) == 0)
+                {
+                    void** slot = reinterpret_cast<void**>(&iat->u1.Function);
+                    g_iatBaselines.push_back({slot, *slot});
+                    break;
+                }
+            }
+        }
+    }
+}
+
+bool CheckInlineHooksAndIat()
+{
+    for (const auto& b : g_hookBaselines)
+    {
+        if (!b.valid || b.address == nullptr)
+        {
+            continue;
+        }
+        std::array<uint8_t, 16> current{};
+        std::memcpy(current.data(), b.address, current.size());
+        if (current != b.prologue)
+        {
+            const void* target = ResolveJmpTarget(current.data());
+            if (target == nullptr || !IsAddressInSystemModule(target))
+            {
+                return true;
+            }
+        }
+    }
+
+    for (const auto& iat : g_iatBaselines)
+    {
+        if (iat.slot != nullptr && *iat.slot != iat.original)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ScanUnbackedExecutableMemory()
+{
+    constexpr size_t kMaxRegions = 4096;
+    uintptr_t addr = 0;
+    MEMORY_BASIC_INFORMATION mbi{};
+    for (size_t i = 0; i < kMaxRegions; ++i)
+    {
+        if (VirtualQuery(reinterpret_cast<LPCVOID>(addr), &mbi, sizeof(mbi)) == 0)
+        {
+            break;
+        }
+        const DWORD prot = mbi.Protect & 0xFFu;
+        const bool isExec = prot == PAGE_EXECUTE || prot == PAGE_EXECUTE_READ || prot == PAGE_EXECUTE_READWRITE ||
+                            prot == PAGE_EXECUTE_WRITECOPY;
+        if (mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE && isExec && (mbi.Protect & PAGE_GUARD) == 0)
+        {
+            if (mbi.RegionSize >= 16384)
+            {
+                const auto* bytes = reinterpret_cast<const uint8_t*>(mbi.BaseAddress);
+                if (bytes[0] == 'M' && bytes[1] == 'Z')
+                {
+                    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(bytes);
+                    if (dos->e_lfanew > 0 && static_cast<size_t>(dos->e_lfanew) + 4 <= mbi.RegionSize &&
+                        bytes[dos->e_lfanew] == 'P' && bytes[dos->e_lfanew + 1] == 'E' &&
+                        bytes[dos->e_lfanew + 2] == 0 && bytes[dos->e_lfanew + 3] == 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            if (mbi.RegionSize >= 65536 && prot == PAGE_EXECUTE_READWRITE)
+            {
+                return true;
+            }
+        }
+        const uintptr_t next = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+        if (next <= addr)
+        {
+            break;
+        }
+        addr = next;
+    }
+    return false;
+}
+
+bool ScanSuspiciousThreadStartAddresses()
+{
+    using NtQueryInformationThreadFn = LONG(WINAPI*)(HANDLE, ULONG, PVOID, ULONG, PULONG);
+    static NtQueryInformationThreadFn fn = []() -> NtQueryInformationThreadFn
+    {
+        HMODULE mod = GetModuleHandleW(L"ntdll.dll");
+        return mod != nullptr
+                   ? reinterpret_cast<NtQueryInformationThreadFn>(GetProcAddress(mod, "NtQueryInformationThread"))
+                   : nullptr;
+    }();
+    if (fn == nullptr)
+    {
+        return false;
+    }
+
+    const DWORD selfPid = GetCurrentProcessId();
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    if (snap == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+
+    bool suspicious = false;
+    THREADENTRY32 te{};
+    te.dwSize = sizeof(te);
+    if (Thread32First(snap, &te))
+    {
+        do
+        {
+            if (te.th32OwnerProcessID != selfPid)
+            {
+                continue;
+            }
+            HANDLE hThread = OpenThread(THREAD_QUERY_INFORMATION, FALSE, te.th32ThreadID);
+            if (hThread == nullptr)
+            {
+                continue;
+            }
+            void* startAddr = nullptr;
+            constexpr ULONG kThreadQuerySetWin32StartAddress = 9;
+            if (fn(hThread, kThreadQuerySetWin32StartAddress, &startAddr, sizeof(startAddr), nullptr) == 0 &&
+                startAddr != nullptr && !IsAddressInAnyModule(startAddr))
+            {
+                MEMORY_BASIC_INFORMATION mbi{};
+                if (VirtualQuery(startAddr, &mbi, sizeof(mbi)) && mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE)
+                {
+                    suspicious = true;
+                }
+            }
+            CloseHandle(hThread);
+        } while (!suspicious && Thread32Next(snap, &te));
+    }
+
+    CloseHandle(snap);
+    return suspicious;
+}
+
+bool CheckRdtscSpeedhack()
+{
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+    if (!g_invariantTsc)
+    {
+        return false;
+    }
+    const uint64_t nowTsc = __rdtsc();
+    const uint64_t nowTick = GetTickCount64();
+    const uint64_t nowQpc = GetQpcMs();
+    const uint64_t nowTgt = GetTimeGetTimeMs();
+
+    if (!g_tscBaselineReady)
+    {
+        g_baseTsc = nowTsc;
+        g_baseTick64 = nowTick;
+        g_baseQpcMs = nowQpc;
+        g_baseTgtMs = nowTgt;
+        g_tscBaselineReady = true;
+        return false;
+    }
+
+    if (nowTsc <= g_baseTsc || nowTick < g_baseTick64)
+    {
+        return false;
+    }
+    const uint64_t dtTick = nowTick - g_baseTick64;
+    if (dtTick < 3500)
+    {
+        return false;
+    }
+    const double dtTsc = static_cast<double>(nowTsc - g_baseTsc);
+    const double tickPerTsc = static_cast<double>(dtTick) / dtTsc;
+    const double qpcPerTsc = (nowQpc >= g_baseQpcMs) ? static_cast<double>(nowQpc - g_baseQpcMs) / dtTsc : 0.0;
+    const double tgtPerTsc = (nowTgt >= g_baseTgtMs) ? static_cast<double>(nowTgt - g_baseTgtMs) / dtTsc : 0.0;
+
+    if (g_baseTickPerTsc <= 0.0)
+    {
+        g_baseTickPerTsc = tickPerTsc;
+        g_baseQpcPerTsc = qpcPerTsc;
+        g_baseTgtPerTsc = tgtPerTsc;
+        g_baseTsc = nowTsc;
+        g_baseTick64 = nowTick;
+        g_baseQpcMs = nowQpc;
+        g_baseTgtMs = nowTgt;
+        return false;
+    }
+
+    bool drift = false;
+    if (tickPerTsc > g_baseTickPerTsc * 1.25 || tickPerTsc < g_baseTickPerTsc * 0.75)
+    {
+        drift = true;
+    }
+    if (g_baseQpcPerTsc > 0.0 && (qpcPerTsc > g_baseQpcPerTsc * 1.25 || qpcPerTsc < g_baseQpcPerTsc * 0.75))
+    {
+        drift = true;
+    }
+    if (g_baseTgtPerTsc > 0.0 && (tgtPerTsc > g_baseTgtPerTsc * 1.25 || tgtPerTsc < g_baseTgtPerTsc * 0.75))
+    {
+        drift = true;
+    }
+
+    g_baseTsc = nowTsc;
+    g_baseTick64 = nowTick;
+    g_baseQpcMs = nowQpc;
+    g_baseTgtMs = nowTgt;
+
+    if (drift)
+    {
+        if (++g_rdtscStrikes >= 3)
+        {
+            return true;
+        }
+    }
+    else if (g_rdtscStrikes > 0)
+    {
+        --g_rdtscStrikes;
+    }
+#endif
+    return false;
+}
+
+void RunServerSignatureScan()
+{
+    VeyloraSig::Database db;
+    {
+        std::lock_guard<std::mutex> lock(g_sigMutex);
+        if (!g_hasServerSigDb)
+        {
+            return;
+        }
+        db = g_serverSigDb;
+    }
+
+    // 1. Loaded modules
+    if (!db.modules.empty())
+    {
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+        if (snap != INVALID_HANDLE_VALUE)
+        {
+            MODULEENTRY32W me{};
+            me.dwSize = sizeof(me);
+            if (Module32FirstW(snap, &me))
+            {
+                do
+                {
+                    const std::string name = NormalizeAsciiLower(WideToUtf8(me.szModule));
+                    for (const auto& sig : db.modules)
+                    {
+                        if (name.find(sig.value) != std::string::npos)
+                        {
+                            QueueSigReport(sig.id, 'M');
+                        }
+                    }
+                } while (Module32NextW(snap, &me));
+            }
+            CloseHandle(snap);
+        }
+    }
+
+    // 2. Kernel drivers via K32EnumDeviceDrivers (dynamic lookup)
+    if (!db.drivers.empty())
+    {
+        using EnumDriversFn = BOOL(WINAPI*)(LPVOID*, DWORD, LPDWORD);
+        using DriverNameFn = DWORD(WINAPI*)(LPVOID, LPWSTR, DWORD);
+        static EnumDriversFn enumFn = []() -> EnumDriversFn
+        {
+            HMODULE mod = GetModuleHandleW(L"kernel32.dll");
+            auto p = mod != nullptr ? GetProcAddress(mod, "K32EnumDeviceDrivers") : nullptr;
+            if (p == nullptr)
+            {
+                HMODULE psapi = LoadLibraryW(L"psapi.dll");
+                p = psapi != nullptr ? GetProcAddress(psapi, "EnumDeviceDrivers") : nullptr;
+            }
+            return reinterpret_cast<EnumDriversFn>(p);
+        }();
+        static DriverNameFn nameFn = []() -> DriverNameFn
+        {
+            HMODULE mod = GetModuleHandleW(L"kernel32.dll");
+            auto p = mod != nullptr ? GetProcAddress(mod, "K32GetDeviceDriverBaseNameW") : nullptr;
+            if (p == nullptr)
+            {
+                HMODULE psapi = LoadLibraryW(L"psapi.dll");
+                p = psapi != nullptr ? GetProcAddress(psapi, "GetDeviceDriverBaseNameW") : nullptr;
+            }
+            return reinterpret_cast<DriverNameFn>(p);
+        }();
+        if (enumFn != nullptr && nameFn != nullptr)
+        {
+            std::array<LPVOID, 512> drivers{};
+            DWORD needed = 0;
+            if (enumFn(drivers.data(), static_cast<DWORD>(drivers.size() * sizeof(LPVOID)), &needed))
+            {
+                const size_t count = std::min<size_t>(drivers.size(), needed / sizeof(LPVOID));
+                wchar_t drvName[256]{};
+                for (size_t i = 0; i < count; ++i)
+                {
+                    if (nameFn(drivers[i], drvName, 255) > 0)
+                    {
+                        const std::string lower = NormalizeAsciiLower(WideToUtf8(drvName));
+                        for (const auto& sig : db.drivers)
+                        {
+                            if (lower.find(sig.value) != std::string::npos)
+                            {
+                                QueueSigReport(sig.id, 'D');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Process list + cached SHA-256 of newly seen EXEs (capped at 5 new hashes / tick, <= 32 MB)
+    if (!db.processes.empty() || !db.sha256.empty())
+    {
+        using OpenFileFn = HANDLE(WINAPI*)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+        static OpenFileFn openFile = []() -> OpenFileFn
+        {
+            HMODULE mod = GetModuleHandleW(L"kernel32.dll");
+            const std::string api = VEYLORA_OBF_A("CreateFileW");
+            return mod != nullptr ? reinterpret_cast<OpenFileFn>(GetProcAddress(mod, api.c_str())) : nullptr;
+        }();
+
+        int hashedThisTick = 0;
+        const DWORD selfPid = GetCurrentProcessId();
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snap != INVALID_HANDLE_VALUE)
+        {
+            PROCESSENTRY32W pe{};
+            pe.dwSize = sizeof(pe);
+            if (Process32FirstW(snap, &pe))
+            {
+                do
+                {
+                    if (pe.th32ProcessID == selfPid)
+                    {
+                        continue;
+                    }
+                    const std::string exeLower = NormalizeAsciiLower(WideToUtf8(pe.szExeFile));
+                    for (const auto& sig : db.processes)
+                    {
+                        if (exeLower.find(sig.value) != std::string::npos)
+                        {
+                            QueueSigReport(sig.id, 'P');
+                        }
+                    }
+
+                    if (!db.sha256.empty() && hashedThisTick < 5 && openFile != nullptr)
+                    {
+                        HANDLE hProc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe.th32ProcessID);
+                        if (hProc != nullptr)
+                        {
+                            wchar_t pathBuf[MAX_PATH]{};
+                            DWORD pathLen = MAX_PATH;
+                            if (QueryFullProcessImageNameW(hProc, 0, pathBuf, &pathLen) && pathLen > 0)
+                            {
+                                const std::wstring key = ToLowerCopy(pathBuf);
+                                auto it = g_processShaCache.find(key);
+                                if (it == g_processShaCache.end())
+                                {
+                                    std::string hex;
+                                    HANDLE hFile = openFile(pathBuf, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                                            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+                                    if (hFile != INVALID_HANDLE_VALUE)
+                                    {
+                                        LARGE_INTEGER fsize{};
+                                        if (GetFileSizeEx(hFile, &fsize) && fsize.QuadPart > 0 &&
+                                            fsize.QuadPart <= 32LL * 1024LL * 1024LL)
+                                        {
+                                            VeyloraCrypto::Sha256 sha;
+                                            std::array<uint8_t, 65536> buf{};
+                                            DWORD readBytes = 0;
+                                            while (ReadFile(hFile, buf.data(), static_cast<DWORD>(buf.size()),
+                                                            &readBytes, nullptr) &&
+                                                   readBytes > 0)
+                                            {
+                                                sha.Update(buf.data(), readBytes);
+                                            }
+                                            const auto digest = sha.Final();
+                                            hex = BytesToHexLower(digest.data(), digest.size());
+                                        }
+                                        CloseHandle(hFile);
+                                    }
+                                    if (g_processShaCache.size() > 2048)
+                                    {
+                                        g_processShaCache.clear();
+                                    }
+                                    it = g_processShaCache.emplace(key, hex).first;
+                                    ++hashedThisTick;
+                                }
+                                if (!it->second.empty())
+                                {
+                                    for (const auto& sig : db.sha256)
+                                    {
+                                        if (it->second == sig.value)
+                                        {
+                                            QueueSigReport(sig.id, 'H');
+                                        }
+                                    }
+                                }
+                            }
+                            CloseHandle(hProc);
+                        }
+                    }
+                } while (Process32NextW(snap, &pe));
+            }
+            CloseHandle(snap);
+        }
+    }
+
+    // 4. Window titles and class names
+    if (!db.windows.empty())
+    {
+        struct WinCtx
+        {
+            const std::vector<VeyloraSig::Entry>* sigs;
+        };
+        WinCtx ctx{&db.windows};
+        EnumWindows(
+            [](HWND hwnd, LPARAM lParam) -> BOOL
+            {
+                if (!IsWindowVisible(hwnd))
+                {
+                    return TRUE;
+                }
+                const auto* c = reinterpret_cast<const WinCtx*>(lParam);
+                wchar_t title[256]{};
+                wchar_t cls[128]{};
+                std::string tLower;
+                std::string cLower;
+                if (GetWindowTextW(hwnd, title, 255) > 0)
+                {
+                    tLower = NormalizeAsciiLower(WideToUtf8(title));
+                }
+                if (GetClassNameW(hwnd, cls, 127) > 0)
+                {
+                    cLower = NormalizeAsciiLower(WideToUtf8(cls));
+                }
+                for (const auto& sig : *c->sigs)
+                {
+                    if ((!tLower.empty() && tLower.find(sig.value) != std::string::npos) ||
+                        (!cLower.empty() && cLower.find(sig.value) != std::string::npos))
+                    {
+                        QueueSigReport(sig.id, 'W');
+                    }
+                }
+                return TRUE;
+            },
+            reinterpret_cast<LPARAM>(&ctx));
+    }
+
+    // 5. Own-process memory wildcard pattern scan (strictly capped to 4 MB / tick)
+    if (!db.patterns.empty())
+    {
+        constexpr size_t kBudgetBytes = 4u * 1024u * 1024u;
+        size_t scanned = 0;
+        uintptr_t addr = g_patternScanCursor;
+        MEMORY_BASIC_INFORMATION mbi{};
+        for (int step = 0; step < 128 && scanned < kBudgetBytes; ++step)
+        {
+            if (VirtualQuery(reinterpret_cast<LPCVOID>(addr), &mbi, sizeof(mbi)) == 0)
+            {
+                addr = 0;
+                break;
+            }
+            const DWORD prot = mbi.Protect & 0xFFu;
+            const bool readable = prot == PAGE_READONLY || prot == PAGE_READWRITE || prot == PAGE_EXECUTE_READ ||
+                                  prot == PAGE_EXECUTE_READWRITE;
+            if (mbi.State == MEM_COMMIT && readable && (mbi.Protect & PAGE_GUARD) == 0 && mbi.RegionSize > 0)
+            {
+                const size_t take = std::min<size_t>(mbi.RegionSize, kBudgetBytes - scanned);
+                const auto* bytes = reinterpret_cast<const uint8_t*>(mbi.BaseAddress);
+                for (const auto& pat : db.patterns)
+                {
+                    if (VeyloraSig::BufferContainsPattern(bytes, take, pat))
+                    {
+                        QueueSigReport(pat.id, 'B');
+                    }
+                }
+                scanned += take;
+            }
+            const uintptr_t next = reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+            if (next <= addr)
+            {
+                addr = 0;
+                break;
+            }
+            addr = next;
+        }
+        g_patternScanCursor = addr;
+    }
+}
+
 std::pair<uint8_t, uint8_t> RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int& clockStrikes)
 {
     if (IsDebuggerPresent() || CheckPebAndBreakpoints())
@@ -595,6 +1905,34 @@ std::pair<uint8_t, uint8_t> RunPlatformSecurityScan(uint64_t& prevTickMs, uint64
     }
     prevTickMs = nowTickMs;
     prevWallMs = nowWallMs;
+
+    if (CheckRdtscSpeedhack())
+    {
+        return {3, kFlagClockTampered};
+    }
+
+    if (CheckInlineHooksAndIat())
+    {
+        return {5, kFlagApiHook};
+    }
+
+    if (ScanUnbackedExecutableMemory() || ScanSuspiciousThreadStartAddresses())
+    {
+        return {6, kFlagInjectedModule};
+    }
+
+    // If a server-signed signature DB is loaded, run it (server decides log/kick/ban).
+    // Keep hardcoded blacklist as fallback only when no server DB has arrived yet.
+    bool hasServerDb = false;
+    {
+        std::lock_guard<std::mutex> lock(g_sigMutex);
+        hasServerDb = g_hasServerSigDb;
+    }
+    if (hasServerDb)
+    {
+        RunServerSignatureScan();
+        return {0, 0};
+    }
 
     const uint8_t modResult = CheckLoadedModules();
     if (modResult == 1)
@@ -755,8 +2093,9 @@ std::pair<uint64_t, std::array<uint8_t, kDigestLength>> ComputeCriticalFilesDige
 bool VerifyLauncherTokenAndFiles()
 {
     const std::string envName = VEYLORA_OBF_A("VEYLORA_LAUNCH_TOKEN");
-    char tokenBuf[256]{};
+    char tokenBuf[512]{};
     const DWORD tokenLen = GetEnvironmentVariableA(envName.c_str(), tokenBuf, sizeof(tokenBuf));
+    SetEnvironmentVariableA(envName.c_str(), nullptr);
     if (tokenLen == 0 || tokenLen >= sizeof(tokenBuf))
     {
         ShowCheatTerminationNotice(5);
@@ -764,6 +2103,98 @@ bool VerifyLauncherTokenAndFiles()
     }
 
     const std::string token(tokenBuf, tokenLen);
+    const auto tokenHash = VeyloraCrypto::Sha256::Hash(token.data(), token.size());
+
+    if (token.rfind("v2:", 0) == 0)
+    {
+        // Format: v2:<expiryUnixSec>:<nonceHex32>:<sha256Hex64>:<hmacHex64>
+        const size_t p1 = token.find(':', 3);
+        const size_t p2 = p1 != std::string::npos ? token.find(':', p1 + 1) : std::string::npos;
+        const size_t p3 = p2 != std::string::npos ? token.find(':', p2 + 1) : std::string::npos;
+        if (p1 == std::string::npos || p2 == std::string::npos || p3 == std::string::npos ||
+            token.find(':', p3 + 1) != std::string::npos)
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        const std::string expStr = token.substr(3, p1 - 3);
+        const std::string nonceHex = token.substr(p1 + 1, p2 - p1 - 1);
+        const std::string digestHex = token.substr(p2 + 1, p3 - p2 - 1);
+        const std::string hmacHex = token.substr(p3 + 1);
+        if (nonceHex.size() != 32 || digestHex.size() != 64 || hmacHex.size() != 64)
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        char* expEnd = nullptr;
+        const long long expiry = std::strtoll(expStr.c_str(), &expEnd, 10);
+        if (expEnd == expStr.c_str() || *expEnd != '\0')
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        const long long nowSec =
+            std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
+                .count();
+        if (nowSec > expiry + 5 || expiry - nowSec > 120)
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        std::array<uint8_t, 32> providedMac{};
+        std::array<uint8_t, kDigestLength> expectedSha{};
+        if (!ParseHexExact(hmacHex, providedMac.data(), providedMac.size()) ||
+            !ParseHexExact(digestHex, expectedSha.data(), expectedSha.size()))
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        const std::string launchSecret = VEYLORA_OBF_A("VeyloraMU_LaunchGuard_v2_2026!");
+        const std::string signedPayload = "v2:" + expStr + ":" + nonceHex + ":" + digestHex;
+        const auto expectedMac = VeyloraCrypto::HmacSha256(
+            reinterpret_cast<const uint8_t*>(launchSecret.data()), launchSecret.size(),
+            reinterpret_cast<const uint8_t*>(signedPayload.data()), signedPayload.size());
+        if (!ConstantTimeEqual(expectedMac.data(), providedMac.data(), expectedMac.size()))
+        {
+            ShowCheatTerminationNotice(5);
+            return false;
+        }
+
+        const auto [actualFnv, actualSha] = ComputeCriticalFilesDigests();
+        if (actualFnv == 0 || !ConstantTimeEqual(actualSha.data(), expectedSha.data(), kDigestLength))
+        {
+            g_filesOk.store(false, std::memory_order_release);
+            ShowCheatTerminationNotice(4);
+            return false;
+        }
+
+        g_expectedFilesDigest = actualFnv;
+        g_expectedFilesSha256 = actualSha;
+        g_hasExpectedFilesSha256 = true;
+        {
+            std::lock_guard<std::mutex> lock(g_digestMutex);
+            g_filesSha256 = actualSha;
+            g_hasFilesSha256 = true;
+            g_launcherTokenHash = tokenHash;
+            g_hasLauncherTokenHash = true;
+        }
+        return true;
+    }
+
+    // Legacy FNV-1a token accepted only when explicitly enabled for rollback/backward compatibility.
+    char legacyBuf[16]{};
+    const DWORD legacyLen = GetEnvironmentVariableA("VEYLORA_ALLOW_LEGACY_LAUNCH_TOKEN", legacyBuf, sizeof(legacyBuf));
+    if (legacyLen == 0 || legacyBuf[0] != '1')
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
     const size_t p1 = token.find(':');
     const size_t p2 = p1 != std::string::npos ? token.find(':', p1 + 1) : std::string::npos;
     if (p1 == std::string::npos || p2 == std::string::npos || token.find(':', p2 + 1) != std::string::npos)
@@ -826,10 +2257,14 @@ bool VerifyLauncherTokenAndFiles()
     }
 
     g_expectedFilesDigest = expectedDigest;
+    g_expectedFilesSha256 = actualSha;
+    g_hasExpectedFilesSha256 = true;
     {
         std::lock_guard<std::mutex> lock(g_digestMutex);
         g_filesSha256 = actualSha;
         g_hasFilesSha256 = true;
+        g_launcherTokenHash = tokenHash;
+        g_hasLauncherTokenHash = true;
     }
     return true;
 }
@@ -839,6 +2274,17 @@ void InitializePlatformBaselines()
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_mainThreadHandle,
                     THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
     CaptureBaselineModules();
+    CaptureHookAndIatBaselines();
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+    int extMax[4]{};
+    __cpuid(extMax, 0x80000000);
+    if (static_cast<uint32_t>(extMax[0]) >= 0x80000007u)
+    {
+        int ext7[4]{};
+        __cpuid(ext7, 0x80000007);
+        g_invariantTsc = (static_cast<uint32_t>(ext7[3]) & (1u << 8)) != 0;
+    }
+#endif
     g_hasBaselineTextHash = ComputeSelfTextSectionHash(g_baselineTextHash);
 }
 
@@ -923,7 +2369,8 @@ void GuardWorkerLoop()
                     g_filesSha256 = actualSha;
                     g_hasFilesSha256 = true;
                 }
-                if (actualFnv != g_expectedFilesDigest)
+                if (actualFnv != g_expectedFilesDigest ||
+                    (g_hasExpectedFilesSha256 && actualSha != g_expectedFilesSha256))
                 {
                     g_filesOk.store(false, std::memory_order_release);
                     SetDetection(4, 0);
@@ -951,9 +2398,70 @@ void GuardWorkerLoop()
     }
 }
 
+void SendSessionSignalsIfReady()
+{
+#if VEYLORA_GUARD_KEY_CONFIGURED
+    std::array<uint8_t, kNonceLength> nonce{};
+    {
+        std::lock_guard<std::mutex> lock(g_sessionMutex);
+        if (!g_hasSessionNonce || !g_serverUsesSecureGuard || g_sessionSignalsSent)
+        {
+            return;
+        }
+        nonce = g_sessionNonce;
+        g_sessionSignalsSent = true;
+    }
+
+    EnsureHwidSignalsCollected();
+    std::array<uint8_t, kDigestLength> tokenHash{};
+    {
+        std::lock_guard<std::mutex> lock(g_digestMutex);
+        if (g_hasLauncherTokenHash)
+        {
+            tokenHash = g_launcherTokenHash;
+        }
+    }
+
+    const uint8_t envFlags = g_isVmDetected.load(std::memory_order_acquire) ? 0x01u : 0x00u;
+    constexpr size_t kBodyLen = 4 + (kSignalCount * kSignalHashLength) + kDigestLength; // 76
+    std::array<uint8_t, kNonceLength + 12 + kBodyLen> macInput{};
+    std::memcpy(macInput.data(), nonce.data(), kNonceLength);
+    std::memcpy(macInput.data() + kNonceLength, g_hwidBytes12.data(), 12);
+    uint8_t* body = macInput.data() + kNonceLength + 12;
+    body[0] = 1; // version
+    body[1] = g_hwidPresentMask;
+    body[2] = g_hwidSpoofMask;
+    body[3] = envFlags;
+    for (size_t i = 0; i < kSignalCount; ++i)
+    {
+        std::memcpy(body + 4 + (i * kSignalHashLength), g_hwidSignalHashes[i].data(), kSignalHashLength);
+    }
+    std::memcpy(body + 4 + (kSignalCount * kSignalHashLength), tokenHash.data(), kDigestLength);
+
+    std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        key[i] = static_cast<uint8_t>(kVeyloraGuardKeyMasked[i] ^ kVeyloraGuardKeyMask[i]);
+    }
+    const auto fullMac = VeyloraCrypto::HmacSha256(key.data(), key.size(), macInput.data(), macInput.size());
+    VeyloraCrypto::SecureZero(key.data(), key.size());
+
+    std::array<BYTE, kSessionSignalsPacketLength> pkt{};
+    pkt[0] = 0xC1u;
+    pkt[1] = static_cast<BYTE>(kSessionSignalsPacketLength);
+    pkt[2] = kGuardPacketCode;
+    pkt[3] = kSessionSignalsSubCode;
+    std::memcpy(pkt.data() + 4, body, kBodyLen);
+    std::memcpy(pkt.data() + 4 + kBodyLen, fullMac.data(), kMacLength);
+
+    SocketClient->Send(pkt.data(), static_cast<int32_t>(pkt.size()));
+#endif
+}
+
 void SendSecureHeartbeatIfReady()
 {
 #if VEYLORA_GUARD_KEY_CONFIGURED
+    SendSessionSignalsIfReady();
     std::array<uint8_t, kNonceLength> nonce{};
     uint32_t counter = 0;
     {
@@ -980,16 +2488,32 @@ void SendSecureHeartbeatIfReady()
     {
         flags = static_cast<uint8_t>(flags | kFlagFilesOk);
     }
+    if (g_isVmDetected.load(std::memory_order_acquire))
+    {
+        flags = static_cast<uint8_t>(flags | kFlagVmDetected);
+    }
 
-    std::array<uint8_t, kNonceLength + 12 + 4 + 1 + kDigestLength> msg{};
+#ifdef _WIN32
+    const uint64_t clientTickMs = GetTickCount64();
+#else
+    const uint64_t clientTickMs = NowMonotonicMs();
+#endif
+
+    // Send v2 heartbeat (0xFA 0x05) including clientTickMs for server wall-clock drift detection.
+    std::array<uint8_t, kNonceLength + 12 + 4 + 1 + 8 + kDigestLength> msg{};
     std::memcpy(msg.data(), nonce.data(), kNonceLength);
     std::memcpy(msg.data() + kNonceLength, g_hwidBytes12.data(), 12);
-    msg[kNonceLength + 12] = static_cast<uint8_t>(counter & 0xFFu);
-    msg[kNonceLength + 13] = static_cast<uint8_t>((counter >> 8) & 0xFFu);
-    msg[kNonceLength + 14] = static_cast<uint8_t>((counter >> 16) & 0xFFu);
-    msg[kNonceLength + 15] = static_cast<uint8_t>((counter >> 24) & 0xFFu);
-    msg[kNonceLength + 16] = flags;
-    std::memcpy(msg.data() + kNonceLength + 17, digest.data(), kDigestLength);
+    const size_t counterOff = kNonceLength + 12;
+    msg[counterOff + 0] = static_cast<uint8_t>(counter & 0xFFu);
+    msg[counterOff + 1] = static_cast<uint8_t>((counter >> 8) & 0xFFu);
+    msg[counterOff + 2] = static_cast<uint8_t>((counter >> 16) & 0xFFu);
+    msg[counterOff + 3] = static_cast<uint8_t>((counter >> 24) & 0xFFu);
+    msg[counterOff + 4] = flags;
+    for (size_t i = 0; i < 8; ++i)
+    {
+        msg[counterOff + 5 + i] = static_cast<uint8_t>((clientTickMs >> (i * 8)) & 0xFFu);
+    }
+    std::memcpy(msg.data() + counterOff + 13, digest.data(), kDigestLength);
 
     std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
     for (size_t i = 0; i < key.size(); ++i)
@@ -1000,15 +2524,13 @@ void SendSecureHeartbeatIfReady()
     const auto fullMac = VeyloraCrypto::HmacSha256(key.data(), key.size(), msg.data(), msg.size());
     VeyloraCrypto::SecureZero(key.data(), key.size());
 
-    std::array<BYTE, kHeartbeatPacketLength> pkt{};
+    std::array<BYTE, kHeartbeatV2PacketLength> pkt{};
     pkt[0] = 0xC1u;
-    pkt[1] = static_cast<BYTE>(kHeartbeatPacketLength);
+    pkt[1] = static_cast<BYTE>(kHeartbeatV2PacketLength);
     pkt[2] = kGuardPacketCode;
-    pkt[3] = kHeartbeatSubCode;
-    std::memcpy(pkt.data() + 4, msg.data() + kNonceLength + 12, 4);
-    pkt[8] = flags;
-    std::memcpy(pkt.data() + 9, digest.data(), kDigestLength);
-    std::memcpy(pkt.data() + 9 + kDigestLength, fullMac.data(), kMacLength);
+    pkt[3] = kHeartbeatV2SubCode;
+    std::memcpy(pkt.data() + 4, msg.data() + counterOff, 4 + 1 + 8 + kDigestLength);
+    std::memcpy(pkt.data() + 4 + 4 + 1 + 8 + kDigestLength, fullMac.data(), kMacLength);
 
     SocketClient->Send(pkt.data(), static_cast<int32_t>(pkt.size()));
 #endif
@@ -1023,11 +2545,13 @@ void VeyloraGuard::Initialize()
         return;
     }
 
+    PushGuardKeyToNetwork();
     if (!VerifyLauncherTokenAndFiles())
     {
         return;
     }
 
+    EnsureHwidSignalsCollected();
     InitializePlatformBaselines();
     g_filesOk.store(CheckCriticalDataFiles(), std::memory_order_release);
     g_stopping.store(false, std::memory_order_release);
@@ -1080,12 +2604,143 @@ void VeyloraGuard::OnServerNoncePacket(const BYTE* data, int32_t size)
         return;
     }
 
-    std::lock_guard<std::mutex> lock(g_sessionMutex);
-    std::memcpy(g_sessionNonce.data(), data + 4, kNonceLength);
-    g_serverUsesSecureGuard = (data[4 + kNonceLength] & 0x01u) != 0;
-    g_secureCounter = 1;
-    g_hasSessionNonce = true;
-    g_lastHeartbeatMs = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_sessionMutex);
+        std::memcpy(g_sessionNonce.data(), data + 4, kNonceLength);
+        g_serverUsesSecureGuard = (data[4 + kNonceLength] & 0x01u) != 0;
+        g_sessionSignalsSent = false;
+        g_secureCounter = 1;
+        g_hasSessionNonce = true;
+        g_lastHeartbeatMs = 0;
+    }
+    std::lock_guard<std::mutex> sigLock(g_sigMutex);
+    g_reportedSigIds.clear();
+    g_pendingSigReports.clear();
+}
+
+void VeyloraGuard::OnServerSignaturePacket(const BYTE* data, int32_t size)
+{
+#if VEYLORA_GUARD_KEY_CONFIGURED
+    // C2 lenHi lenLo FA 06 chunkIdx chunkCount totalLen[4] rawLen[4] mac[16] payload[...]
+    if (data == nullptr || size < 31 || data[0] != 0xC2u || data[3] != kGuardPacketCode ||
+        data[4] != kSignaturePushSubCode)
+    {
+        return;
+    }
+    const uint8_t chunkIdx = data[5];
+    const uint8_t chunkCount = data[6];
+    uint32_t totalLen = 0;
+    uint32_t rawLen = 0;
+    std::memcpy(&totalLen, data + 7, 4);
+    std::memcpy(&rawLen, data + 11, 4);
+    if (chunkCount == 0 || chunkIdx >= chunkCount || totalLen > VeyloraSig::kMaxRawDbBytes ||
+        rawLen > VeyloraSig::kMaxRawDbBytes)
+    {
+        return;
+    }
+
+    const size_t chunkLen = static_cast<size_t>(size - 31);
+    std::vector<uint8_t> completed;
+    std::array<uint8_t, kMacLength> expectedBlobMac{};
+    bool ready = false;
+    {
+        std::lock_guard<std::mutex> lock(g_sigMutex);
+        if (chunkIdx == 0)
+        {
+            g_sigReasmBuf.clear();
+            g_sigReasmBuf.reserve(totalLen);
+            g_sigReasmExpectedTotal = totalLen;
+            g_sigReasmExpectedRaw = rawLen;
+            g_sigReasmChunksTotal = chunkCount;
+            g_sigReasmChunksReceived = 0;
+            std::memcpy(g_sigReasmMac.data(), data + 15, kMacLength);
+        }
+        if (chunkCount != g_sigReasmChunksTotal || totalLen != g_sigReasmExpectedTotal ||
+            rawLen != g_sigReasmExpectedRaw || chunkIdx != g_sigReasmChunksReceived ||
+            g_sigReasmBuf.size() + chunkLen > totalLen)
+        {
+            g_sigReasmBuf.clear();
+            g_sigReasmChunksReceived = 0;
+            return;
+        }
+        if (chunkLen > 0)
+        {
+            g_sigReasmBuf.insert(g_sigReasmBuf.end(), data + 31, data + 31 + chunkLen);
+        }
+        ++g_sigReasmChunksReceived;
+        if (g_sigReasmChunksReceived == g_sigReasmChunksTotal && g_sigReasmBuf.size() == totalLen)
+        {
+            completed.swap(g_sigReasmBuf);
+            expectedBlobMac = g_sigReasmMac;
+            g_sigReasmChunksReceived = 0;
+            ready = true;
+        }
+    }
+
+    if (!ready)
+    {
+        return;
+    }
+
+    std::array<uint8_t, kNonceLength> nonce{};
+    {
+        std::lock_guard<std::mutex> slock(g_sessionMutex);
+        if (!g_hasSessionNonce)
+        {
+            return;
+        }
+        nonce = g_sessionNonce;
+    }
+
+    // Verify HMAC-SHA256(key, "VLSIG1" || nonce || compLen[4] || rawLen[4] || completed)
+    std::vector<uint8_t> macInput(6 + kNonceLength + 8 + completed.size());
+    std::memcpy(macInput.data(), "VLSIG1", 6);
+    std::memcpy(macInput.data() + 6, nonce.data(), kNonceLength);
+    std::memcpy(macInput.data() + 6 + kNonceLength, &totalLen, 4);
+    std::memcpy(macInput.data() + 10 + kNonceLength, &rawLen, 4);
+    if (!completed.empty())
+    {
+        std::memcpy(macInput.data() + 14 + kNonceLength, completed.data(), completed.size());
+    }
+
+    std::array<uint8_t, kVeyloraGuardKeyMasked.size()> key{};
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+        key[i] = static_cast<uint8_t>(kVeyloraGuardKeyMasked[i] ^ kVeyloraGuardKeyMask[i]);
+    }
+    const auto computed = VeyloraCrypto::HmacSha256(key.data(), key.size(), macInput.data(), macInput.size());
+    VeyloraCrypto::SecureZero(key.data(), key.size());
+
+    uint8_t diff = 0;
+    for (size_t i = 0; i < kMacLength; ++i)
+    {
+        diff |= static_cast<uint8_t>(computed[i] ^ expectedBlobMac[i]);
+    }
+    if (diff != 0)
+    {
+        return; // Reject forged/tampered signature DB; keep previous/fallback table.
+    }
+
+    std::vector<uint8_t> raw;
+    if (!VeyloraSig::DecompressLz(completed.data(), completed.size(), rawLen, raw))
+    {
+        return;
+    }
+
+    const std::string canonical(reinterpret_cast<const char*>(raw.data()), raw.size());
+    VeyloraSig::Database parsed;
+    if (!VeyloraSig::ParseCanonicalDb(canonical, parsed))
+    {
+        return;
+    }
+
+    std::lock_guard<std::mutex> lock(g_sigMutex);
+    g_serverSigDb = std::move(parsed);
+    g_hasServerSigDb = true;
+#else
+    (void)data;
+    (void)size;
+#endif
 }
 
 void VeyloraGuard::Tick()
@@ -1114,9 +2769,12 @@ void VeyloraGuard::Tick()
     {
         std::lock_guard<std::mutex> lock(g_sessionMutex);
         g_hasSessionNonce = false;
+        g_sessionSignalsSent = false;
         g_lastHeartbeatMs = 0;
         return;
     }
+
+    SendPendingSigReportsIfReady();
 
     const uint64_t nowMs = NowMonotonicMs();
     if (g_lastHeartbeatMs == 0 || (nowMs - g_lastHeartbeatMs) >= kHeartbeatIntervalMs)

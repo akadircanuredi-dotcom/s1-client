@@ -24,6 +24,8 @@ constexpr ManagedExport kManagedExports_Connection[] = {
     {"ConnectionManager_GetLibraryVersion", true},
     // Libraries from before it connect over TCP only.
     {"ConnectionManager_SetRelay", true},
+    // Libraries from before it do not support VLP1 packet encryption.
+    {"ConnectionManager_SetGuardKey", true},
     {"ConnectionManager_SendLogin"},
     // Libraries from before it can't measure the ping.
     {"ConnectionManager_SendRoundTripRequest", true},

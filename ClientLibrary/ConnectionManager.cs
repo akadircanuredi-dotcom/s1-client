@@ -42,6 +42,11 @@ public unsafe partial class ConnectionManager
     private static volatile string? _relay;
 
     /// <summary>
+    /// The shared VeyloraGuard key enabling VLP1 X25519 + AES-256-GCM transport encryption when configured.
+    /// </summary>
+    private static volatile byte[]? _guardKey;
+
+    /// <summary>
     /// Registers the native logger used by managed diagnostics.
     /// </summary>
     /// <param name="callback">The native logging callback.</param>
@@ -61,6 +66,25 @@ public unsafe partial class ConnectionManager
     {
         var relay = NativeInterop.PtrToWideString(relayPtr);
         _relay = string.IsNullOrWhiteSpace(relay) ? null : relay.Trim();
+    }
+
+    /// <summary>
+    /// Registers the shared VeyloraGuard key used to authenticate VLP1 packet encryption handshakes.
+    /// </summary>
+    /// <param name="keyPtr">Pointer to the raw key bytes, or null to disable packet encryption.</param>
+    /// <param name="keyLength">Length of the key in bytes (16..128).</param>
+    [UnmanagedCallersOnly(EntryPoint = "ConnectionManager_SetGuardKey")]
+    public static void SetGuardKey(byte* keyPtr, int keyLength)
+    {
+        if (keyPtr == null || keyLength < 16 || keyLength > 128)
+        {
+            _guardKey = null;
+            return;
+        }
+
+        var copy = new byte[keyLength];
+        new ReadOnlySpan<byte>(keyPtr, keyLength).CopyTo(copy);
+        _guardKey = copy;
     }
 
     /// <summary>
@@ -171,8 +195,19 @@ public unsafe partial class ConnectionManager
     private static int BeginConnectInner(string host, int port, bool isEncrypted, delegate* unmanaged<int, int, byte*, void> onPacketReceived, delegate* unmanaged<int, void> onDisconnected, delegate* unmanaged<int, void> onOpened)
     {
         var pipe = new DeferredTcpPipe();
-        var encryptor = isEncrypted ? new PipelinedXor32Encryptor(new PipelinedSimpleModulusEncryptor(pipe.Output, PipelinedSimpleModulusEncryptor.DefaultClientKey).Writer) : null;
-        var decryptor = isEncrypted ? new PipelinedSimpleModulusDecryptor(pipe.Input, PipelinedSimpleModulusDecryptor.DefaultClientKey) : null;
+        var rawInput = pipe.Input;
+        var rawOutput = pipe.Output;
+        if (isEncrypted && _guardKey is { Length: >= 16 } authKey)
+        {
+            var cryptoSession = new VeyloraClientPacketCryptoSession(authKey);
+            var transportEncryptor = new VeyloraClientPacketEncryptor(rawOutput, cryptoSession);
+            var transportDecryptor = new VeyloraClientPacketDecryptor(rawInput, cryptoSession, transportEncryptor);
+            rawInput = transportDecryptor.Reader;
+            rawOutput = transportEncryptor.Writer;
+        }
+
+        var encryptor = isEncrypted ? new PipelinedXor32Encryptor(new PipelinedSimpleModulusEncryptor(rawOutput, PipelinedSimpleModulusEncryptor.DefaultClientKey).Writer) : null;
+        var decryptor = isEncrypted ? new PipelinedSimpleModulusDecryptor(rawInput, PipelinedSimpleModulusDecryptor.DefaultClientKey) : null;
         var connection = new Connection(pipe, decryptor, encryptor, new NullLogger<Connection>());
         var handle = Interlocked.Increment(ref _maxHandle);
         var wrapper = new ConnectionWrapper(handle, connection, pipe, onPacketReceived, onDisconnected, onOpened);

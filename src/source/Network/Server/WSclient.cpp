@@ -15292,7 +15292,14 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         ReceiveMuHelperConfigurationData(received_span);
         break;
     case 0xFA:
-        VeyloraGuard::OnServerNoncePacket(ReceiveBuffer, Size);
+        if (ReceiveBuffer[0] == 0xC2)
+        {
+            VeyloraGuard::OnServerSignaturePacket(ReceiveBuffer, Size);
+        }
+        else
+        {
+            VeyloraGuard::OnServerNoncePacket(ReceiveBuffer, Size);
+        }
         break;
     default:
         break;
