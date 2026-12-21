@@ -2156,9 +2156,9 @@ bool VerifyLauncherTokenAndFiles()
 
         const std::string launchSecret = VEYLORA_OBF_A("VeyloraMU_LaunchGuard_v2_2026!");
         const std::string signedPayload = "v2:" + expStr + ":" + nonceHex + ":" + digestHex;
-        const auto expectedMac = VeyloraCrypto::HmacSha256(
-            reinterpret_cast<const uint8_t*>(launchSecret.data()), launchSecret.size(),
-            reinterpret_cast<const uint8_t*>(signedPayload.data()), signedPayload.size());
+        const auto* secPtr = reinterpret_cast<const uint8_t*>(launchSecret.data());
+        const auto* payPtr = reinterpret_cast<const uint8_t*>(signedPayload.data());
+        const auto expectedMac = VeyloraCrypto::HmacSha256(secPtr, launchSecret.size(), payPtr, signedPayload.size());
         if (!ConstantTimeEqual(expectedMac.data(), providedMac.data(), expectedMac.size()))
         {
             ShowCheatTerminationNotice(5);
