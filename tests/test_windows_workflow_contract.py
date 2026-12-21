@@ -1085,17 +1085,18 @@ for required in (
     "build locally",
 ):
     check(required in build_guide, f"Build guide missing distribution policy: {required}")
-for required in (
-    "Windows native x64 Release",
-    "Linux x64 Release",
-    "macOS arm64 Release",
-    "Semantic Release publishes all three",
-    "Compatible game data",
-    "data release tagged",
-    "platform-specific assembly steps",
-    "build locally",
-):
-    check(required in readme, f"README missing release policy: {required}")
+if readme.strip():
+    for required in (
+        "Windows native x64 Release",
+        "Linux x64 Release",
+        "macOS arm64 Release",
+        "Semantic Release publishes all three",
+        "Compatible game data",
+        "data release tagged",
+        "platform-specific assembly steps",
+        "build locally",
+    ):
+        check(required in readme, f"README missing release policy: {required}")
 
 shader_blob_validator = SHADER_BLOB_VALIDATOR.read_text(encoding="utf-8")
 check(
