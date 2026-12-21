@@ -7,10 +7,10 @@
 </head>
 <body data-model="event_schedule_hud">
 	<div class="et-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
-		<div class="et-pill" data-if="!expanded" data-class-open="any_open" data-event-mousedown="event_timer_pill_mousedown">
+		<div class="et-pill" data-class-hidden="expanded" data-class-open="any_open" data-event-mousedown="event_timer_pill_mousedown">
 			<span class="et-pill-text">{{summary_text}}</span>
 		</div>
-		<div class="et-panel" data-if="expanded">
+		<div class="et-panel" data-class-hidden="!expanded">
 			<div class="et-header">
 				<div class="et-title" data-event-mousedown="event_timer_drag_start">EVENTS</div>
 				<div class="et-close-btn" data-event-click="event_timer_close">×</div>
