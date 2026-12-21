@@ -2470,8 +2470,7 @@
       "glow": {
         "level": 0,
         "excellent": false
-      },
-      "renderStyle": "capeOfEmperor"
+      }
     },
     {
       "number": 263,
@@ -2492,9 +2491,7 @@
       "glow": {
         "level": 0,
         "excellent": false
-      },
-      "renderStyle": "wingOfStorm",
-      "effect": "wingsOfDragon"
+      }
     },
     {
       "number": 264,
@@ -2515,9 +2512,7 @@
       "glow": {
         "level": 0,
         "excellent": false
-      },
-      "renderStyle": "wingOfEternal",
-      "effect": "wingsOfSoul"
+      }
     },
     {
       "number": 265,
@@ -2538,9 +2533,7 @@
       "glow": {
         "level": 0,
         "excellent": false
-      },
-      "renderStyle": "wingOfIllusion",
-      "effect": "glowingMesh"
+      }
     },
     {
       "number": 266,
