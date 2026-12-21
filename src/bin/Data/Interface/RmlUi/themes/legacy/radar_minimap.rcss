@@ -1,4 +1,4 @@
-/* Round draggable collapsible corner radar mini-map (legacy theme mirror). */
+/* Compact 144px round draggable corner radar mini-map (legacy theme mirror). */
 
 @spritesheet rm-hero-sheet { src: "../../../mini_map_ui_cha.tga"; rm-hero: 0px 0px 17.5px 17.5px; }
 @spritesheet rm-npc-sheet { src: "../../../mini_map_ui_npc.tga"; rm-npc: 0px 0px 17.5px 17.5px; }
@@ -9,97 +9,53 @@ body {
 }
 
 .radar-root {
+	display: block;
 	position: absolute;
+	font-family: "token(font-body)";
 	pointer-events: none;
 }
 
 .radar-pill {
-	display: flex;
-	align-items: center;
-	width: 112px;
-	height: 22px;
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 28px;
+	height: 28px;
 	box-sizing: border-box;
-	background-color: rgba(10, 12, 18, 225);
-	border: 1px rgba(196, 158, 84, 220);
-	border-radius: 11px;
-	pointer-events: auto;
-}
-
-.radar-pill-drag {
-	flex: 1;
-	height: 20px;
-	line-height: 20px;
-	padding-left: 8px;
-	color: #ffe08a;
-	font-size: 10px;
-	font-weight: bold;
-	white-space: nowrap;
-	cursor: move;
-	pointer-events: auto;
-}
-
-.radar-expanded {
-	width: 180px;
-	pointer-events: none;
-}
-
-.radar-header {
-	display: flex;
-	align-items: center;
-	width: 180px;
-	height: 20px;
-	box-sizing: border-box;
-	background-color: rgba(10, 12, 18, 215);
-	border: 1px rgba(196, 158, 84, 200);
-	border-radius: 10px;
-	pointer-events: auto;
-}
-
-.radar-drag-grip {
-	flex: 1;
-	height: 18px;
-	line-height: 18px;
-	padding-left: 10px;
-	color: #ffe08a;
-	font-size: 10px;
-	font-weight: bold;
-	white-space: nowrap;
-	cursor: move;
-	pointer-events: auto;
-}
-
-.radar-toggle-btn {
-	width: 22px;
-	height: 18px;
-	line-height: 17px;
+	line-height: 26px;
 	text-align: center;
-	color: #ffffff;
+	background-color: rgba(10, 12, 18, 225);
+	border: 1px rgba(196, 158, 84, 230);
+	border-radius: 14px;
+	color: #ffe08a;
 	font-size: 12px;
 	font-weight: bold;
-	border-left: 1px rgba(196, 158, 84, 120);
-	cursor: pointer;
+	cursor: move;
 	pointer-events: auto;
 }
 
-.radar-toggle-btn:hover {
-	background-color: rgba(196, 158, 84, 90);
-	color: #ffe08a;
+.radar-pill:hover {
+	background-color: rgba(35, 32, 22, 240);
+	color: #ffffff;
 }
 
 .radar-circle-wrap {
+	display: block;
 	position: relative;
-	width: 180px;
-	height: 180px;
+	width: 144px;
+	height: 144px;
 	pointer-events: none;
 }
 
 .radar-circle {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 180px;
-	height: 180px;
-	border-radius: 90px;
+	width: 144px;
+	height: 144px;
+	border-radius: 72px;
 	overflow: hidden;
 	clip: always;
 	background-color: rgba(8, 10, 14, 235);
@@ -107,18 +63,20 @@ body {
 }
 
 .radar-ring {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 180px;
-	height: 180px;
+	width: 144px;
+	height: 144px;
 	box-sizing: border-box;
-	border-radius: 90px;
+	border-radius: 72px;
 	border: 2px rgba(196, 158, 84, 230);
 	pointer-events: none;
 }
 
 .radar-map {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
@@ -129,6 +87,7 @@ body {
 }
 
 .radar-marker {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
@@ -142,6 +101,7 @@ body {
 }
 
 .radar-nav-dot {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
@@ -155,20 +115,22 @@ body {
 }
 
 .radar-nav-pin {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
 	transform-origin: left top;
 	background-color: rgba(255, 204, 48, 240);
 	border: 1px rgb(255, 255, 255);
-	border-radius: 5px;
+	border-radius: 4px;
 	pointer-events: none;
 }
 
 .radar-hero {
+	display: block;
 	position: absolute;
-	left: 84px;
-	top: 84px;
+	left: 66px;
+	top: 66px;
 	width: 12px;
 	height: 12px;
 	decorator: image(rm-hero);
@@ -176,85 +138,79 @@ body {
 }
 
 .radar-hit {
+	display: block;
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 180px;
-	height: 180px;
-	border-radius: 90px;
-	cursor: pointer;
+	width: 144px;
+	height: 144px;
+	border-radius: 72px;
+	cursor: move;
 	pointer-events: auto;
 }
 
-.radar-footer {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 4px;
-	width: 180px;
-	height: 22px;
-	pointer-events: none;
-}
-
-.radar-zoom-bar {
-	display: flex;
-	align-items: center;
-	height: 18px;
-	background-color: rgba(10, 12, 18, 225);
-	border: 1px rgba(196, 158, 84, 210);
-	border-radius: 9px;
-	pointer-events: auto;
-}
-
-.radar-btn {
-	width: 18px;
-	height: 16px;
-	line-height: 16px;
+.radar-ctrl {
+	display: block;
+	position: absolute;
+	box-sizing: border-box;
 	text-align: center;
+	background-color: rgba(10, 12, 18, 230);
+	border: 1px rgba(196, 158, 84, 225);
 	color: #ffe08a;
-	font-size: 11px;
 	font-weight: bold;
 	cursor: pointer;
 	pointer-events: auto;
 }
 
-.radar-btn:hover {
-	background-color: rgba(196, 158, 84, 80);
+.radar-ctrl:hover {
+	background-color: rgba(196, 158, 84, 110);
 	color: #ffffff;
 }
 
-.radar-zoom-label {
-	min-width: 30px;
-	height: 16px;
-	line-height: 16px;
-	text-align: center;
-	color: #ffffff;
-	font-size: 9px;
-	font-weight: bold;
-	border-left: 1px rgba(196, 158, 84, 90);
-	border-right: 1px rgba(196, 158, 84, 90);
-}
-
-.radar-nav-pill {
-	padding: 0 6px;
+.radar-min-btn {
+	right: 2px;
+	top: 2px;
+	width: 18px;
 	height: 18px;
-	line-height: 16px;
-	background-color: rgba(22, 54, 34, 225);
-	border: 1px rgba(105, 215, 145, 215);
 	border-radius: 9px;
-	color: #bbf7d0;
-	font-size: 9px;
-	font-weight: bold;
-	cursor: pointer;
-	pointer-events: auto;
+	line-height: 15px;
+	font-size: 12px;
 }
 
-.radar-nav-pill:hover {
-	background-color: rgba(110, 30, 30, 230);
-	border-color: #fca5a5;
+.radar-zoom-out {
+	left: 6px;
+	bottom: 4px;
+	width: 16px;
+	height: 16px;
+	border-radius: 8px;
+	line-height: 13px;
+	font-size: 11px;
+}
+
+.radar-zoom-in {
+	right: 6px;
+	bottom: 4px;
+	width: 16px;
+	height: 16px;
+	border-radius: 8px;
+	line-height: 13px;
+	font-size: 11px;
+}
+
+.radar-nav-cancel {
+	left: 63px;
+	bottom: 2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 9px;
+	line-height: 15px;
+	font-size: 11px;
+	background-color: rgba(110, 26, 26, 235);
+	border-color: rgba(252, 165, 165, 220);
+	color: #fecaca;
+}
+
+.radar-nav-cancel:hover {
+	background-color: rgba(175, 42, 42, 245);
 	color: #ffffff;
-}
-
-.radar-nav-x {
-	color: #fca5a5;
 }

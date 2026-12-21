@@ -7,6 +7,7 @@
 #include "Render/Renderer/MuRenderer.h"
 #include "Scenes/SceneCore.h"
 #include "UI/Core/WindowCommon.h"
+#include "UI/Core/WindowSystem.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -91,6 +92,7 @@ float g_dragStartPanelY = 0.f;
 int g_customPosX = -1;
 int g_customPosY = -1;
 bool g_loadedConfigPos = false;
+bool g_fpsHiddenByUser = false;
 auto g_suppressClickUntil = std::chrono::steady_clock::time_point{};
 
 void ClampPanelCoords(Rml::Element* panel, int& posX, int& posY)
@@ -340,6 +342,14 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
                                       g_expWindowMode = (g_expWindowMode + 1) % kExpWindowCount;
                                       g_expDirty = true;
                                   });
+    constructor.BindEventCallback("diag_close_fps",
+                                  [](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                                  {
+                                      event.StopPropagation();
+                                      g_fpsHiddenByUser = true;
+                                      g_suppressClickUntil =
+                                          std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+                                  });
 }
 
 bool EnsureView()
@@ -473,7 +483,14 @@ void Initialize()
 
 void Update(const FrameSummary& summary)
 {
-    const bool shown = summary.details || summary.counters || summary.fpsOnly;
+    const bool rawShown = summary.details || summary.counters || summary.fpsOnly;
+    if (!rawShown)
+    {
+        g_fpsHiddenByUser = false;
+    }
+    const bool inShop = g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP);
+    const bool hiddenBadge = g_fpsHiddenByUser && !summary.details && !summary.counters;
+    const bool shown = rawShown && !inShop && !hiddenBadge;
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
         return;

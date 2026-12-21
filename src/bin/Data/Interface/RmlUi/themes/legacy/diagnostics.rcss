@@ -64,6 +64,23 @@ body { pointer-events: none; }
 .exp-label { color: #93c5fd; font-size: 9dp; }
 .exp-val { color: #6ee7b7; font-weight: bold; font-size: 9.5dp; }
 .exp-meter:hover .exp-label { color: #fde68a; }
+.fps-close-btn {
+    display: block;
+    width: 12dp;
+    height: 12dp;
+    line-height: 11dp;
+    margin-left: 2dp;
+    text-align: center;
+    color: #fca5a5;
+    font-size: 10dp;
+    font-weight: bold;
+    border: 1dp rgba(252, 165, 165, 120);
+    border-radius: 6dp;
+    background-color: rgba(80, 22, 22, 180);
+    cursor: pointer;
+    pointer-events: auto;
+}
+.fps-close-btn:hover { background-color: rgba(165, 38, 38, 235); color: #ffffff; }
 
 .title { font-weight: bold; margin-bottom: 1dp; }
 .heading { font-weight: bold; margin-top: 3dp; }

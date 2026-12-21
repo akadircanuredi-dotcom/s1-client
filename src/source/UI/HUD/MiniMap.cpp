@@ -62,18 +62,15 @@ constexpr float kSideElementWidth = 41.7f;
 constexpr float kSideElementHeight = 8.f;
 
 // Corner round radar mini-map geometry (physical px, matches radar_minimap.rcss).
-constexpr float kRadarSize = 180.f;
-constexpr float kRadarHeaderHeight = 20.f;
-constexpr float kRadarFooterHeight = 22.f;
-constexpr float kRadarTotalHeight = kRadarHeaderHeight + kRadarSize + kRadarFooterHeight;
-constexpr float kRadarCollapsedWidth = 112.f;
-constexpr float kRadarCollapsedHeight = 22.f;
+constexpr float kRadarSize = 144.f;
+constexpr float kRadarCollapsedSize = 28.f;
 constexpr float kRadarMargin = 12.f;
 constexpr float kRadarInitialTop = 32.f;
-constexpr float kRadarNpcSize = 9.f;
-constexpr float kRadarPortalSize = 14.f;
-constexpr float kRadarPinSize = 10.f;
+constexpr float kRadarNpcSize = 8.f;
+constexpr float kRadarPortalSize = 12.f;
+constexpr float kRadarPinSize = 9.f;
 constexpr float kRadarDotSize = 4.f;
+constexpr float kRadarDragThreshold = 5.f;
 
 template <typename Model, typename T>
 void Sync(RmlModelBinder<Model>& binder, T Model::* field, const char* name, T value)
@@ -528,21 +525,63 @@ bool mu::ui::window::CMiniMap::Update()
         HandleRadarClick();
     }
 
-    if (m_radarDragging)
+    if (m_radarDragActive)
     {
         const bool leftMouseHeld = mu::ui::window::IsRepeat(VK_LBUTTON) || mu::ui::window::IsPress(VK_LBUTTON);
         if (leftMouseHeld)
         {
-            const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
-            const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
-            const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
-            const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
-            m_radarX = std::clamp(g_fWindowMouseX - m_radarDragOffsetX, 0.f, maxX);
-            m_radarY = std::clamp(g_fWindowMouseY - m_radarDragOffsetY, 0.f, maxY);
+            const float dx = g_fWindowMouseX - m_radarDragStartMouseX;
+            const float dy = g_fWindowMouseY - m_radarDragStartMouseY;
+            if (std::fabs(dx) > kRadarDragThreshold || std::fabs(dy) > kRadarDragThreshold)
+            {
+                m_radarDragMoved = true;
+            }
+            if (m_radarDragMoved)
+            {
+                const float boxW = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+                const float boxH = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+                const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
+                const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
+                m_radarX = std::clamp(m_radarDragStartX + dx, 0.f, maxX);
+                m_radarY = std::clamp(m_radarDragStartY + dy, 0.f, maxY);
+            }
         }
         else
         {
-            m_radarDragging = false;
+            const bool wasMoved = m_radarDragMoved;
+            const bool wasPill = m_radarDragIsPill;
+            m_radarDragActive = false;
+            m_radarDragMoved = false;
+            m_radarDragIsPill = false;
+            if (!wasMoved)
+            {
+                if (wasPill)
+                {
+                    m_radarCollapsed = false;
+                    const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - kRadarSize);
+                    const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - kRadarSize);
+                    m_radarX = std::clamp(m_radarX, 0.f, maxX);
+                    m_radarY = std::clamp(m_radarY, 0.f, maxY);
+                    PlayBuffer(SOUND_CLICK01);
+                }
+                else
+                {
+                    m_pendingRadarClickX = g_fWindowMouseX - m_radarX;
+                    m_pendingRadarClickY = g_fWindowMouseY - m_radarY;
+                    HandleRadarClick();
+                }
+            }
+        }
+    }
+    else if (m_navActive && !IsVisible() && !m_pendingRadarNavClick && mu::ui::window::IsPress(VK_LBUTTON))
+    {
+        const float boxW = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+        const float boxH = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+        const bool insideRadar = g_fWindowMouseX >= m_radarX && g_fWindowMouseX <= (m_radarX + boxW) &&
+                                 g_fWindowMouseY >= m_radarY && g_fWindowMouseY <= (m_radarY + boxH);
+        if (!insideRadar)
+        {
+            ClearNavigator();
         }
     }
 
@@ -1009,17 +1048,17 @@ void mu::ui::window::CMiniMap::BindRadarRmlModel(Rml::DataModelConstructor& c, R
     c.Bind("nav_visible", &model.navVisible);
     c.Bind("nav_pin_size", &model.navPinSize);
     c.Bind("nav_transform", &model.navTransform);
-    c.Bind("nav_text", &model.navText);
-    c.Bind("zoom_text", &model.zoomText);
-    c.Bind("coords_text", &model.coordsText);
 
     c.BindEventCallback("radar_toggle",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
-                            m_radarDragging = false;
+                            event.StopPropagation();
+                            m_radarDragActive = false;
+                            m_radarDragMoved = false;
+                            m_radarDragIsPill = false;
                             m_radarCollapsed = !m_radarCollapsed;
-                            const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
-                            const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
+                            const float boxW = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+                            const float boxH = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
                             const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
                             const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
                             m_radarX = std::clamp(m_radarX, 0.f, maxX);
@@ -1027,36 +1066,47 @@ void mu::ui::window::CMiniMap::BindRadarRmlModel(Rml::DataModelConstructor& c, R
                             PlayBuffer(SOUND_CLICK01);
                         });
     c.BindEventCallback("radar_drag_start",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
-                            m_radarDragging = true;
-                            m_radarDragOffsetX = g_fWindowMouseX - m_radarX;
-                            m_radarDragOffsetY = g_fWindowMouseY - m_radarY;
+                            event.StopPropagation();
+                            m_radarDragActive = true;
+                            m_radarDragMoved = false;
+                            m_radarDragIsPill = false;
+                            m_radarDragStartMouseX = g_fWindowMouseX;
+                            m_radarDragStartMouseY = g_fWindowMouseY;
+                            m_radarDragStartX = m_radarX;
+                            m_radarDragStartY = m_radarY;
+                        });
+    c.BindEventCallback("radar_pill_mousedown",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            event.StopPropagation();
+                            m_radarDragActive = true;
+                            m_radarDragMoved = false;
+                            m_radarDragIsPill = true;
+                            m_radarDragStartMouseX = g_fWindowMouseX;
+                            m_radarDragStartMouseY = g_fWindowMouseY;
+                            m_radarDragStartX = m_radarX;
+                            m_radarDragStartY = m_radarY;
                         });
     c.BindEventCallback("radar_zoom_in",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            event.StopPropagation();
                             AdjustRadarZoom(0.25f);
                             PlayBuffer(SOUND_CLICK01);
                         });
     c.BindEventCallback("radar_zoom_out",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            event.StopPropagation();
                             AdjustRadarZoom(-0.25f);
                             PlayBuffer(SOUND_CLICK01);
                         });
-    c.BindEventCallback("radar_nav_click",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        {
-                            if (m_radarDragging)
-                                return;
-                            m_pendingRadarClickX = g_fWindowMouseX - m_radarX;
-                            m_pendingRadarClickY = g_fWindowMouseY - (m_radarY + kRadarHeaderHeight);
-                            m_pendingRadarNavClick = true;
-                        });
     c.BindEventCallback("radar_nav_cancel",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            event.StopPropagation();
                             m_PendingNavCancel = true;
                             PlayBuffer(SOUND_CLICK01);
                         });
@@ -1072,7 +1122,8 @@ void mu::ui::window::CMiniMap::SyncRadarModel()
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RadarView.Document(), radarVisible);
     if (!radarVisible)
     {
-        m_radarDragging = false;
+        m_radarDragActive = false;
+        m_radarDragMoved = false;
         return;
     }
 
@@ -1083,18 +1134,14 @@ void mu::ui::window::CMiniMap::SyncRadarModel()
         m_radarY = kRadarInitialTop;
     }
 
-    const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
-    const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
+    const float boxW = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
+    const float boxH = m_radarCollapsed ? kRadarCollapsedSize : kRadarSize;
     m_radarX = std::clamp(m_radarX, 0.f, std::max(0.f, static_cast<float>(WindowWidth) - boxW));
     m_radarY = std::clamp(m_radarY, 0.f, std::max(0.f, static_cast<float>(WindowHeight) - boxH));
 
     Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::collapsed, "collapsed", m_radarCollapsed);
     Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::left, "left", m_radarX);
     Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::top, "top", m_radarY);
-
-    char coordsBuf[32];
-    std::snprintf(coordsBuf, sizeof(coordsBuf), "%d, %d", Hero->PositionX, Hero->PositionY);
-    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::coordsText, "coords_text", Rml::String(coordsBuf));
 
     if (m_radarCollapsed)
         return;
@@ -1109,10 +1156,6 @@ void mu::ui::window::CMiniMap::SyncRadarMap()
     const float length = baseLength * m_radarZoom;
     const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
     const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
-
-    char zoomBuf[16];
-    std::snprintf(zoomBuf, sizeof(zoomBuf), "%d%%", static_cast<int>(std::lround(m_radarZoom * 100.f)));
-    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::zoomText, "zoom_text", Rml::String(zoomBuf));
 
     Rml::String source;
     if (!m_WorldName.empty())
@@ -1136,10 +1179,6 @@ void mu::ui::window::CMiniMap::SyncRadarMap()
                                                                   length, UI::MiniMap::MapRotation);
         Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navTransform, "nav_transform",
              MatrixText(UI::MiniMap::ElementToQuad(navQuad, kRadarPinSize, kRadarPinSize)));
-
-        char navBuf[40];
-        std::snprintf(navBuf, sizeof(navBuf), "%d,%d", m_navTargetX, m_navTargetY);
-        Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navText, "nav_text", Rml::String(navBuf));
 
         if (m_navWaypointIdx < m_navWaypoints.size())
         {

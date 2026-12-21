@@ -62,8 +62,5 @@ struct RadarMiniMapRmlModel
     bool navVisible = false;
     float navPinSize = 10.f;
     Rml::String navTransform;
-    Rml::String navText;
-    Rml::String zoomText = "75%";
-    Rml::String coordsText = "0, 0";
 };
 } // namespace mu::ui::window

@@ -91,9 +91,13 @@ private:
     bool m_radarPosInit = false;
     float m_radarX = 0.f;
     float m_radarY = 0.f;
-    bool m_radarDragging = false;
-    float m_radarDragOffsetX = 0.f;
-    float m_radarDragOffsetY = 0.f;
+    bool m_radarDragActive = false;
+    bool m_radarDragMoved = false;
+    bool m_radarDragIsPill = false;
+    float m_radarDragStartMouseX = 0.f;
+    float m_radarDragStartMouseY = 0.f;
+    float m_radarDragStartX = 0.f;
+    float m_radarDragStartY = 0.f;
     float m_radarZoom = 0.75f;
     bool m_pendingRadarNavClick = false;
     float m_pendingRadarClickX = 0.f;

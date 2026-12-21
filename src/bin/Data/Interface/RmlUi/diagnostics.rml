@@ -17,6 +17,7 @@
             <div id="exp_meter" class="exp-meter" data-if="fps_only &amp;&amp; !details" data-event-click="diag_cycle_exp_window">
                 <span class="exp-label">{{exp_window_label}}</span>
                 <span class="exp-val">{{exp_rate_text}}</span>
+                <span class="fps-close-btn" data-event-click="diag_close_fps">×</span>
             </div>
             <div data-if="details">
                 <div class="metric"><span class="label">Average</span><span class="value">{{average_fps | fixed}}</span><span class="label">1% low</span><span class="value">{{low_fps | fixed}}</span></div>
