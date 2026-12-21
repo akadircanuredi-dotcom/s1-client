@@ -459,6 +459,7 @@ BOOL CreateSocket(const wchar_t* IpAddr, unsigned short Port)
     g_ConsoleDebug->Write(MCD_NORMAL, L"[Connect to Server] ip address = %ls, port = %d", IpAddr, Port);
 
     s_connectAttempt = ConnectAttempt{IpAddr, Port};
+    VeyloraGuard::EnsureGuardKeyPushed();
     SocketClient = new Connection(MU_C16(IpAddr), Port, IsGameServerPort(Port), &HandleIncomingPacket);
     // Only a connect that couldn't even start fails here; one the server refuses closes later (FinishFailedConnect).
     if (SocketClient->FailedToOpen())
