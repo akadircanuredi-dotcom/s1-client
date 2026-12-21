@@ -587,11 +587,6 @@ void CInGameShop::OpeningProcess()
     g_InGameShopSystem->SelectCategory(0);
     InitCategoryBtn();
     g_InGameShopSystem->SetRequestEventPackge();
-    if (Rml::ElementDocument* doc = m_RmlView.Document())
-    {
-        doc->SetProperty("z-index", "500");
-        doc->PullToFront();
-    }
 }
 
 void CInGameShop::ClosingProcess()

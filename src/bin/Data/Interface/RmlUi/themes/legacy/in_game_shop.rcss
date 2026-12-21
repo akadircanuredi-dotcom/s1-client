@@ -3,11 +3,8 @@
    storage / gift list. Reference px under the window's root transform; text counter-scales out of
    it (.sharp-text) so it rasterises at the native renderer's size. */
 
-body { z-index: 500; }
-
 #panel {
 	position: absolute;
-	z-index: 500;
 	transform-origin: left top;
 	width: 640px;
 	height: 429px;

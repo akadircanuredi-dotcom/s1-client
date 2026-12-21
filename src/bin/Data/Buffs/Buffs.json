@@ -52,7 +52,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 2,
@@ -105,7 +105,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 3,
@@ -166,7 +166,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 4,
@@ -246,7 +246,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 5,
@@ -311,7 +311,7 @@
         }
       ],
       "family": "criticalDamageIncrease",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 6,
@@ -362,7 +362,7 @@
         }
       ],
       "family": "infinityArrow",
-      "showTime": false,
+      "showTime": true,
       "cancelSkill": 77
     },
     {
@@ -384,7 +384,7 @@
         "zh-CN": "AG恢复速度提升",
         "zh-TW": "AG恢復速度提升"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 8,
@@ -451,7 +451,7 @@
         }
       ],
       "family": "swellLife",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 9,
@@ -483,7 +483,7 @@
         "zh-CN": "最大魔法值提高。",
         "zh-TW": "最大法力提高。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 10,
@@ -517,7 +517,7 @@
         "zh-CN": "攻击力 +20%",
         "zh-TW": "攻擊力 +20%"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 11,
@@ -551,7 +551,7 @@
         "zh-CN": "AG恢复速度 +8\n雷、冰抗性提高\n攻击速度 +20",
         "zh-TW": "AG恢復速度 +8\n雷、冰抗性提高\n攻擊速度 +20"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 12,
@@ -571,7 +571,7 @@
         "zh-CN": "魔法消除",
         "zh-TW": "魔法消除"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 13,
@@ -592,7 +592,7 @@
         "zh-CN": "城门开关状态",
         "zh-TW": "城門開關狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 14,
@@ -626,7 +626,7 @@
         "zh-CN": "正在监视城堡。",
         "zh-TW": "正在監視城堡。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 15,
@@ -661,7 +661,7 @@
         "zh-CN": "正在攻城",
         "zh-TW": "正在攻城"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 16,
@@ -696,7 +696,7 @@
         "zh-CN": "正在攻城",
         "zh-TW": "正在攻城"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 17,
@@ -731,7 +731,7 @@
         "zh-CN": "正在攻城",
         "zh-TW": "正在攻城"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 18,
@@ -765,7 +765,7 @@
         "zh-CN": "隐身中",
         "zh-TW": "隱身中"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 19,
@@ -786,7 +786,7 @@
         "zh-CN": "暗黑权杖战斗技能",
         "zh-TW": "黑暗權杖戰鬥技能"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 20,
@@ -807,7 +807,7 @@
         "zh-CN": "王冠刻印登记状态",
         "zh-TW": "王冠登記狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 21,
@@ -828,7 +828,7 @@
         "zh-CN": "狼之祭坛 可签订契约",
         "zh-TW": "狼之祭壇 可簽訂契約"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 22,
@@ -849,7 +849,7 @@
         "zh-CN": "狼之祭坛 无法签订契约",
         "zh-TW": "狼之祭壇 無法簽訂契約"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 23,
@@ -870,7 +870,7 @@
         "zh-CN": "狼之祭坛 契约状态",
         "zh-TW": "狼之祭壇 契約狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 24,
@@ -891,7 +891,7 @@
         "zh-CN": "狼之祭坛 尝试签订契约",
         "zh-TW": "狼之祭壇 嘗試簽訂契約"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 25,
@@ -912,7 +912,7 @@
         "zh-CN": "狼之祭坛 占领状态",
         "zh-TW": "狼之祭壇 佔領狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 26,
@@ -933,7 +933,7 @@
         "zh-CN": "狼之祭坛 英雄契约状态",
         "zh-TW": "狼之祭壇 英雄契約狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 27,
@@ -954,7 +954,7 @@
         "zh-CN": "狼魂NPC透明化",
         "zh-TW": "冷狼NPC透明化"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 28,
@@ -965,7 +965,7 @@
         "en": "GM"
       },
       "hidden": true,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 29,
@@ -1118,7 +1118,7 @@
         "zh-CN": "神殿 - 迅捷咒语",
         "zh-TW": "神殿 - 迅捷咒語"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 33,
@@ -1138,7 +1138,7 @@
         "zh-CN": "神殿 - 升华咒语",
         "zh-TW": "神殿 - 昇華咒語"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 34,
@@ -1172,7 +1172,7 @@
         "zh-CN": "吸收 100% 的伤害。",
         "zh-TW": "吸收 100% 的傷害。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 35,
@@ -1912,7 +1912,7 @@
         "zh-CN": "中毒状态",
         "zh-TW": "中毒狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 56,
@@ -1947,7 +1947,7 @@
         "zh-CN": "移动速度降低。",
         "zh-TW": "移動速度降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 57,
@@ -1979,7 +1979,7 @@
         "zh-CN": "无法移动",
         "zh-TW": "無法移動"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 58,
@@ -2014,7 +2014,7 @@
         "zh-CN": "防御力降低 10%。",
         "zh-TW": "防禦力降低 10%。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 59,
@@ -2035,7 +2035,7 @@
         "zh-CN": "攻击力降低",
         "zh-TW": "攻擊力降低"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 60,
@@ -2056,7 +2056,7 @@
         "zh-CN": "魔力增幅降低",
         "zh-TW": "魔力增幅降低"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 61,
@@ -2090,7 +2090,7 @@
         "zh-CN": "无法移动",
         "zh-TW": "無法移動"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 62,
@@ -2110,7 +2110,7 @@
         "zh-CN": "魔法防御",
         "zh-TW": "魔法防禦"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 63,
@@ -2131,7 +2131,7 @@
         "zh-CN": "怪物魔法攻击抗性",
         "zh-TW": "怪物魔法攻擊抗性"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 64,
@@ -2152,7 +2152,7 @@
         "zh-CN": "怪物化学攻击抗性",
         "zh-TW": "怪物化學攻擊抗性"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 65,
@@ -2186,7 +2186,7 @@
         "zh-CN": "无法移动",
         "zh-TW": "無法移動"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 66,
@@ -2207,7 +2207,7 @@
         "zh-CN": "狼魂加护状态",
         "zh-TW": "冷狼加護狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 67,
@@ -2228,7 +2228,7 @@
         "zh-CN": "狼魂加护状态",
         "zh-TW": "冷狼加護狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 68,
@@ -2249,7 +2249,7 @@
         "zh-CN": "狼魂加护状态",
         "zh-TW": "冷狼加護狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 69,
@@ -2270,7 +2270,7 @@
         "zh-CN": "狼魂加护状态",
         "zh-TW": "冷狼加護狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 70,
@@ -2291,7 +2291,7 @@
         "zh-CN": "狼魂加护状态",
         "zh-TW": "冷狼加護狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 71,
@@ -2349,7 +2349,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 72,
@@ -2381,7 +2381,7 @@
         "zh-CN": "短时间内陷入睡眠",
         "zh-TW": "短時間內陷入睡眠"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 73,
@@ -2414,7 +2414,7 @@
         "zh-TW": "視野縮小，攻擊成功率降低。"
       },
       "family": "blind",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 74,
@@ -2445,7 +2445,7 @@
         "zh-CN": "召唤兽尼尔的攻击",
         "zh-TW": "召喚獸尼爾的攻擊"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 75,
@@ -2477,7 +2477,7 @@
         "zh-CN": "召唤兽沙穆特的攻击",
         "zh-TW": "召喚獸沙穆特的攻擊"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 76,
@@ -2509,7 +2509,7 @@
         "zh-CN": "攻击力降低。",
         "zh-TW": "攻擊力降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 77,
@@ -2541,7 +2541,7 @@
         "zh-CN": "防御力降低。",
         "zh-TW": "防禦力降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 78,
@@ -2761,7 +2761,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 82,
@@ -2832,7 +2832,7 @@
         "zh-TW": "火焰打擊"
       },
       "hidden": true,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 84,
@@ -2851,7 +2851,7 @@
         "zh-TW": "巨型風暴"
       },
       "hidden": true,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 85,
@@ -2870,7 +2870,7 @@
         "zh-TW": "閃電衝擊"
       },
       "hidden": true,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 86,
@@ -2905,7 +2905,7 @@
         "zh-CN": "寒冷使移动速度降低。",
         "zh-TW": "寒冷使移動速度降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 87,
@@ -3326,7 +3326,7 @@
         "zh-CN": "可进入竞技场观看决斗。",
         "zh-TW": "可進入競技場觀看決鬥。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 99,
@@ -3630,7 +3630,7 @@
         "zh-CN": "晋升",
         "zh-TW": "晉升"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 106,
@@ -3665,7 +3665,7 @@
         "zh-CN": "传送指令窗口锁定五分钟。",
         "zh-TW": "傳送指令視窗鎖定五分鐘。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 107,
@@ -3700,7 +3700,7 @@
         "zh-CN": "经验值获得 50%\n物品掉落率 50%",
         "zh-TW": "經驗值獲得 50%\n物品掉落率 50%"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 108,
@@ -3735,7 +3735,7 @@
         "zh-CN": "经验值获得 50%\n物品掉落率 0%",
         "zh-TW": "經驗值獲得 50%\n物品掉落率 0%"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 112,
@@ -4153,7 +4153,7 @@
         "zh-TW": "經驗值獲得 50%\n物品掉落率 0%"
       },
       "hidden": true,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 121,
@@ -4254,7 +4254,7 @@
           }
         }
       ],
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 130,
@@ -4315,7 +4315,7 @@
         }
       ],
       "family": "increaseHealth",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 131,
@@ -4377,7 +4377,7 @@
         }
       ],
       "family": "increaseBlock",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 132,
@@ -4412,7 +4412,7 @@
         "zh-CN": "降低防御成功率。",
         "zh-TW": "降低防禦成功率。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 133,
@@ -4446,7 +4446,7 @@
         "zh-CN": "无敌状态",
         "zh-TW": "無敵狀態"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 134,
@@ -4479,7 +4479,7 @@
         "zh-TW": "大幅提高防禦力與生命值。"
       },
       "family": "ironDefense",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 135,
@@ -4559,7 +4559,7 @@
       ],
       "family": "swellLife",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 136,
@@ -4593,7 +4593,7 @@
       },
       "family": "swellLife",
       "tier": 2,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 137,
@@ -4628,7 +4628,7 @@
         "zh-CN": "每秒损失生命值。",
         "zh-TW": "每秒損失生命值。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 138,
@@ -4784,7 +4784,7 @@
         "zh-CN": "以魔法值吸收伤害，\n并提高最大魔法值。",
         "zh-TW": "以法力吸收傷害，\n並提高最大法力。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 141,
@@ -4819,7 +4819,7 @@
         "zh-CN": "降低攻击速度。",
         "zh-TW": "降低攻擊速度。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 142,
@@ -4852,7 +4852,7 @@
         "zh-TW": "提高所有屬性。"
       },
       "family": "bless",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 143,
@@ -4886,7 +4886,7 @@
       },
       "family": "infinityArrow",
       "tier": 1,
-      "showTime": false,
+      "showTime": true,
       "cancelSkill": 441
     },
     {
@@ -4921,7 +4921,7 @@
       },
       "family": "blind",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 145,
@@ -4953,7 +4953,7 @@
         "zh-CN": "每秒生命值被吸取并转移给对方。",
         "zh-TW": "每秒生命值被吸取並轉移給對方。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 146,
@@ -4987,7 +4987,7 @@
         "zh-CN": "冰冻：无法移动。",
         "zh-TW": "冰凍：無法移動。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 147,
@@ -5005,7 +5005,7 @@
         "zh-CN": "大地束缚",
         "zh-TW": "大地束縛"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 148,
@@ -5077,7 +5077,7 @@
       ],
       "family": "criticalDamageIncrease",
       "tier": 2,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 149,
@@ -5114,7 +5114,7 @@
       },
       "family": "criticalDamageIncrease",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 150,
@@ -5144,7 +5144,7 @@
         "zh-CN": "诅咒力、魔力、攻击力与最大魔法值提高。\n防御力与最大生命值降低。",
         "zh-TW": "詛咒、魔力、攻擊力與最大法力提高。\n防禦力與最大生命降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 151,
@@ -5174,7 +5174,7 @@
         "zh-CN": "诅咒力、魔力、攻击力与最大魔法值提高。\n防御力与最大生命值降低。",
         "zh-TW": "詛咒、魔力、攻擊力與最大法力提高。\n防禦力與最大生命降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 152,
@@ -5204,7 +5204,7 @@
         "zh-CN": "诅咒力、魔力、攻击力与最大魔法值提高。\n防御力与最大生命值降低。",
         "zh-TW": "詛咒、魔力、攻擊力與最大法力提高。\n防禦力與最大生命降低。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 153,
@@ -5267,7 +5267,7 @@
       ],
       "family": "increaseBlock",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 154,
@@ -5336,7 +5336,7 @@
       ],
       "family": "increaseBlock",
       "tier": 2,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 155,
@@ -5399,7 +5399,7 @@
       ],
       "family": "increaseHealth",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 156,
@@ -5434,7 +5434,7 @@
         "zh-CN": "提高无视敌人防御的几率。\n成功时，敌人可能受到穿透护甲效果。",
         "zh-TW": "提高無視敵人防禦的機率。\n成功時，敵人可能受到穿透護甲效果。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 157,
@@ -5469,7 +5469,7 @@
         "zh-CN": "每秒因火焰损失生命值。",
         "zh-TW": "每秒因火焰損失生命值。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 158,
@@ -5502,7 +5502,7 @@
         "zh-CN": "每秒因冰霜损失生命值。",
         "zh-TW": "每秒因冰霜損失生命值。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 159,
@@ -5538,7 +5538,7 @@
         "zh-TW": "每秒因中毒損失生命值。"
       },
       "family": "poisonArrow",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 160,
@@ -5575,7 +5575,7 @@
       },
       "family": "poisonArrow",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 161,
@@ -5609,7 +5609,7 @@
       },
       "family": "bless",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 162,
@@ -5641,7 +5641,7 @@
         "zh-CN": "降低攻击率。",
         "zh-TW": "降低攻擊率。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 163,
@@ -5673,7 +5673,7 @@
         "zh-CN": "降低防御率。",
         "zh-TW": "降低防禦率。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 164,
@@ -5708,7 +5708,7 @@
         "zh-CN": "降低防御率。",
         "zh-TW": "降低防禦率。"
       },
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 165,
@@ -5742,7 +5742,7 @@
       },
       "family": "ironDefense",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 166,
@@ -5775,7 +5775,7 @@
         "zh-TW": "每秒損失生命值。"
       },
       "family": "bloodHowl",
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 167,
@@ -5809,7 +5809,7 @@
       },
       "family": "bloodHowl",
       "tier": 1,
-      "showTime": false
+      "showTime": true
     },
     {
       "number": 169,
@@ -5843,7 +5843,7 @@
         "zh-CN": "降低防御力与防御成功率。",
         "zh-TW": "降低防禦力與防禦成功率。"
       },
-      "showTime": false
+      "showTime": true
     }
   ]
 }

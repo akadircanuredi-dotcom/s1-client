@@ -110,11 +110,11 @@ constexpr DocumentPlacement Placements[] = {
     {"move_command.rml", 8.3f, MainScene},
     {"crywolf.rml", 10.0f, MainScene},
     // CInGameShop::GetLayerDepth(): the shop sits above crywolf and below kanturu_enter.
-    {"in_game_shop.rml", 10.08f, MainScene},
+    {"in_game_shop.rml", 10.62f, MainScene},
     // The shop's own buy dialog, above the shop it opens from.
-    {"igs_buy_package.rml", 10.09f, MainScene},
-    {"igs_buy_select.rml", 10.09f, MainScene},
-    {"igs_send_gift.rml", 10.09f, MainScene},
+    {"igs_buy_package.rml", 10.64f, MainScene},
+    {"igs_buy_select.rml", 10.64f, MainScene},
+    {"igs_send_gift.rml", 10.64f, MainScene},
     {"kanturu_enter.rml", 10.1f, MainScene},
     {"master_level.rml", 10.1f, MainScene},
     {"master_level_band.rml", 10.1f, MainScene},
