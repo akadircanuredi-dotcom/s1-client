@@ -119,8 +119,16 @@ void ClampPanelCoords(Rml::Element* panel, int& posX, int& posY)
 
 bool ShouldShow(bool rawShown)
 {
-    const bool inShop = g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP);
-    return rawShown && !inShop;
+    if (g_pNewUISystem != nullptr)
+    {
+        if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP) ||
+            g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY) ||
+            g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CHARACTER))
+        {
+            return false;
+        }
+    }
+    return rawShown;
 }
 
 bool ConsumeCollapsedChanged()
