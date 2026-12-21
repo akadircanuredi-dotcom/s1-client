@@ -1,0 +1,47 @@
+{
+  "utcOffsetMinutes": 0,
+  "events": [
+    {
+      "name": "Blood Castle",
+      "shortName": "BC",
+      "durationMinutes": 20,
+      "times": ["01:00", "05:00", "09:00", "13:00", "17:00", "21:00"]
+    },
+    {
+      "name": "Devil Square",
+      "shortName": "DS",
+      "durationMinutes": 25,
+      "times": ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]
+    },
+    {
+      "name": "Chaos Castle",
+      "shortName": "CC",
+      "durationMinutes": 15,
+      "times": ["12:00", "22:00"]
+    },
+    {
+      "name": "Golden Invasion",
+      "shortName": "GOLD",
+      "durationMinutes": 30,
+      "times": ["00:30", "04:30", "08:30", "12:30", "16:30", "20:30"]
+    },
+    {
+      "name": "Red Dragon",
+      "shortName": "DRAG",
+      "durationMinutes": 30,
+      "times": ["01:30", "05:30", "09:30", "13:30", "17:30", "21:30"]
+    },
+    {
+      "name": "White Wizard",
+      "shortName": "WW",
+      "durationMinutes": 30,
+      "times": ["02:30", "06:30", "10:30", "14:30", "18:30", "22:30"]
+    },
+    {
+      "name": "Happy Hour",
+      "shortName": "EXP",
+      "durationMinutes": 60,
+      "times": ["00:05", "06:05", "12:05", "18:05"]
+    }
+  ]
+}

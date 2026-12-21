@@ -106,6 +106,7 @@ constexpr DocumentPlacement Placements[] = {
     // CSlideWindow::GetLayerDepth() is 1.91 -- it sits under the windows, as the band did.
     {"slide_notice.rml", 1.91f, MainScene},
     {"radar_minimap.rml", 7.8f, MainScene},
+    {"event_schedule_hud.rml", 7.85f, MainScene},
     {"mini_map.rml", 8.1f, MainScene},
     {"help_window.rml", 8.3f, MainScene},
     {"move_command.rml", 8.3f, MainScene},

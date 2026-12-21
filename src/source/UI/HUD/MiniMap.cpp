@@ -3,6 +3,7 @@
 #include "Core/Input/KeyBindings.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
+#include "Data/GameData/Common/DataJson.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "I18N/All.h"
 
@@ -34,6 +35,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <ctime>
 #include <limits>
 #include <queue>
 
@@ -71,6 +73,38 @@ constexpr float kRadarPortalSize = 12.f;
 constexpr float kRadarPinSize = 9.f;
 constexpr float kRadarDotSize = 4.f;
 constexpr float kRadarDragThreshold = 5.f;
+
+// Top-left collapsible draggable Event Schedule HUD geometry (physical px, matches event_schedule_hud.rcss).
+constexpr float kEventPillWidth = 118.f;
+constexpr float kEventPillHeight = 22.f;
+constexpr float kEventPanelWidth = 196.f;
+constexpr float kEventPanelHeight = 176.f;
+
+int ParseHHMM(const std::string& text)
+{
+    int hh = 0;
+    int mm = 0;
+    if (std::sscanf(text.c_str(), "%d:%d", &hh, &mm) == 2 && hh >= 0 && hh < 24 && mm >= 0 && mm < 60)
+    {
+        return hh * 3600 + mm * 60;
+    }
+    return -1;
+}
+
+Rml::String FormatCountdown(int seconds)
+{
+    if (seconds < 0)
+        seconds = 0;
+    const int hh = seconds / 3600;
+    const int mm = (seconds % 3600) / 60;
+    const int ss = seconds % 60;
+    char buf[32];
+    if (hh > 0)
+        std::snprintf(buf, sizeof(buf), "%02d:%02d:%02d", hh, mm, ss);
+    else
+        std::snprintf(buf, sizeof(buf), "%02d:%02d", mm, ss);
+    return Rml::String(buf);
+}
 
 template <typename Model, typename T>
 void Sync(RmlModelBinder<Model>& binder, T Model::* field, const char* name, T value)
@@ -327,6 +361,7 @@ void mu::ui::window::CMiniMap::Release()
 
     m_RmlView.Release();
     m_RadarView.Release();
+    m_EventTimerView.Release();
 }
 
 void mu::ui::window::CMiniMap::SetBtnPos(int Num, float x, float y, float nx, float ny)
@@ -585,9 +620,51 @@ bool mu::ui::window::CMiniMap::Update()
         }
     }
 
+    if (m_eventDragActive)
+    {
+        const bool leftMouseHeld = mu::ui::window::IsRepeat(VK_LBUTTON) || mu::ui::window::IsPress(VK_LBUTTON);
+        if (leftMouseHeld)
+        {
+            const float dx = g_fWindowMouseX - m_eventDragStartMouseX;
+            const float dy = g_fWindowMouseY - m_eventDragStartMouseY;
+            if (std::fabs(dx) > kRadarDragThreshold || std::fabs(dy) > kRadarDragThreshold)
+            {
+                m_eventDragMoved = true;
+            }
+            if (m_eventDragMoved)
+            {
+                const float boxW = m_eventExpanded ? kEventPanelWidth : kEventPillWidth;
+                const float boxH = m_eventExpanded ? kEventPanelHeight : kEventPillHeight;
+                const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
+                const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
+                m_eventX = std::clamp(m_eventDragStartX + dx, 0.f, maxX);
+                m_eventY = std::clamp(m_eventDragStartY + dy, 0.f, maxY);
+            }
+        }
+        else
+        {
+            const bool wasMoved = m_eventDragMoved;
+            const bool wasPill = m_eventDragIsPill;
+            m_eventDragActive = false;
+            m_eventDragMoved = false;
+            m_eventDragIsPill = false;
+            if (!wasMoved && wasPill)
+            {
+                m_eventExpanded = true;
+                const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - kEventPanelWidth);
+                const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - kEventPanelHeight);
+                m_eventX = std::clamp(m_eventX, 0.f, maxX);
+                m_eventY = std::clamp(m_eventY, 0.f, maxY);
+                m_eventLastSecond = -1;
+                PlayBuffer(SOUND_CLICK01);
+            }
+        }
+    }
+
     UpdateNavigator();
     SyncRmlModel();
     SyncRadarModel();
+    SyncEventTimerModel();
 
     if (m_PendingClose)
     {
@@ -1238,4 +1315,236 @@ void mu::ui::window::CMiniMap::SyncRadarMap()
         model.markers = std::move(markers);
         m_RadarView.MarkDirty("markers");
     }
+}
+
+void mu::ui::window::CMiniMap::LoadEventSchedule()
+{
+    if (m_eventScheduleLoaded)
+        return;
+    m_eventScheduleLoaded = true;
+    m_eventSchedule.clear();
+    m_eventUtcOffsetMin = 0;
+
+    if (const auto bytes = Content::ReadFile(L"Data\\Interface\\RmlUi\\event_schedule.json"))
+    {
+        try
+        {
+            const auto doc = Data::Json::OrderedJson::parse(*bytes);
+            if (doc.contains("utcOffsetMinutes") && doc["utcOffsetMinutes"].is_number_integer())
+            {
+                m_eventUtcOffsetMin = doc["utcOffsetMinutes"].get<int>();
+            }
+            if (doc.contains("events") && doc["events"].is_array())
+            {
+                for (const auto& item : doc["events"])
+                {
+                    EventScheduleDef def;
+                    def.name = item.value("name", "");
+                    def.shortName = item.value("shortName", def.name);
+                    def.durationMinutes = item.value("durationMinutes", 20);
+                    if (item.contains("times") && item["times"].is_array())
+                    {
+                        for (const auto& t : item["times"])
+                        {
+                            if (!t.is_string())
+                                continue;
+                            const int sec = ParseHHMM(t.get<std::string>());
+                            if (sec >= 0)
+                                def.startSecondsOfDay.push_back(sec);
+                        }
+                    }
+                    if (!def.name.empty() && !def.startSecondsOfDay.empty())
+                    {
+                        m_eventSchedule.push_back(std::move(def));
+                    }
+                }
+            }
+        }
+        catch (...)
+        {
+            m_eventSchedule.clear();
+        }
+    }
+
+    if (m_eventSchedule.empty())
+    {
+        auto addDef = [&](const char* name, const char* shortName, int durMin, std::initializer_list<const char*> times)
+        {
+            EventScheduleDef def;
+            def.name = name;
+            def.shortName = shortName;
+            def.durationMinutes = durMin;
+            for (const char* t : times)
+            {
+                const int sec = ParseHHMM(t);
+                if (sec >= 0)
+                    def.startSecondsOfDay.push_back(sec);
+            }
+            m_eventSchedule.push_back(std::move(def));
+        };
+        addDef("Blood Castle", "BC", 20, {"01:00", "05:00", "09:00", "13:00", "17:00", "21:00"});
+        addDef("Devil Square", "DS", 25, {"00:00", "04:00", "08:00", "12:00", "16:00", "20:00"});
+        addDef("Chaos Castle", "CC", 15, {"12:00", "22:00"});
+        addDef("Golden Invasion", "GOLD", 30, {"00:30", "04:30", "08:30", "12:30", "16:30", "20:30"});
+        addDef("Red Dragon", "DRAG", 30, {"01:30", "05:30", "09:30", "13:30", "17:30", "21:30"});
+        addDef("White Wizard", "WW", 30, {"02:30", "06:30", "10:30", "14:30", "18:30", "22:30"});
+        addDef("Happy Hour", "EXP", 60, {"00:05", "06:05", "12:05", "18:05"});
+    }
+}
+
+void mu::ui::window::CMiniMap::BindEventTimerRmlModel(Rml::DataModelConstructor& c, EventScheduleRmlModel& model)
+{
+    c.Bind("expanded", &model.expanded);
+    c.Bind("left", &model.left);
+    c.Bind("top", &model.top);
+    c.Bind("summary_text", &model.summaryText);
+    c.Bind("any_open", &model.anyOpen);
+
+    auto entry = c.RegisterStruct<EventScheduleEntry>();
+    entry.RegisterMember("name", &EventScheduleEntry::name);
+    entry.RegisterMember("countdown", &EventScheduleEntry::countdown);
+    entry.RegisterMember("open", &EventScheduleEntry::open);
+    c.RegisterArray<std::vector<EventScheduleEntry>>();
+    c.Bind("events", &model.events);
+
+    c.BindEventCallback("event_timer_pill_mousedown",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            event.StopPropagation();
+                            m_eventDragActive = true;
+                            m_eventDragMoved = false;
+                            m_eventDragIsPill = true;
+                            m_eventDragStartMouseX = g_fWindowMouseX;
+                            m_eventDragStartMouseY = g_fWindowMouseY;
+                            m_eventDragStartX = m_eventX;
+                            m_eventDragStartY = m_eventY;
+                        });
+    c.BindEventCallback("event_timer_drag_start",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            event.StopPropagation();
+                            m_eventDragActive = true;
+                            m_eventDragMoved = false;
+                            m_eventDragIsPill = false;
+                            m_eventDragStartMouseX = g_fWindowMouseX;
+                            m_eventDragStartMouseY = g_fWindowMouseY;
+                            m_eventDragStartX = m_eventX;
+                            m_eventDragStartY = m_eventY;
+                        });
+    c.BindEventCallback("event_timer_close",
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                        {
+                            event.StopPropagation();
+                            m_eventDragActive = false;
+                            m_eventDragMoved = false;
+                            m_eventDragIsPill = false;
+                            m_eventExpanded = false;
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+}
+
+void mu::ui::window::CMiniMap::SyncEventTimerModel()
+{
+    m_EventTimerView.Ensure();
+    if (!m_EventTimerView.Document())
+        return;
+
+    const bool inShop = g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP);
+    const bool visible = (SceneFlag == MAIN_SCENE) && !IsVisible() && !inShop && Hero != nullptr;
+    UI::RmlBridge::SyncDocumentVisibilityInFront(m_EventTimerView.Document(), visible);
+    if (!visible)
+    {
+        m_eventDragActive = false;
+        m_eventDragMoved = false;
+        return;
+    }
+
+    LoadEventSchedule();
+
+    const float boxW = m_eventExpanded ? kEventPanelWidth : kEventPillWidth;
+    const float boxH = m_eventExpanded ? kEventPanelHeight : kEventPillHeight;
+    m_eventX = std::clamp(m_eventX, 0.f, std::max(0.f, static_cast<float>(WindowWidth) - boxW));
+    m_eventY = std::clamp(m_eventY, 0.f, std::max(0.f, static_cast<float>(WindowHeight) - boxH));
+
+    Sync(m_EventTimerView.Binder(), &EventScheduleRmlModel::expanded, "expanded", m_eventExpanded);
+    Sync(m_EventTimerView.Binder(), &EventScheduleRmlModel::left, "left", m_eventX);
+    Sync(m_EventTimerView.Binder(), &EventScheduleRmlModel::top, "top", m_eventY);
+
+    const std::time_t nowUtc = std::time(nullptr);
+    if (static_cast<long long>(nowUtc) == m_eventLastSecond)
+        return;
+    m_eventLastSecond = static_cast<long long>(nowUtc);
+
+    const std::time_t shifted = nowUtc + static_cast<std::time_t>(m_eventUtcOffsetMin) * 60;
+    std::tm utcTm{};
+#if defined(_WIN32)
+    gmtime_s(&utcTm, &shifted);
+#else
+    gmtime_r(&shifted, &utcTm);
+#endif
+    const int curSec = utcTm.tm_hour * 3600 + utcTm.tm_min * 60 + utcTm.tm_sec;
+    constexpr int kDaySec = 86400;
+
+    std::vector<EventScheduleEntry> entries;
+    entries.reserve(m_eventSchedule.size());
+    bool anyOpen = false;
+    int bestOpenIdx = -1;
+    int bestNextSec = kDaySec + 1;
+    int bestNextIdx = -1;
+
+    for (std::size_t i = 0; i < m_eventSchedule.size(); ++i)
+    {
+        const EventScheduleDef& def = m_eventSchedule[i];
+        const int durSec = def.durationMinutes * 60;
+        bool isOpen = false;
+        int minDelta = kDaySec + 1;
+
+        for (const int startSec : def.startSecondsOfDay)
+        {
+            const int elapsed = (curSec - startSec + kDaySec) % kDaySec;
+            if (elapsed >= 0 && elapsed < durSec)
+            {
+                isOpen = true;
+                break;
+            }
+            const int delta = (startSec - curSec + kDaySec) % kDaySec;
+            const int nextWait = (delta == 0) ? kDaySec : delta;
+            if (nextWait < minDelta)
+            {
+                minDelta = nextWait;
+            }
+        }
+
+        if (isOpen)
+        {
+            anyOpen = true;
+            if (bestOpenIdx < 0)
+                bestOpenIdx = static_cast<int>(i);
+            entries.push_back({Rml::String(def.name), Rml::String("OPEN"), true});
+        }
+        else
+        {
+            if (minDelta < bestNextSec)
+            {
+                bestNextSec = minDelta;
+                bestNextIdx = static_cast<int>(i);
+            }
+            entries.push_back({Rml::String(def.name), FormatCountdown(minDelta), false});
+        }
+    }
+
+    Rml::String summary = "EVENT";
+    if (bestOpenIdx >= 0)
+    {
+        summary = Rml::String("EVENT • " + m_eventSchedule[bestOpenIdx].shortName + " OPEN");
+    }
+    else if (bestNextIdx >= 0)
+    {
+        summary = Rml::String("EVENT • " + m_eventSchedule[bestNextIdx].shortName + " ") + FormatCountdown(bestNextSec);
+    }
+
+    Sync(m_EventTimerView.Binder(), &EventScheduleRmlModel::anyOpen, "any_open", anyOpen);
+    Sync(m_EventTimerView.Binder(), &EventScheduleRmlModel::summaryText, "summary_text", std::move(summary));
+    m_EventTimerView.GetModel().events = std::move(entries);
+    m_EventTimerView.MarkDirty("events");
 }

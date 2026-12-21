@@ -1,0 +1,27 @@
+<rml>
+	<!-- bound-geometry: the draggable event schedule HUD's position (left/top) tracks user drag in physical px. -->
+<head>
+	<title>Event Schedule</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="event_schedule_hud.rcss"/>
+</head>
+<body data-model="event_schedule_hud">
+	<div class="et-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
+		<div class="et-pill" data-if="!expanded" data-class-open="any_open" data-event-mousedown="event_timer_pill_mousedown">
+			<span class="et-pill-text">{{summary_text}}</span>
+		</div>
+		<div class="et-panel" data-if="expanded">
+			<div class="et-header">
+				<div class="et-title" data-event-mousedown="event_timer_drag_start">EVENTS</div>
+				<div class="et-close-btn" data-event-click="event_timer_close">×</div>
+			</div>
+			<div class="et-list">
+				<div class="et-row" data-for="ev : events">
+					<span class="et-name">{{ev.name}}</span>
+					<span class="et-time" data-class-open="ev.open">{{ev.countdown}}</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

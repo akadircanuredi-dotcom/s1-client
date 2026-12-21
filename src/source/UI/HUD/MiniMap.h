@@ -64,6 +64,17 @@ private:
     void SyncRadarMap();
     void AdjustRadarZoom(float delta);
     void HandleRadarClick();
+    void BindEventTimerRmlModel(Rml::DataModelConstructor& c, EventScheduleRmlModel& model);
+    void LoadEventSchedule();
+    void SyncEventTimerModel();
+
+    struct EventScheduleDef
+    {
+        std::string name;
+        std::string shortName;
+        int durationMinutes = 20;
+        std::vector<int> startSecondsOfDay;
+    };
 
     CManager* m_pNewUIMng;
     MINI_MAP m_Mini_Map_Data[MAX_MINI_MAP_DATA];
@@ -81,6 +92,10 @@ private:
         "radar_minimap",
         [this](Rml::DataModelConstructor& c, RadarMiniMapRmlModel& model) { BindRadarRmlModel(c, model); },
         {{"Data/Interface/RmlUi/radar_minimap.rml"}}};
+    UI::RmlBridge::ThemedView<EventScheduleRmlModel> m_EventTimerView{
+        "event_schedule_hud",
+        [this](Rml::DataModelConstructor& c, EventScheduleRmlModel& model) { BindEventTimerRmlModel(c, model); },
+        {{"Data/Interface/RmlUi/event_schedule_hud.rml"}}};
     bool m_PendingClose = false;
     bool m_PendingNavClick = false;
     bool m_PendingNavCancel = false;
@@ -102,6 +117,20 @@ private:
     bool m_pendingRadarNavClick = false;
     float m_pendingRadarClickX = 0.f;
     float m_pendingRadarClickY = 0.f;
+    bool m_eventExpanded = false;
+    bool m_eventScheduleLoaded = false;
+    int m_eventUtcOffsetMin = 0;
+    std::vector<EventScheduleDef> m_eventSchedule;
+    long long m_eventLastSecond = -1;
+    float m_eventX = 12.f;
+    float m_eventY = 32.f;
+    bool m_eventDragActive = false;
+    bool m_eventDragMoved = false;
+    bool m_eventDragIsPill = false;
+    float m_eventDragStartMouseX = 0.f;
+    float m_eventDragStartMouseY = 0.f;
+    float m_eventDragStartX = 0.f;
+    float m_eventDragStartY = 0.f;
     bool m_navActive = false;
     int m_navTargetX = 0;
     int m_navTargetY = 0;

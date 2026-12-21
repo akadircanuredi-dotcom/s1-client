@@ -1,0 +1,132 @@
+/* Draggable collapsible Event Schedule HUD widget (legacy theme mirror). */
+
+body {
+	pointer-events: none;
+}
+
+.et-root {
+	display: block;
+	position: absolute;
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
+
+.et-pill {
+	display: block;
+	box-sizing: border-box;
+	min-width: 118px;
+	height: 22px;
+	line-height: 20px;
+	padding: 0 9px;
+	text-align: center;
+	background-color: rgba(10, 12, 18, 220);
+	border: 1px rgba(196, 158, 84, 215);
+	border-radius: 11px;
+	cursor: move;
+	pointer-events: auto;
+}
+
+.et-pill:hover {
+	background-color: rgba(34, 30, 20, 240);
+}
+
+.et-pill.open {
+	border-color: rgba(110, 231, 183, 230);
+}
+
+.et-pill-text {
+	display: block;
+	color: #ffe08a;
+	font-size: 10px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.et-pill.open .et-pill-text {
+	color: #6ee7b7;
+}
+
+.et-panel {
+	display: block;
+	width: 196px;
+	box-sizing: border-box;
+	background-color: rgba(10, 12, 18, 232);
+	border: 1px rgba(196, 158, 84, 225);
+	border-radius: 6px;
+	pointer-events: auto;
+}
+
+.et-header {
+	display: flex;
+	align-items: center;
+	width: 194px;
+	height: 22px;
+	box-sizing: border-box;
+	border-bottom: 1px rgba(196, 158, 84, 110);
+	pointer-events: auto;
+}
+
+.et-title {
+	display: block;
+	flex: 1;
+	height: 22px;
+	line-height: 21px;
+	padding-left: 9px;
+	color: #ffe08a;
+	font-size: 10px;
+	font-weight: bold;
+	cursor: move;
+	pointer-events: auto;
+}
+
+.et-close-btn {
+	display: block;
+	width: 22px;
+	height: 20px;
+	line-height: 19px;
+	text-align: center;
+	color: #fca5a5;
+	font-size: 12px;
+	font-weight: bold;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.et-close-btn:hover {
+	background-color: rgba(165, 38, 38, 220);
+	color: #ffffff;
+}
+
+.et-list {
+	display: block;
+	padding: 4px 8px 6px 8px;
+	pointer-events: none;
+}
+
+.et-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 20px;
+	line-height: 20px;
+	border-bottom: 1px rgba(255, 255, 255, 18);
+}
+
+.et-name {
+	display: block;
+	color: #e5e7eb;
+	font-size: 10px;
+	white-space: nowrap;
+}
+
+.et-time {
+	display: block;
+	color: #ffe08a;
+	font-size: 10px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.et-time.open {
+	color: #6ee7b7;
+}

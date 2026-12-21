@@ -63,4 +63,21 @@ struct RadarMiniMapRmlModel
     float navPinSize = 10.f;
     Rml::String navTransform;
 };
+
+struct EventScheduleEntry
+{
+    Rml::String name;
+    Rml::String countdown;
+    bool open = false;
+};
+
+struct EventScheduleRmlModel
+{
+    bool expanded = false;
+    float left = 12.f;
+    float top = 32.f;
+    Rml::String summaryText = "EVENT";
+    bool anyOpen = false;
+    std::vector<EventScheduleEntry> events;
+};
 } // namespace mu::ui::window
