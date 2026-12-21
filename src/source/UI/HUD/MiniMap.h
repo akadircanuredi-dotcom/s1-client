@@ -59,6 +59,11 @@ private:
     void ClearNavigator();
     void AdjustZoom(float delta);
     void HandleNavigatorClick();
+    void BindRadarRmlModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel& model);
+    void SyncRadarModel();
+    void SyncRadarMap();
+    void AdjustRadarZoom(float delta);
+    void HandleRadarClick();
 
     CManager* m_pNewUIMng;
     MINI_MAP m_Mini_Map_Data[MAX_MINI_MAP_DATA];
@@ -72,12 +77,27 @@ private:
                                                          [this](Rml::DataModelConstructor& c, MiniMapRmlModel& model)
                                                          { BindRmlModel(c, model); },
                                                          {{"Data/Interface/RmlUi/mini_map.rml"}}};
+    UI::RmlBridge::ThemedView<RadarMiniMapRmlModel> m_RadarView{
+        "radar_minimap",
+        [this](Rml::DataModelConstructor& c, RadarMiniMapRmlModel& model) { BindRadarRmlModel(c, model); },
+        {{"Data/Interface/RmlUi/radar_minimap.rml"}}};
     bool m_PendingClose = false;
     bool m_PendingNavClick = false;
     bool m_PendingNavCancel = false;
     float m_PendingClickMouseX = 0.f;
     float m_PendingClickMouseY = 0.f;
     float m_zoom = 1.0f;
+    bool m_radarCollapsed = false;
+    bool m_radarPosInit = false;
+    float m_radarX = 0.f;
+    float m_radarY = 0.f;
+    bool m_radarDragging = false;
+    float m_radarDragOffsetX = 0.f;
+    float m_radarDragOffsetY = 0.f;
+    float m_radarZoom = 0.75f;
+    bool m_pendingRadarNavClick = false;
+    float m_pendingRadarClickX = 0.f;
+    float m_pendingRadarClickY = 0.f;
     bool m_navActive = false;
     int m_navTargetX = 0;
     int m_navTargetY = 0;

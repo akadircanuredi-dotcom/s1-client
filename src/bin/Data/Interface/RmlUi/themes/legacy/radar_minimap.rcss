@@ -1,0 +1,260 @@
+/* Round draggable collapsible corner radar mini-map (legacy theme mirror). */
+
+@spritesheet rm-hero-sheet { src: "../../../mini_map_ui_cha.tga"; rm-hero: 0px 0px 17.5px 17.5px; }
+@spritesheet rm-npc-sheet { src: "../../../mini_map_ui_npc.tga"; rm-npc: 0px 0px 17.5px 17.5px; }
+@spritesheet rm-portal-sheet { src: "../../../mini_map_ui_portal.tga"; rm-portal: 0px 0px 17.5px 17.5px; }
+
+body {
+	pointer-events: none;
+}
+
+.radar-root {
+	position: absolute;
+	pointer-events: none;
+}
+
+.radar-pill {
+	display: flex;
+	align-items: center;
+	width: 112px;
+	height: 22px;
+	box-sizing: border-box;
+	background-color: rgba(10, 12, 18, 225);
+	border: 1px rgba(196, 158, 84, 220);
+	border-radius: 11px;
+	pointer-events: auto;
+}
+
+.radar-pill-drag {
+	flex: 1;
+	height: 20px;
+	line-height: 20px;
+	padding-left: 8px;
+	color: #ffe08a;
+	font-size: 10px;
+	font-weight: bold;
+	white-space: nowrap;
+	cursor: move;
+	pointer-events: auto;
+}
+
+.radar-expanded {
+	width: 180px;
+	pointer-events: none;
+}
+
+.radar-header {
+	display: flex;
+	align-items: center;
+	width: 180px;
+	height: 20px;
+	box-sizing: border-box;
+	background-color: rgba(10, 12, 18, 215);
+	border: 1px rgba(196, 158, 84, 200);
+	border-radius: 10px;
+	pointer-events: auto;
+}
+
+.radar-drag-grip {
+	flex: 1;
+	height: 18px;
+	line-height: 18px;
+	padding-left: 10px;
+	color: #ffe08a;
+	font-size: 10px;
+	font-weight: bold;
+	white-space: nowrap;
+	cursor: move;
+	pointer-events: auto;
+}
+
+.radar-toggle-btn {
+	width: 22px;
+	height: 18px;
+	line-height: 17px;
+	text-align: center;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: bold;
+	border-left: 1px rgba(196, 158, 84, 120);
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.radar-toggle-btn:hover {
+	background-color: rgba(196, 158, 84, 90);
+	color: #ffe08a;
+}
+
+.radar-circle-wrap {
+	position: relative;
+	width: 180px;
+	height: 180px;
+	pointer-events: none;
+}
+
+.radar-circle {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 180px;
+	height: 180px;
+	border-radius: 90px;
+	overflow: hidden;
+	clip: always;
+	background-color: rgba(8, 10, 14, 235);
+	pointer-events: none;
+}
+
+.radar-ring {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 180px;
+	height: 180px;
+	box-sizing: border-box;
+	border-radius: 90px;
+	border: 2px rgba(196, 158, 84, 230);
+	pointer-events: none;
+}
+
+.radar-map {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 800px;
+	height: 800px;
+	transform-origin: left top;
+	pointer-events: none;
+}
+
+.radar-marker {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: left top;
+	decorator: image(rm-npc);
+	pointer-events: none;
+}
+
+.radar-marker.portal {
+	decorator: image(rm-portal);
+}
+
+.radar-nav-dot {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 4px;
+	height: 4px;
+	transform-origin: left top;
+	background-color: rgba(110, 231, 183, 230);
+	border: 1px rgba(255, 255, 255, 210);
+	border-radius: 2px;
+	pointer-events: none;
+}
+
+.radar-nav-pin {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: left top;
+	background-color: rgba(255, 204, 48, 240);
+	border: 1px rgb(255, 255, 255);
+	border-radius: 5px;
+	pointer-events: none;
+}
+
+.radar-hero {
+	position: absolute;
+	left: 84px;
+	top: 84px;
+	width: 12px;
+	height: 12px;
+	decorator: image(rm-hero);
+	pointer-events: none;
+}
+
+.radar-hit {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 180px;
+	height: 180px;
+	border-radius: 90px;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.radar-footer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	width: 180px;
+	height: 22px;
+	pointer-events: none;
+}
+
+.radar-zoom-bar {
+	display: flex;
+	align-items: center;
+	height: 18px;
+	background-color: rgba(10, 12, 18, 225);
+	border: 1px rgba(196, 158, 84, 210);
+	border-radius: 9px;
+	pointer-events: auto;
+}
+
+.radar-btn {
+	width: 18px;
+	height: 16px;
+	line-height: 16px;
+	text-align: center;
+	color: #ffe08a;
+	font-size: 11px;
+	font-weight: bold;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.radar-btn:hover {
+	background-color: rgba(196, 158, 84, 80);
+	color: #ffffff;
+}
+
+.radar-zoom-label {
+	min-width: 30px;
+	height: 16px;
+	line-height: 16px;
+	text-align: center;
+	color: #ffffff;
+	font-size: 9px;
+	font-weight: bold;
+	border-left: 1px rgba(196, 158, 84, 90);
+	border-right: 1px rgba(196, 158, 84, 90);
+}
+
+.radar-nav-pill {
+	padding: 0 6px;
+	height: 18px;
+	line-height: 16px;
+	background-color: rgba(22, 54, 34, 225);
+	border: 1px rgba(105, 215, 145, 215);
+	border-radius: 9px;
+	color: #bbf7d0;
+	font-size: 9px;
+	font-weight: bold;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.radar-nav-pill:hover {
+	background-color: rgba(110, 30, 30, 230);
+	border-color: #fca5a5;
+	color: #ffffff;
+}
+
+.radar-nav-x {
+	color: #fca5a5;
+}

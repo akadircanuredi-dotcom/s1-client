@@ -41,6 +41,7 @@ extern BYTE m_OccupationState;
 extern float g_fWindowMouseX;
 extern float g_fWindowMouseY;
 extern int MouseWheel;
+extern EGameScene SceneFlag;
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -59,6 +60,20 @@ constexpr int kSideTiles = 20;
 // .edge-side's element size in mini_map.rcss (the tile's texel rectangle).
 constexpr float kSideElementWidth = 41.7f;
 constexpr float kSideElementHeight = 8.f;
+
+// Corner round radar mini-map geometry (physical px, matches radar_minimap.rcss).
+constexpr float kRadarSize = 180.f;
+constexpr float kRadarHeaderHeight = 20.f;
+constexpr float kRadarFooterHeight = 22.f;
+constexpr float kRadarTotalHeight = kRadarHeaderHeight + kRadarSize + kRadarFooterHeight;
+constexpr float kRadarCollapsedWidth = 112.f;
+constexpr float kRadarCollapsedHeight = 22.f;
+constexpr float kRadarMargin = 12.f;
+constexpr float kRadarInitialTop = 32.f;
+constexpr float kRadarNpcSize = 9.f;
+constexpr float kRadarPortalSize = 14.f;
+constexpr float kRadarPinSize = 10.f;
+constexpr float kRadarDotSize = 4.f;
 
 template <typename Model, typename T>
 void Sync(RmlModelBinder<Model>& binder, T Model::* field, const char* name, T value)
@@ -314,6 +329,7 @@ void mu::ui::window::CMiniMap::Release()
     }
 
     m_RmlView.Release();
+    m_RadarView.Release();
 }
 
 void mu::ui::window::CMiniMap::SetBtnPos(int Num, float x, float y, float nx, float ny)
@@ -506,8 +522,33 @@ bool mu::ui::window::CMiniMap::Update()
         HandleNavigatorClick();
     }
 
+    if (m_pendingRadarNavClick)
+    {
+        m_pendingRadarNavClick = false;
+        HandleRadarClick();
+    }
+
+    if (m_radarDragging)
+    {
+        const bool leftMouseHeld = mu::ui::window::IsRepeat(VK_LBUTTON) || mu::ui::window::IsPress(VK_LBUTTON);
+        if (leftMouseHeld)
+        {
+            const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
+            const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
+            const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
+            const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
+            m_radarX = std::clamp(g_fWindowMouseX - m_radarDragOffsetX, 0.f, maxX);
+            m_radarY = std::clamp(g_fWindowMouseY - m_radarDragOffsetY, 0.f, maxY);
+        }
+        else
+        {
+            m_radarDragging = false;
+        }
+    }
+
     UpdateNavigator();
     SyncRmlModel();
+    SyncRadarModel();
 
     if (m_PendingClose)
     {
@@ -893,4 +934,269 @@ void mu::ui::window::CMiniMap::SyncHint()
     Sync(m_RmlView.Binder(), &MiniMapRmlModel::hintTop, "hint_top", top);
     Sync(m_RmlView.Binder(), &MiniMapRmlModel::hintWidth, "hint_width", width);
     Sync(m_RmlView.Binder(), &MiniMapRmlModel::hintHeight, "hint_height", height);
+}
+
+void mu::ui::window::CMiniMap::AdjustRadarZoom(float delta)
+{
+    const float next = std::clamp(m_radarZoom + delta, 0.25f, 2.00f);
+    m_radarZoom = std::round(next * 4.f) / 4.f;
+}
+
+void mu::ui::window::CMiniMap::HandleRadarClick()
+{
+    if (Hero == nullptr || Hero->Dead > 0)
+        return;
+
+    const float half = kRadarSize * 0.5f;
+    const float dx = m_pendingRadarClickX - half;
+    const float dy = m_pendingRadarClickY - half;
+    if ((dx * dx + dy * dy) > (half * half))
+        return;
+
+    const UI::MiniMap::Screen radarScreen{kRadarSize, kRadarSize, 1.f, 1.f, 0.f, 0.f};
+    const float length = UI::MiniMap::MapLength * m_radarZoom;
+    const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
+    const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
+
+    int tx = 0;
+    int ty = 0;
+    if (!UI::MiniMap::ScreenToMapTile(radarScreen, heroX, heroY, length, UI::MiniMap::MapRotation, m_pendingRadarClickX,
+                                      m_pendingRadarClickY, tx, ty))
+    {
+        return;
+    }
+
+    std::vector<std::pair<int, int>> route = ComputeMapRoute(Hero->PositionX, Hero->PositionY, tx, ty);
+    if (route.empty())
+    {
+        ClearNavigator();
+        PlayBuffer(SOUND_CLICK01);
+        return;
+    }
+
+    Hero->Path.PathNum = 0;
+    Hero->Path.CurrentPath = 0;
+    Hero->Movement = false;
+
+    m_navWaypoints = std::move(route);
+    m_navWaypointIdx = 0;
+    m_navTargetX = m_navWaypoints.back().first;
+    m_navTargetY = m_navWaypoints.back().second;
+    m_navWorld = gMapManager.WorldActive;
+    m_navActive = true;
+
+    UpdateNavigator();
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::CMiniMap::BindRadarRmlModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel& model)
+{
+    c.Bind("collapsed", &model.collapsed);
+    c.Bind("left", &model.left);
+    c.Bind("top", &model.top);
+    c.Bind("map_source", &model.mapSource);
+    c.Bind("map_transform", &model.mapTransform);
+
+    auto marker = c.RegisterStruct<MiniMapMarkerEntry>();
+    marker.RegisterMember("portal", &MiniMapMarkerEntry::portal);
+    marker.RegisterMember("size", &MiniMapMarkerEntry::size);
+    marker.RegisterMember("transform", &MiniMapMarkerEntry::transform);
+    c.RegisterArray<std::vector<MiniMapMarkerEntry>>();
+    c.Bind("markers", &model.markers);
+
+    c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("route_dots", &model.routeDots);
+    c.Bind("nav_visible", &model.navVisible);
+    c.Bind("nav_pin_size", &model.navPinSize);
+    c.Bind("nav_transform", &model.navTransform);
+    c.Bind("nav_text", &model.navText);
+    c.Bind("zoom_text", &model.zoomText);
+    c.Bind("coords_text", &model.coordsText);
+
+    c.BindEventCallback("radar_toggle",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            m_radarDragging = false;
+                            m_radarCollapsed = !m_radarCollapsed;
+                            const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
+                            const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
+                            const float maxX = std::max(0.f, static_cast<float>(WindowWidth) - boxW);
+                            const float maxY = std::max(0.f, static_cast<float>(WindowHeight) - boxH);
+                            m_radarX = std::clamp(m_radarX, 0.f, maxX);
+                            m_radarY = std::clamp(m_radarY, 0.f, maxY);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    c.BindEventCallback("radar_drag_start",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            m_radarDragging = true;
+                            m_radarDragOffsetX = g_fWindowMouseX - m_radarX;
+                            m_radarDragOffsetY = g_fWindowMouseY - m_radarY;
+                        });
+    c.BindEventCallback("radar_zoom_in",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            AdjustRadarZoom(0.25f);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    c.BindEventCallback("radar_zoom_out",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            AdjustRadarZoom(-0.25f);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    c.BindEventCallback("radar_nav_click",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            if (m_radarDragging)
+                                return;
+                            m_pendingRadarClickX = g_fWindowMouseX - m_radarX;
+                            m_pendingRadarClickY = g_fWindowMouseY - (m_radarY + kRadarHeaderHeight);
+                            m_pendingRadarNavClick = true;
+                        });
+    c.BindEventCallback("radar_nav_cancel",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            m_PendingNavCancel = true;
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+}
+
+void mu::ui::window::CMiniMap::SyncRadarModel()
+{
+    m_RadarView.Ensure();
+    if (!m_RadarView.Document())
+        return;
+
+    const bool radarVisible = (SceneFlag == MAIN_SCENE) && !IsVisible() && m_bSuccess && Hero != nullptr;
+    UI::RmlBridge::SyncDocumentVisibilityInFront(m_RadarView.Document(), radarVisible);
+    if (!radarVisible)
+    {
+        m_radarDragging = false;
+        return;
+    }
+
+    if (!m_radarPosInit && WindowWidth > 0 && WindowHeight > 0)
+    {
+        m_radarPosInit = true;
+        m_radarX = std::max(0.f, static_cast<float>(WindowWidth) - kRadarSize - kRadarMargin);
+        m_radarY = kRadarInitialTop;
+    }
+
+    const float boxW = m_radarCollapsed ? kRadarCollapsedWidth : kRadarSize;
+    const float boxH = m_radarCollapsed ? kRadarCollapsedHeight : kRadarTotalHeight;
+    m_radarX = std::clamp(m_radarX, 0.f, std::max(0.f, static_cast<float>(WindowWidth) - boxW));
+    m_radarY = std::clamp(m_radarY, 0.f, std::max(0.f, static_cast<float>(WindowHeight) - boxH));
+
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::collapsed, "collapsed", m_radarCollapsed);
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::left, "left", m_radarX);
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::top, "top", m_radarY);
+
+    char coordsBuf[32];
+    std::snprintf(coordsBuf, sizeof(coordsBuf), "%d, %d", Hero->PositionX, Hero->PositionY);
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::coordsText, "coords_text", Rml::String(coordsBuf));
+
+    if (m_radarCollapsed)
+        return;
+
+    SyncRadarMap();
+}
+
+void mu::ui::window::CMiniMap::SyncRadarMap()
+{
+    const UI::MiniMap::Screen radarScreen{kRadarSize, kRadarSize, 1.f, 1.f, 0.f, 0.f};
+    const float baseLength = UI::MiniMap::MapLength;
+    const float length = baseLength * m_radarZoom;
+    const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
+    const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
+
+    char zoomBuf[16];
+    std::snprintf(zoomBuf, sizeof(zoomBuf), "%d%%", static_cast<int>(std::lround(m_radarZoom * 100.f)));
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::zoomText, "zoom_text", Rml::String(zoomBuf));
+
+    Rml::String source;
+    if (!m_WorldName.empty())
+        source = "../../../../" + StringUtils::WideToNarrow(m_WorldName.c_str()) + "/mini_map.tga";
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::mapSource, "map_source", std::move(source));
+
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::mapTransform, "map_transform",
+         MatrixText(UI::MiniMap::ElementToQuad(
+             UI::MiniMap::MapQuad(radarScreen, heroX, heroY, length, UI::MiniMap::MapRotation), baseLength,
+             baseLength)));
+
+    const bool showNav = m_navActive && gMapManager.WorldActive == m_navWorld;
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navVisible, "nav_visible", showNav);
+    std::vector<Rml::String> routeDots;
+    if (showNav)
+    {
+        const float navY = (static_cast<float>(m_navTargetX) / 256.f) * length;
+        const float navX = (static_cast<float>(m_navTargetY) / 256.f) * length;
+        Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navPinSize, "nav_pin_size", kRadarPinSize);
+        const UI::MiniMap::Quad navQuad = UI::MiniMap::NavPinQuad(radarScreen, heroX, heroY, navX, navY, kRadarPinSize,
+                                                                  length, UI::MiniMap::MapRotation);
+        Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navTransform, "nav_transform",
+             MatrixText(UI::MiniMap::ElementToQuad(navQuad, kRadarPinSize, kRadarPinSize)));
+
+        char navBuf[40];
+        std::snprintf(navBuf, sizeof(navBuf), "%d,%d", m_navTargetX, m_navTargetY);
+        Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::navText, "nav_text", Rml::String(navBuf));
+
+        if (m_navWaypointIdx < m_navWaypoints.size())
+        {
+            const std::size_t remaining = m_navWaypoints.size() - m_navWaypointIdx;
+            const std::size_t stride = std::max<std::size_t>(4, remaining / 60);
+            routeDots.reserve((remaining / stride) + 1);
+            for (std::size_t i = m_navWaypointIdx; i < m_navWaypoints.size(); i += stride)
+            {
+                const auto [wx, wy] = m_navWaypoints[i];
+                if (std::max(std::abs(wx - Hero->PositionX), std::abs(wy - Hero->PositionY)) <= 2)
+                    continue;
+                if (std::max(std::abs(wx - m_navTargetX), std::abs(wy - m_navTargetY)) <= 2)
+                    continue;
+                const float dotY = (static_cast<float>(wx) / 256.f) * length;
+                const float dotX = (static_cast<float>(wy) / 256.f) * length;
+                routeDots.push_back(MatrixText(
+                    UI::MiniMap::ElementToQuad(UI::MiniMap::NavPinQuad(radarScreen, heroX, heroY, dotX, dotY,
+                                                                       kRadarDotSize, length, UI::MiniMap::MapRotation),
+                                               kRadarDotSize, kRadarDotSize)));
+            }
+        }
+    }
+    Sync(m_RadarView.Binder(), &RadarMiniMapRmlModel::routeDots, "route_dots", std::move(routeDots));
+
+    const float maxRadiusSq = (kRadarSize * 0.5f + 12.f) * (kRadarSize * 0.5f + 12.f);
+    std::vector<MiniMapMarkerEntry> markers;
+    for (int i = 0; i < MAX_MINI_MAP_DATA; i++)
+    {
+        const MINI_MAP& data = m_Mini_Map_Data[i];
+        if (data.Kind <= 0)
+            break;
+        if (data.Kind != 1 && data.Kind != 2)
+            continue;
+        if (!MarkerDrawn(data))
+            continue;
+
+        const bool portal = data.Kind == 2;
+        const float size = portal ? kRadarPortalSize : kRadarNpcSize;
+        const float pointY = (static_cast<float>(data.Location[0]) / 256.f) * length;
+        const float pointX = (static_cast<float>(data.Location[1]) / 256.f) * length;
+        const UI::MiniMap::Quad quad =
+            UI::MiniMap::NavPinQuad(radarScreen, heroX, heroY, pointX, pointY, size, length, UI::MiniMap::MapRotation);
+        const float cx = (quad.topLeft.x + quad.topRight.x) * 0.5f - kRadarSize * 0.5f;
+        const float cy = (quad.topLeft.y + quad.bottomLeft.y) * 0.5f - kRadarSize * 0.5f;
+        if ((cx * cx + cy * cy) > maxRadiusSq)
+            continue;
+        markers.push_back({portal, size, MatrixText(UI::MiniMap::ElementToQuad(quad, size, size))});
+    }
+
+    RadarMiniMapRmlModel& model = m_RadarView.GetModel();
+    const bool same = model.markers.size() == markers.size() &&
+                      std::equal(markers.begin(), markers.end(), model.markers.begin(),
+                                 [](const MiniMapMarkerEntry& a, const MiniMapMarkerEntry& b)
+                                 { return a.portal == b.portal && a.size == b.size && a.transform == b.transform; });
+    if (!same)
+    {
+        model.markers = std::move(markers);
+        m_RadarView.MarkDirty("markers");
+    }
 }

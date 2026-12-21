@@ -48,4 +48,22 @@ struct MiniMapRmlModel
     Rml::String navText;
     std::vector<Rml::String> routeDots;
 };
+
+struct RadarMiniMapRmlModel
+{
+    bool collapsed = false;
+    float left = 0.f;
+    float top = 0.f;
+
+    Rml::String mapSource;
+    Rml::String mapTransform;
+    std::vector<MiniMapMarkerEntry> markers;
+    std::vector<Rml::String> routeDots;
+    bool navVisible = false;
+    float navPinSize = 10.f;
+    Rml::String navTransform;
+    Rml::String navText;
+    Rml::String zoomText = "75%";
+    Rml::String coordsText = "0, 0";
+};
 } // namespace mu::ui::window

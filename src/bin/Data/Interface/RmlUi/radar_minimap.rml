@@ -1,0 +1,49 @@
+<rml>
+	<!-- bound-geometry: the draggable radar's position (left/top) tracks user drag in physical px, and each marker/pin size matches its rotated quad in physical px (MiniMapLayout.h). -->
+<head>
+	<title>Radar Mini Map</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="radar_minimap.rcss"/>
+</head>
+<body data-model="radar_minimap">
+	<div class="radar-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
+		<div class="radar-pill" data-if="collapsed">
+			<div class="radar-pill-drag" data-event-mousedown="radar_drag_start">MAP {{coords_text}}</div>
+			<div class="radar-toggle-btn" data-event-click="radar_toggle">+</div>
+		</div>
+		<div class="radar-expanded" data-if="!collapsed">
+			<div class="radar-header">
+				<div class="radar-drag-grip" data-event-mousedown="radar_drag_start">{{coords_text}}</div>
+				<div class="radar-toggle-btn" data-event-click="radar_toggle">-</div>
+			</div>
+			<div class="radar-circle-wrap">
+				<div class="radar-circle">
+					<img class="radar-map" data-attr-src="map_source" data-style-transform="map_transform"/>
+					<div class="radar-marker" data-for="marker : markers" data-class-portal="marker.portal"
+					     data-style-width="marker.size + 'px'" data-style-height="marker.size + 'px'"
+					     data-style-transform="marker.transform"></div>
+					<div class="radar-nav-dot" data-for="dot : route_dots"
+					     data-style-transform="dot"></div>
+					<div class="radar-nav-pin" data-if="nav_visible"
+					     data-style-width="nav_pin_size + 'px'" data-style-height="nav_pin_size + 'px'"
+					     data-style-transform="nav_transform"></div>
+					<div class="radar-hero"></div>
+					<div class="radar-hit" data-event-click="radar_nav_click"></div>
+				</div>
+				<div class="radar-ring"></div>
+			</div>
+			<div class="radar-footer">
+				<div class="radar-zoom-bar">
+					<div class="radar-btn" data-event-click="radar_zoom_out">-</div>
+					<div class="radar-zoom-label">{{zoom_text}}</div>
+					<div class="radar-btn" data-event-click="radar_zoom_in">+</div>
+				</div>
+				<div class="radar-nav-pill" data-if="nav_visible" data-event-click="radar_nav_cancel">
+					<span>{{nav_text}}</span>
+					<span class="radar-nav-x"> ×</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>
