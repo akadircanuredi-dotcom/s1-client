@@ -684,9 +684,8 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == MODEL_STATUE_OF_SAINT)
     {
-        // Dying or appearing, it shows only the debris
-        // UpdateRenderObjectEffects spawns.
-        if (o->CurrentAction != MONSTER01_DIE && (WorldTime - o->InitialSceneTime) >= 1000)
+        // Dying, it shows only the debris UpdateRenderObjectEffects spawns.
+        if (o->CurrentAction != MONSTER01_DIE)
         {
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
@@ -2256,12 +2255,9 @@ void UpdateRenderObjectEffects(OBJECT* o)
     }
     break;
     case MODEL_STATUE_OF_SAINT:
-        if (o->CurrentAction == MONSTER01_DIE || (WorldTime - o->InitialSceneTime) < 1000)
+        if (o->CurrentAction == MONSTER01_DIE)
         {
-            if (o->CurrentAction == MONSTER01_DIE)
-            {
-                o->Live = false;
-            }
+            o->Live = false;
 
             PlayBuffer(SOUND_HIT_GATE2);
             SkinObjectMeshes(o, b, true);
