@@ -63,5 +63,6 @@ struct DiagnosticsModel
     Rml::String fpsCapText = "60";
     Rml::String expWindowLabel = "EXP/m";
     Rml::String expRateText = "0";
+    bool fpsCollapsed = false;
 };
 } // namespace UI::Diagnostics

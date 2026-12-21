@@ -92,7 +92,7 @@ float g_dragStartPanelY = 0.f;
 int g_customPosX = -1;
 int g_customPosY = -1;
 bool g_loadedConfigPos = false;
-bool g_fpsHiddenByUser = false;
+bool g_fpsCollapsed = false;
 auto g_suppressClickUntil = std::chrono::steady_clock::time_point{};
 
 void ClampPanelCoords(Rml::Element* panel, int& posX, int& posY)
@@ -170,6 +170,19 @@ void ApplyCustomFpsHudPosition(const DiagnosticsModel& model)
         ClampPanelCoords(panel, clampedX, clampedY);
         panel->SetProperty(Rml::PropertyId::Left, Rml::Property(static_cast<float>(clampedX), Rml::Unit::PX));
         panel->SetProperty(Rml::PropertyId::Top, Rml::Property(static_cast<float>(clampedY), Rml::Unit::PX));
+        doc->UpdateDocument();
+    }
+    else if (WindowWidth > 0 && WindowHeight > 0)
+    {
+        constexpr int kRadarSizePx = 144;
+        constexpr int kRadarMarginPx = 12;
+        constexpr int kRadarTopPx = 32;
+        constexpr int kGapBelowRadarPx = 6;
+        int defaultX = static_cast<int>(WindowWidth) - kRadarSizePx - kRadarMarginPx;
+        int defaultY = kRadarTopPx + kRadarSizePx + kGapBelowRadarPx;
+        ClampPanelCoords(panel, defaultX, defaultY);
+        panel->SetProperty(Rml::PropertyId::Left, Rml::Property(static_cast<float>(defaultX), Rml::Unit::PX));
+        panel->SetProperty(Rml::PropertyId::Top, Rml::Property(static_cast<float>(defaultY), Rml::Unit::PX));
         doc->UpdateDocument();
     }
 }
@@ -298,6 +311,7 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("fps_cap_text", &model.fpsCapText);
     constructor.Bind("exp_window_label", &model.expWindowLabel);
     constructor.Bind("exp_rate_text", &model.expRateText);
+    constructor.Bind("fps_collapsed", &model.fpsCollapsed);
     constructor.BindEventCallback("diag_drag_start",
                                   [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                                   {
@@ -343,12 +357,30 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
                                       g_expDirty = true;
                                   });
     constructor.BindEventCallback("diag_close_fps",
-                                  [](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
+                                  [](Rml::DataModelHandle handle, Rml::Event& event, const Rml::VariantList&)
                                   {
                                       event.StopPropagation();
-                                      g_fpsHiddenByUser = true;
+                                      g_fpsCollapsed = true;
+                                      if (g_view)
+                                      {
+                                          g_view->GetModel().fpsCollapsed = true;
+                                      }
+                                      handle.DirtyVariable("fps_collapsed");
                                       g_suppressClickUntil =
                                           std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+                                  });
+    constructor.BindEventCallback("diag_open_fps",
+                                  [](Rml::DataModelHandle handle, Rml::Event& event, const Rml::VariantList&)
+                                  {
+                                      event.StopPropagation();
+                                      if (std::chrono::steady_clock::now() < g_suppressClickUntil)
+                                          return;
+                                      g_fpsCollapsed = false;
+                                      if (g_view)
+                                      {
+                                          g_view->GetModel().fpsCollapsed = false;
+                                      }
+                                      handle.DirtyVariable("fps_collapsed");
                                   });
 }
 
@@ -484,24 +516,20 @@ void Initialize()
 void Update(const FrameSummary& summary)
 {
     const bool rawShown = summary.details || summary.counters || summary.fpsOnly;
-    if (!rawShown)
-    {
-        g_fpsHiddenByUser = false;
-    }
     const bool inShop = g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INGAMESHOP);
-    const bool hiddenBadge = g_fpsHiddenByUser && !summary.details && !summary.counters;
-    const bool shown = rawShown && !inShop && !hiddenBadge;
+    const bool shown = rawShown && !inShop;
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
         return;
     if (!EnsureView())
         return;
     auto& model = g_view->GetModel();
-    const bool changed =
-        model.details != summary.details || model.counters != summary.counters || model.fpsOnly != summary.fpsOnly;
+    const bool changed = model.details != summary.details || model.counters != summary.counters ||
+                         model.fpsOnly != summary.fpsOnly || model.fpsCollapsed != g_fpsCollapsed;
     model.details = summary.details;
     model.counters = summary.counters;
     model.fpsOnly = summary.fpsOnly;
+    model.fpsCollapsed = g_fpsCollapsed;
     UI::RmlBridge::SyncDocumentVisibilityInFront(g_view->Document(), shown);
     const auto now = std::chrono::steady_clock::now();
     if (shown && (changed || g_expDirty || now >= g_nextRefresh))
@@ -557,7 +585,8 @@ void Update(const FrameSummary& summary)
                                                  "info",
                                                  "fps_cap_text",
                                                  "exp_window_label",
-                                                 "exp_rate_text"};
+                                                 "exp_rate_text",
+                                                 "fps_collapsed"};
         for (const char* field : Fields)
             g_view->MarkDirty(field);
         g_view->MarkDirty("cpu_available");

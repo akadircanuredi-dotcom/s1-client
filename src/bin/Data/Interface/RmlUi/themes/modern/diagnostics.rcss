@@ -22,18 +22,32 @@ body { pointer-events: none; }
 .section > div { position: relative; }
 .section > .section-back { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 #summary { min-width: 196dp; }
-/* Compact obsidian-gold draggable & clickable FPS + EXP rate badge. */
-#summary.fps-only { min-width: 112dp; width: auto; margin-top: 0; padding: 5dp 9dp; pointer-events: auto; cursor: move; }
+/* Transparent text-only draggable & clickable FPS + EXP rate overlay (aligned below radar). */
+#summary.fps-only { min-width: 112dp; width: auto; margin-top: 0; padding: 2dp 4dp; pointer-events: auto; cursor: move; }
 #summary.fps-only > .section-back {
-    background-color: rgba(10, 12, 18, 210);
-    border: 1dp rgba(196, 158, 84, 195);
-    border-radius: 3dp;
+    background-color: transparent;
+    border: 0;
 }
+.fps-pill {
+    display: block;
+    width: 24dp;
+    height: 24dp;
+    line-height: 22dp;
+    text-align: center;
+    background-color: rgba(10, 12, 18, 225);
+    border: 1dp rgba(196, 158, 84, 230);
+    border-radius: 12dp;
+    color: token(accent-gold);
+    font-size: 10dp;
+    font-weight: bold;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.fps-pill:hover { background-color: rgba(35, 32, 22, 240); color: #ffffff; }
 .fps-row {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    gap: 10dp;
     white-space: nowrap;
     pointer-events: auto;
     cursor: pointer;
@@ -42,41 +56,41 @@ body { pointer-events: none; }
     color: token(accent-gold);
     font-size: 9.5dp;
     font-weight: bold;
+    font-effect: outline(1px #000000);
 }
 .fps-val {
     color: #ffffff;
     font-size: 10dp;
     font-weight: bold;
+    margin-left: 6dp;
+    font-effect: outline(1px #000000);
 }
 .fps-row:hover .fps-label { color: #ffffff; }
 .exp-meter {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    gap: 10dp;
-    margin-top: 3dp;
-    padding-top: 3dp;
-    border-top: 1dp rgba(196, 158, 84, 80);
+    margin-top: 2dp;
     white-space: nowrap;
     pointer-events: auto;
     cursor: pointer;
 }
-.exp-label { color: #93c5fd; font-size: 9dp; }
-.exp-val { color: #6ee7b7; font-weight: bold; font-size: 9.5dp; }
+.exp-label { color: #93c5fd; font-size: 9dp; font-weight: bold; font-effect: outline(1px #000000); }
+.exp-val { color: #6ee7b7; font-weight: bold; font-size: 9.5dp; margin-left: 6dp; font-effect: outline(1px #000000); }
 .exp-meter:hover .exp-label { color: token(accent-gold); }
 .fps-close-btn {
     display: block;
     width: 12dp;
     height: 12dp;
     line-height: 11dp;
-    margin-left: 2dp;
+    margin-left: 6dp;
     text-align: center;
     color: #fca5a5;
     font-size: 10dp;
     font-weight: bold;
-    border: 1dp rgba(252, 165, 165, 120);
+    border: 1dp rgba(252, 165, 165, 150);
     border-radius: 6dp;
-    background-color: rgba(80, 22, 22, 180);
+    background-color: rgba(80, 22, 22, 185);
     cursor: pointer;
     pointer-events: auto;
 }
