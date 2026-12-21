@@ -11,16 +11,25 @@
         "pl": "Skrzydła Elfa",
         "pt": "Asas do elfo"
       },
-      "tags": ["valuable"],
-      "options": ["luck", "wingsOfElf"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "luck",
+        "wingsOfElf"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -50,16 +59,25 @@
         "pl": "Skrzydła Niebios",
         "pt": "Asas do paraíso"
       },
-      "tags": ["valuable"],
-      "options": ["luck", "wingsOfHeaven"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "luck",
+        "wingsOfHeaven"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -90,16 +108,25 @@
         "pl": "Skrzydła Szatana",
         "pt": "Asas de Satã"
       },
-      "tags": ["valuable"],
-      "options": ["luck", "wingsOfSatan"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "luck",
+        "wingsOfSatan"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -130,16 +157,26 @@
         "pl": "Skrzydła Duchów",
         "pt": "Asas dos espíritos"
       },
-      "tags": ["valuable"],
-      "options": ["secondTierWing", "luck", "wingsOfSpirits"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfSpirits"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease2nd"}
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb2nd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -153,15 +190,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -170,11 +214,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -204,16 +252,26 @@
         "pl": "Skrzydła Duszy",
         "pt": "Asas da alma"
       },
-      "tags": ["valuable"],
-      "options": ["secondTierWing", "luck", "wingsOfSoul"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfSoul"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease2nd"}
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb2nd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -227,15 +285,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -244,11 +309,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -278,16 +347,26 @@
         "pl": "Skrzydła Smoka",
         "pt": "Asas do dragão"
       },
-      "tags": ["valuable"],
-      "options": ["secondTierWing", "luck", "wingsOfDragon"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfDragon"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease2nd"}
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb2nd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -301,15 +380,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -318,11 +404,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -352,16 +442,26 @@
         "pl": "Skrzydła Ciemności",
         "pt": "Asas da escuridão"
       },
-      "tags": ["valuable"],
-      "options": ["secondTierWing", "luck", "wingsOfDarkness"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfDarkness"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease2nd"}
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb2nd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -375,15 +475,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -392,11 +499,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -529,8 +640,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:30"},
-          "levels": [0, 0]
+          "values": {
+            "skill": "skillName:30"
+          },
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -546,8 +662,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:31"},
-          "levels": [1, 1]
+          "values": {
+            "skill": "skillName:31"
+          },
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -563,8 +684,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:32"},
-          "levels": [2, 2]
+          "values": {
+            "skill": "skillName:32"
+          },
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -580,8 +706,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:33"},
-          "levels": [3, 3]
+          "values": {
+            "skill": "skillName:33"
+          },
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "text": {
@@ -597,8 +728,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:34"},
-          "levels": [4, 4]
+          "values": {
+            "skill": "skillName:34"
+          },
+          "levels": [
+            4,
+            4
+          ]
         },
         {
           "text": {
@@ -614,8 +750,13 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:35"},
-          "levels": [5, 5]
+          "values": {
+            "skill": "skillName:35"
+          },
+          "levels": [
+            5,
+            5
+          ]
         },
         {
           "text": {
@@ -631,17 +772,45 @@
             "uk": "{skill} Коштовність",
             "zh-TW": "{skill} 寶石"
           },
-          "values": {"skill": "skillName:36"},
-          "levels": [6, 6]
+          "values": {
+            "skill": "skillName:36"
+          },
+          "levels": [
+            6,
+            6
+          ]
         }
       ],
-      "groundLabels": [{"style": "orbOfSummoning"}],
+      "groundLabels": [
+        {
+          "style": "orbOfSummoning"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
       "buyPrice": 150,
       "repairable": false,
-      "requirementsByLevel": {"energy": [30, 60, 90, 130, 170, 210, 300, 500, 0, 0, 0, 0, 0, 0, 0, 0]},
+      "requirementsByLevel": {
+        "energy": [
+          30,
+          60,
+          90,
+          130,
+          170,
+          210,
+          300,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
       "classRequirements": {
         "fairyElf": 1
       }
@@ -719,7 +888,10 @@
         "pl": "Klejnot Chaosu",
         "pt": "Joia do caos"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -743,7 +915,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -963,7 +1139,10 @@
         "pl": "Paczka Klejnotów Błogosławieństwa",
         "pt": "Lote de Joias da bênção"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -992,7 +1171,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -1016,7 +1199,10 @@
         "pl": "Paczka Klejnotów Duszy",
         "pt": "Lote de Joias da alma"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -1045,7 +1231,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -1082,7 +1272,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "giftBoxRed"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxRed"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -1117,7 +1311,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "giftBoxGreen"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxGreen"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -1152,7 +1350,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "giftBoxBlue"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxBlue"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -1181,7 +1383,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -1204,16 +1410,26 @@
         "pl": "Skrzydło Burzy",
         "pt": "Asa da Tempestade"
       },
-      "tags": ["valuable"],
-      "options": ["thirdTierWing", "luck", "wingOfStorm"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1227,15 +1443,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1244,11 +1467,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1278,16 +1505,26 @@
         "pl": "Skrzydło Wieczności",
         "pt": "Asa da eternidade"
       },
-      "tags": ["valuable"],
-      "options": ["thirdTierWing", "luck", "wingOfEternal"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfEternal"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1301,15 +1538,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1318,11 +1562,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1352,16 +1600,26 @@
         "pl": "Skrzydło Iluzji",
         "pt": "Asa da ilusão"
       },
-      "tags": ["valuable"],
-      "options": ["thirdTierWing", "luck", "wingOfIllusion"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfIllusion"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1375,15 +1633,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1392,11 +1657,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1426,16 +1695,26 @@
         "pl": "Skrzydło Zagłady",
         "pt": "Asa da ruína"
       },
-      "tags": ["valuable"],
-      "options": ["thirdTierWing", "luck", "wingOfRuin"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfRuin"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1449,15 +1728,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1466,11 +1752,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1500,16 +1790,27 @@
         "pl": "Peleryna Cesarza",
         "pt": "Capa do Imperador"
       },
-      "tags": ["cape", "valuable"],
-      "options": ["thirdTierWing", "luck", "capeOfEmperor"],
+      "tags": [
+        "cape",
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "capeOfEmperor"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:capeDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:capeDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1523,15 +1824,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1540,11 +1848,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1574,16 +1886,25 @@
         "pl": "Skrzydło Klątwy",
         "pt": "Asa da maldição"
       },
-      "tags": ["valuable"],
-      "options": ["luck", "wingsOfCurse"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "luck",
+        "wingsOfCurse"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1613,16 +1934,26 @@
         "pl": "Skrzydło Rozpaczy",
         "pt": "Asa do desespero"
       },
-      "tags": ["valuable"],
-      "options": ["secondTierWing", "luck", "wingsOfDespair"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfDespair"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease2nd"}
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb2nd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1636,15 +1967,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1653,11 +1991,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1687,16 +2029,26 @@
         "pl": "Skrzydło Wymiarów",
         "pt": "Asa da dimensão"
       },
-      "tags": ["valuable"],
-      "options": ["thirdTierWing", "luck", "wingOfDimension"],
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfDimension"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1710,15 +2062,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1727,11 +2086,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1761,7 +2124,9 @@
         "pl": "Kryształ: Destruction",
         "pt": "Cristal da destruição"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": [
+        "needsHeroStatusQuest"
+      ],
       "width": 1,
       "height": 1,
       "level": 100,
@@ -1782,7 +2147,9 @@
         "pl": "Kryształ: Multi-Shot",
         "pt": "Cristal de multidisparo"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": [
+        "needsHeroStatusQuest"
+      ],
       "width": 1,
       "height": 1,
       "level": 100,
@@ -1803,7 +2170,9 @@
         "pl": "Kryształ: Recovery",
         "pt": "Cristal da recuperação"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": [
+        "needsHeroStatusQuest"
+      ],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -1846,7 +2215,11 @@
         "pl": "Zwój: Chaotic Diseier",
         "pt": "Pergaminho Diseier Caótico"
       },
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -1869,16 +2242,27 @@
         "pl": "Peleryna Wojownika",
         "pt": "Manto do Guerreiro"
       },
-      "tags": ["cape", "valuable"],
-      "options": ["capeOfFighterWing", "luck", "capeOfFighter"],
+      "tags": [
+        "cape",
+        "valuable"
+      ],
+      "options": [
+        "capeOfFighterWing",
+        "luck",
+        "capeOfFighter"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:capeDamageIncrease"}
+          "values": {
+            "percent": "table:capeDamageIncrease"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:capeOfFighterDamageAbsorb"}
+          "values": {
+            "percent": "table:capeOfFighterDamageAbsorb"
+          }
         }
       ],
       "nameLines": [
@@ -1889,15 +2273,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1906,11 +2297,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -1940,16 +2335,27 @@
         "pl": "Peleryna Władzy",
         "pt": "Manto Reinante"
       },
-      "tags": ["cape", "valuable"],
-      "options": ["thirdTierWing", "luck", "capeOfOverrule"],
+      "tags": [
+        "cape",
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "capeOfOverrule"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease3rd"}
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:capeDamageAbsorb3rd"}
+          "values": {
+            "percent": "table:capeDamageAbsorb3rd"
+          }
         },
         {
           "text": "@increaseSpeed"
@@ -1963,15 +2369,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1980,11 +2393,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -2014,7 +2431,9 @@
         "pl": "Ziarno (Ogień)",
         "pt": "Semente (Fogo)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2023,7 +2442,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2047,7 +2470,9 @@
         "pl": "Ziarno (Woda)",
         "pt": "Semente (Água)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2056,7 +2481,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2080,7 +2509,9 @@
         "pl": "Ziarno (Lód)",
         "pt": "Semente (Gelo)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2089,7 +2520,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2113,7 +2548,9 @@
         "pl": "Ziarno (Wiatr)",
         "pt": "Semente (Vento)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2122,7 +2559,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2146,7 +2587,9 @@
         "pl": "Ziarno (Błyskawica)",
         "pt": "Semente (Relâmpago)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2155,7 +2598,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2179,7 +2626,9 @@
         "pl": "Ziarno (Ziemia)",
         "pt": "Semente (Terra)"
       },
-      "tags": ["socketSeed"],
+      "tags": [
+        "socketSeed"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2188,7 +2637,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 150,
@@ -2212,7 +2665,9 @@
         "pl": "Sfera (Mono)",
         "pt": "Esfera (Mono)"
       },
-      "tags": ["socketSphere"],
+      "tags": [
+        "socketSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2221,7 +2676,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 102,
@@ -2245,7 +2704,9 @@
         "pl": "Sfera (Di)",
         "pt": "Esfera (Di)"
       },
-      "tags": ["socketSphere"],
+      "tags": [
+        "socketSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2254,7 +2715,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 122,
@@ -2278,7 +2743,9 @@
         "pl": "Sfera (Tri)",
         "pt": "Esfera (Tri)"
       },
-      "tags": ["socketSphere"],
+      "tags": [
+        "socketSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2287,7 +2754,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 132,
@@ -2311,7 +2782,9 @@
         "pl": "Sfera (4)",
         "pt": "Esfera (4)"
       },
-      "tags": ["socketSphere"],
+      "tags": [
+        "socketSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2320,7 +2793,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 142,
@@ -2344,7 +2821,9 @@
         "pl": "Sfera (5)",
         "pt": "Esfera (5)"
       },
-      "tags": ["socketSphere"],
+      "tags": [
+        "socketSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2353,7 +2832,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 148,
@@ -2377,7 +2860,9 @@
         "pl": "Sfera z ziarnem (Ogień)",
         "pt": "Esfera de semente (Fogo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2386,7 +2871,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2410,7 +2899,9 @@
         "pl": "Sfera z ziarnem (Woda)",
         "pt": "Esfera de semente (Água)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2419,7 +2910,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2443,7 +2938,9 @@
         "pl": "Sfera z ziarnem (Lód)",
         "pt": "Esfera de semente (Gelo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2452,7 +2949,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2476,7 +2977,9 @@
         "pl": "Sfera z ziarnem (Wiatr)",
         "pt": "Esfera de semente (Vento)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2485,7 +2988,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2509,7 +3016,9 @@
         "pl": "Sfera z ziarnem (Błyskawica)",
         "pt": "Esfera Semente (Relâmpago)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2518,7 +3027,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2542,7 +3055,9 @@
         "pl": "Sfera z ziarnem (Ziemia)",
         "pt": "Esfera de semente (Terra)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2551,7 +3066,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2575,7 +3094,9 @@
         "pl": "Sfera z ziarnem (Ogień)",
         "pt": "Esfera de semente (Fogo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2584,7 +3105,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2608,7 +3133,9 @@
         "pl": "Sfera z ziarnem (Woda)",
         "pt": "Esfera de semente (Água)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2617,7 +3144,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2641,7 +3172,9 @@
         "pl": "Sfera z ziarnem (Lód)",
         "pt": "Esfera de semente (Gelo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2650,7 +3183,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2674,7 +3211,9 @@
         "pl": "Sfera z ziarnem (Wiatr)",
         "pt": "Esfera de semente (Vento)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2683,7 +3222,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2707,7 +3250,9 @@
         "pl": "Sfera z ziarnem (Błyskawica)",
         "pt": "Esfera Semente (Relâmpago)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2716,7 +3261,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2740,7 +3289,9 @@
         "pl": "Sfera z ziarnem (Ziemia)",
         "pt": "Esfera de semente (Terra)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2749,7 +3300,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 2,
@@ -2773,7 +3328,9 @@
         "pl": "Sfera z ziarnem (Ogień)",
         "pt": "Esfera de semente (Fogo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2782,7 +3339,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2806,7 +3367,9 @@
         "pl": "Sfera z ziarnem (Woda)",
         "pt": "Esfera de semente (Água)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2815,7 +3378,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2839,7 +3406,9 @@
         "pl": "Sfera z ziarnem (Lód)",
         "pt": "Esfera de semente (Gelo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2848,7 +3417,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2872,7 +3445,9 @@
         "pl": "Sfera z ziarnem (Wiatr)",
         "pt": "Esfera de semente (Vento)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2881,7 +3456,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2905,7 +3484,9 @@
         "pl": "Sfera z ziarnem (Błyskawica)",
         "pt": "Esfera Semente (Relâmpago)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2914,7 +3495,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2938,7 +3523,9 @@
         "pl": "Sfera z ziarnem (Ziemia)",
         "pt": "Esfera de semente (Terra)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2947,7 +3534,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 3,
@@ -2971,7 +3562,9 @@
         "pl": "Sfera z ziarnem (Ogień)",
         "pt": "Esfera de semente (Fogo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -2980,7 +3573,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -2994,7 +3591,9 @@
         "pl": "Sfera z ziarnem (Woda)",
         "pt": "Esfera de semente (Água)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3003,7 +3602,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3017,7 +3620,9 @@
         "pl": "Sfera z ziarnem (Lód)",
         "pt": "Esfera de semente (Gelo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3026,7 +3631,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3040,7 +3649,9 @@
         "pl": "Sfera z ziarnem (Wiatr)",
         "pt": "Esfera de semente (Vento)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3049,7 +3660,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3063,7 +3678,9 @@
         "pl": "Sfera z ziarnem (Błyskawica)",
         "pt": "Esfera Semente (Relâmpago)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3072,7 +3689,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3086,7 +3707,9 @@
         "pl": "Sfera z ziarnem (Ziemia)",
         "pt": "Esfera de semente (Terra)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3095,7 +3718,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3109,7 +3736,9 @@
         "pl": "Sfera z ziarnem (Ogień)",
         "pt": "Esfera de semente (Fogo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3118,7 +3747,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3132,7 +3765,9 @@
         "pl": "Sfera z ziarnem (Woda)",
         "pt": "Esfera de semente (Água)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3141,7 +3776,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3155,7 +3794,9 @@
         "pl": "Sfera z ziarnem (Lód)",
         "pt": "Esfera de semente (Gelo)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3164,7 +3805,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3178,7 +3823,9 @@
         "pl": "Sfera z ziarnem (Wiatr)",
         "pt": "Esfera de semente (Vento)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3187,7 +3834,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3201,7 +3852,9 @@
         "pl": "Sfera z ziarnem (Błyskawica)",
         "pt": "Esfera Semente (Relâmpago)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3210,7 +3863,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3224,7 +3881,9 @@
         "pl": "Sfera z ziarnem (Ziemia)",
         "pt": "Esfera de semente (Terra)"
       },
-      "tags": ["socketSeedSphere"],
+      "tags": [
+        "socketSeedSphere"
+      ],
       "nameLines": [
         {
           "text": {
@@ -3233,7 +3892,11 @@
           "color": "violet"
         }
       ],
-      "groundLabels": [{"style": "seedsAndSpheres"}],
+      "groundLabels": [
+        {
+          "style": "seedsAndSpheres"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "mainHand"
@@ -3247,21 +3910,33 @@
         "pl": "Mała Peleryna Lorda",
         "pt": "Pequena capa do Lorde"
       },
-      "tags": ["cape", "cashShop", "valuable"],
+      "tags": [
+        "cape",
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:capeDamageIncrease"}
+          "values": {
+            "percent": "table:capeDamageIncrease"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:smallCapeDamageAbsorb"}
+          "values": {
+            "percent": "table:smallCapeDamageAbsorb"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 2,
       "height": 2,
       "slot": "wings",
@@ -3292,21 +3967,32 @@
         "pl": "Małe Skrzydło Klątwy",
         "pt": "Pequenas asas da maldição"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 3,
       "height": 2,
       "slot": "wings",
@@ -3337,21 +4023,32 @@
         "pl": "Małe Skrzydła Elfa",
         "pt": "Pequenas asas do elfo"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 3,
       "height": 2,
       "slot": "wings",
@@ -3382,21 +4079,32 @@
         "pl": "Małe Skrzydła Niebios",
         "pt": "Pequenas asas do paraíso"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 3,
       "height": 2,
       "slot": "wings",
@@ -3428,21 +4136,32 @@
         "pl": "Małe Skrzydła Szatana",
         "pt": "Pequenas asas de Satã"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:wingDamageIncrease1st"}
+          "values": {
+            "percent": "table:wingDamageIncrease1st"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:wingDamageAbsorb1st"}
+          "values": {
+            "percent": "table:wingDamageAbsorb1st"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 3,
       "height": 2,
       "slot": "wings",
@@ -3474,21 +4193,33 @@
         "pl": "Mały Płaszcz Wojownika",
         "pt": "Manto de Pequeno Guerreiro"
       },
-      "tags": ["cape", "cashShop", "valuable"],
+      "tags": [
+        "cape",
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:capeDamageIncrease"}
+          "values": {
+            "percent": "table:capeDamageIncrease"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:smallCapeDamageAbsorb"}
+          "values": {
+            "percent": "table:smallCapeDamageAbsorb"
+          }
         },
         {
           "text": "@increaseSpeed"
         }
       ],
-      "groundLabels": [{"style": "smallWings"}],
+      "groundLabels": [
+        {
+          "style": "smallWings"
+        }
+      ],
       "width": 2,
       "height": 2,
       "slot": "wings",
@@ -3519,7 +4250,10 @@
         "pl": "Paczka Klejnotów Życia",
         "pt": "Lote de Joias da vida"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3548,7 +4282,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 72,
@@ -3572,7 +4310,10 @@
         "pl": "Paczka Klejnotów Stworzenia",
         "pt": "Lote de Joias da criação"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3601,7 +4342,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 78,
@@ -3625,7 +4370,10 @@
         "pl": "Paczka Klejnotów Strażnika",
         "pt": "Lote de Joias do guardião"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3654,7 +4402,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 75,
@@ -3678,7 +4430,10 @@
         "pl": "Paczka kamieni szlachetnych",
         "pt": "Lote de Pedras preciosas"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3707,7 +4462,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -3731,7 +4490,10 @@
         "pl": "Paczka Klejnotów Harmonii",
         "pt": "Lote de Joias da harmonia"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3760,7 +4522,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -3784,7 +4550,10 @@
         "pl": "Paczka Klejnotów Chaosu",
         "pt": "Lote de Joias do caos"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3813,7 +4582,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 12,
@@ -3837,7 +4610,10 @@
         "pl": "Paczka niższych kamieni rafinacji",
         "pt": "Lote de Pedras refinadas inferiores"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3866,7 +4642,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -3890,7 +4670,10 @@
         "pl": "Paczka wyższych kamieni rafinacji",
         "pt": "Lote de Pedras refinadas superiores"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -3919,7 +4702,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -3932,6 +4719,569 @@
         "darkLord": 1,
         "summoner": 1,
         "rageFighter": 1
+      }
+    },
+    {
+      "number": 262,
+      "name": {
+        "en": "Cloak of Death"
+      },
+      "tags": [
+        "valuable",
+        "cape"
+      ],
+      "options": [
+        "capeOfLord",
+        "luck",
+        "wingsOfDragon"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierWing",
+      "level": 150,
+      "durability": 210,
+      "defense": 52,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "darkLord": 1,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 263,
+      "name": {
+        "en": "Wings of Chaos"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfDragon"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierWing",
+      "level": 150,
+      "durability": 210,
+      "defense": 52,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "darkKnight": 2,
+        "magicGladiator": 1
+      }
+    },
+    {
+      "number": 264,
+      "name": {
+        "en": "Wings of Magic"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfSoul"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierWing",
+      "level": 150,
+      "durability": 210,
+      "defense": 52,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "darkWizard": 2,
+        "magicGladiator": 1,
+        "summoner": 2
+      }
+    },
+    {
+      "number": 265,
+      "name": {
+        "en": "Wings of Life"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "secondTierWing",
+        "luck",
+        "wingsOfSpirits"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease2nd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb2nd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierWing",
+      "level": 150,
+      "durability": 210,
+      "defense": 52,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "fairyElf": 2
+      }
+    },
+    {
+      "number": 266,
+      "name": {
+        "en": "Wings of Conqueror"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 267,
+      "name": {
+        "en": "Wings of Angel and Devil"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
       }
     }
   ]

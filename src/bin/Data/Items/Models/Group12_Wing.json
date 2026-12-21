@@ -5,29 +5,43 @@
     {
       "number": 0,
       "file": "Data/Item/Wing01.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
         "excellent": false
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 1,
       "file": "Data/Item/Wing02.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -37,12 +51,18 @@
     {
       "number": 2,
       "file": "Data/Item/Wing03.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -52,31 +72,51 @@
     {
       "number": 3,
       "file": "Data/Item/Wing04.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.45],
+        "anchor": [
+          0.5,
+          0.45
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
         "excellent": false
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 4,
       "file": "Data/Item/Wing05.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.4],
+        "anchor": [
+          0.5,
+          0.4
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -87,13 +127,22 @@
     {
       "number": 5,
       "file": "Data/Item/Wing06.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -104,13 +153,22 @@
     {
       "number": 6,
       "file": "Data/Item/Wing07.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.55],
+        "anchor": [
+          0.5,
+          0.55
+        ],
         "scale": 0.0015
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -122,14 +180,27 @@
     {
       "number": 7,
       "file": "Data/Item/Gem01.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0.005, -0.015],
-        "rotation": [270, 0, 0],
+        "offset": [
+          0.005,
+          -0.015
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -138,71 +209,122 @@
     {
       "number": 8,
       "file": "Data/Item/Gem02.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0.005, -0.02],
+        "offset": [
+          0.005,
+          -0.02
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 9,
       "file": "Data/Item/Gem03.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0.005, -0.02],
+        "offset": [
+          0.005,
+          -0.02
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 10,
       "file": "Data/Item/Gem04.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0.005, -0.02],
+        "offset": [
+          0.005,
+          -0.02
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 11,
       "file": "Data/Item/Gem05.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0.005, -0.02],
+        "offset": [
+          0.005,
+          -0.02
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 12,
       "model": "skillCrystal",
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -211,13 +333,22 @@
     {
       "number": 13,
       "file": "Data/Item/Gem07.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -226,13 +357,22 @@
     {
       "number": 14,
       "file": "Data/Item/Gem08.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9,
@@ -246,7 +386,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -255,13 +399,22 @@
     {
       "number": 16,
       "file": "Data/Item/Gem10.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -270,13 +423,22 @@
     {
       "number": 17,
       "file": "Data/Item/Gem11.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -285,13 +447,22 @@
     {
       "number": 18,
       "file": "Data/Item/Gem12.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -300,13 +471,22 @@
     {
       "number": 19,
       "file": "Data/Item/Gem13.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
+        "anchor": [
+          0.5,
+          0.75
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -315,15 +495,23 @@
     {
       "number": 20,
       "file": "Data/Item/Gem14.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 21,
@@ -332,7 +520,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
@@ -343,7 +535,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
@@ -354,7 +550,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
@@ -365,7 +565,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
@@ -373,11 +577,18 @@
       "number": 30,
       "model": "jewelOfBless",
       "inventory": {
-        "anchor": [0.55, 0.8],
+        "anchor": [
+          0.55,
+          0.8
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -387,11 +598,18 @@
       "number": 31,
       "model": "jewelOfSoul",
       "inventory": {
-        "anchor": [0.55, 0.8],
+        "anchor": [
+          0.55,
+          0.8
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -400,39 +618,66 @@
     {
       "number": 32,
       "file": "Data/Item/giftbox_r.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, -0.05],
+        "offset": [
+          0,
+          -0.05
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.3
       }
     },
     {
       "number": 33,
       "file": "Data/Item/giftbox_g.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, -0.05],
+        "offset": [
+          0,
+          -0.05
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.3
       }
     },
     {
       "number": 34,
       "file": "Data/Item/giftbox_b.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, -0.05],
+        "offset": [
+          0,
+          -0.05
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.3
       }
     },
@@ -443,19 +688,29 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
     {
       "number": 36,
       "file": "Data/Item/wing08.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -467,13 +722,22 @@
     {
       "number": 37,
       "file": "Data/Item/wing09.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, 0.05],
+        "offset": [
+          0,
+          0.05
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -484,13 +748,22 @@
     {
       "number": 38,
       "file": "Data/Item/wing10.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, 0.05],
+        "offset": [
+          0,
+          0.05
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -501,13 +774,22 @@
     {
       "number": 39,
       "file": "Data/Item/wing11.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, 0.08],
+        "offset": [
+          0,
+          0.08
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -520,13 +802,22 @@
     {
       "number": 40,
       "file": "Data/Item/DarkLordRobe02.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, 0.05],
+        "offset": [
+          0,
+          0.05
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -538,12 +829,18 @@
     {
       "number": 41,
       "file": "Data/Item/Wing42.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -553,14 +850,27 @@
     {
       "number": 42,
       "file": "Data/Item/Wing43.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "offset": [0, 0.05],
-        "rotation": [270, 0, 2],
+        "offset": [
+          0,
+          0.05
+        ],
+        "rotation": [
+          270,
+          0,
+          2
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -571,12 +881,18 @@
     {
       "number": 43,
       "file": "Data/Item/Wing44.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0,
@@ -589,12 +905,23 @@
       "number": 44,
       "model": "skillCrystal",
       "inventory": {
-        "offset": [0.005, -0.015],
-        "rotation": [270, 0, 0],
+        "offset": [
+          0.005,
+          -0.015
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -604,12 +931,23 @@
       "number": 45,
       "model": "skillCrystal",
       "inventory": {
-        "offset": [0.005, -0.015],
-        "rotation": [270, 0, 0],
+        "offset": [
+          0.005,
+          -0.015
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -619,12 +957,23 @@
       "number": 46,
       "model": "skillCrystal",
       "inventory": {
-        "offset": [0.005, -0.015],
-        "rotation": [270, 0, 0],
+        "offset": [
+          0.005,
+          -0.015
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -634,12 +983,23 @@
       "number": 47,
       "model": "skillCrystal",
       "inventory": {
-        "offset": [0.005, -0.015],
-        "rotation": [270, 0, 0],
+        "offset": [
+          0.005,
+          -0.015
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 9
@@ -652,7 +1012,11 @@
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "renderStyle": "darkLordScroll"
     },
@@ -660,13 +1024,27 @@
       "number": 49,
       "model": "capeOfFighter",
       "inventory": {
-        "anchor": [0.5, 0.5],
-        "offset": [0.015, 0.01],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          0.015,
+          0.01
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -677,14 +1055,26 @@
     {
       "number": 50,
       "file": "Data/Item/Wing51.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.5],
-        "offset": [0, 0.15],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          0,
+          0.15
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -697,7 +1087,11 @@
       "number": 60,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -707,13 +1101,23 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 61,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -723,13 +1127,23 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 62,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -739,13 +1153,23 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 63,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -755,13 +1179,23 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 64,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -771,13 +1205,23 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 65,
       "model": "socketSeed",
       "inventory": {
-        "rotation": [10, -10, 10],
+        "rotation": [
+          10,
+          -10,
+          10
+        ],
         "scale": 0.0022
       },
       "ground": {
@@ -787,14 +1231,26 @@
         "level": 0
       },
       "renderStyle": "socketSeed",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 70,
       "file": "Data/Item/s30_sphere_body01.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -807,9 +1263,15 @@
     {
       "number": 71,
       "file": "Data/Item/s30_sphere_body02.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -822,9 +1284,15 @@
     {
       "number": 72,
       "file": "Data/Item/s30_sphere_body03.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -837,9 +1305,15 @@
     {
       "number": 73,
       "file": "Data/Item/s30_sphere_body04.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -852,9 +1326,15 @@
     {
       "number": 74,
       "file": "Data/Item/s30_sphere_body05.bmd",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -868,7 +1348,11 @@
       "number": 100,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -878,13 +1362,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 101,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -894,13 +1388,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 102,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -910,13 +1414,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 103,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -926,13 +1440,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 104,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -942,13 +1466,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 105,
       "model": "seedSphere1",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -958,13 +1492,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 106,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -974,13 +1518,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 107,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -990,13 +1544,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 108,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1006,13 +1570,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 109,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1022,13 +1596,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 110,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1038,13 +1622,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 111,
       "model": "seedSphere2",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1054,13 +1648,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 112,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1070,13 +1674,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 113,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1086,13 +1700,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 114,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1102,13 +1726,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 115,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1118,13 +1752,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 116,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1134,13 +1778,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 117,
       "model": "seedSphere3",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1150,13 +1804,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 118,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1166,13 +1830,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 119,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1182,13 +1856,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 120,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1198,13 +1882,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 121,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1214,13 +1908,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 122,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1230,13 +1934,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 123,
       "model": "seedSphere4",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1246,13 +1960,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 124,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1262,13 +1986,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.9, 0.1, 0.2]}
+      "renderStyleValues": {
+        "color": [
+          0.9,
+          0.1,
+          0.2
+        ]
+      }
     },
     {
       "number": 125,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1278,13 +2012,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 0.5, 1]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          0.5,
+          1
+        ]
+      }
     },
     {
       "number": 126,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1294,13 +2038,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 1, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          1,
+          1
+        ]
+      }
     },
     {
       "number": 127,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1310,13 +2064,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [0.4, 1, 0.6]}
+      "renderStyleValues": {
+        "color": [
+          0.4,
+          1,
+          0.6
+        ]
+      }
     },
     {
       "number": 128,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1326,13 +2090,23 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.8, 0.4]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.8,
+          0.4
+        ]
+      }
     },
     {
       "number": 129,
       "model": "seedSphere5",
       "inventory": {
-        "rotation": [0, 0, 0],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
         "scale": 0.0017
       },
       "ground": {
@@ -1342,7 +2116,13 @@
         "level": 0
       },
       "renderStyle": "socketSeedSphere",
-      "renderStyleValues": {"color": [1, 0.4, 1]}
+      "renderStyleValues": {
+        "color": [
+          1,
+          0.4,
+          1
+        ]
+      }
     },
     {
       "number": 130,
@@ -1351,7 +2131,11 @@
         "scale": 0.0012
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -1362,12 +2146,18 @@
     {
       "number": 131,
       "file": "Data/Item/Ingameshop/alice1wing.bmd",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "excellent": false
@@ -1376,28 +2166,42 @@
     {
       "number": 132,
       "file": "Data/Item/Ingameshop/elf_wing.bmd",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "excellent": false
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": 0}
+      "effectValues": {
+        "glowMesh": 0
+      }
     },
     {
       "number": 133,
       "file": "Data/Item/Ingameshop/angel_wing.bmd",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "excellent": false
@@ -1406,12 +2210,18 @@
     {
       "number": 134,
       "file": "Data/Item/Ingameshop/devil_wing.bmd",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "excellent": false
@@ -1421,11 +2231,18 @@
       "number": 135,
       "model": "capeOfFighter",
       "inventory": {
-        "offset": [0.005, 0.05],
+        "offset": [
+          0.005,
+          0.05
+        ],
         "scale": 0.0012
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "cloth": true,
       "glow": {
@@ -1436,12 +2253,22 @@
       "number": 136,
       "model": "jewelOfLife",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "offset": [0, -0.025],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "offset": [
+          0,
+          -0.025
+        ],
         "scale": 0.0035
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -1451,10 +2278,17 @@
       "number": 137,
       "model": "jewelOfCreation",
       "inventory": {
-        "anchor": [0.55, 0.82]
+        "anchor": [
+          0.55,
+          0.82
+        ]
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -1464,12 +2298,22 @@
       "number": 138,
       "model": "jewelOfGuardian",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "offset": [0, 0.05],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "offset": [
+          0,
+          0.05
+        ],
         "scale": 0.0036
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -1479,12 +2323,23 @@
       "number": 139,
       "model": "gemstone",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "rotation": [270, 90, 0],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "rotation": [
+          270,
+          90,
+          0
+        ],
         "scale": 0.0035
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0
@@ -1494,11 +2349,18 @@
       "number": 140,
       "model": "jewelOfHarmony",
       "inventory": {
-        "anchor": [0.55, 0.82],
+        "anchor": [
+          0.55,
+          0.82
+        ],
         "scale": 0.005
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0
@@ -1508,12 +2370,22 @@
       "number": 141,
       "model": "jewelOfChaos",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "offset": [0, 0.025],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "offset": [
+          0,
+          0.025
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 8
@@ -1523,13 +2395,27 @@
       "number": 142,
       "model": "lowerRefiningStone",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "offset": [-0.05, 0],
-        "rotation": [270, -10, -45],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "offset": [
+          -0.05,
+          0
+        ],
+        "rotation": [
+          270,
+          -10,
+          -45
+        ],
         "scale": 0.003
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0
@@ -1539,16 +2425,156 @@
       "number": 143,
       "model": "higherRefiningStone",
       "inventory": {
-        "anchor": [0.55, 0.82],
-        "offset": [-0.05, 0],
-        "rotation": [270, -10, -45],
+        "anchor": [
+          0.55,
+          0.82
+        ],
+        "offset": [
+          -0.05,
+          0
+        ],
+        "rotation": [
+          270,
+          -10,
+          -45
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [270, 0, 45]
+        "rotation": [
+          270,
+          0,
+          45
+        ]
       },
       "glow": {
         "level": 0
+      }
+    },
+    {
+      "number": 262,
+      "file": "Data/Item/cape_of_death.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 263,
+      "file": "Data/Item/chaoswing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 264,
+      "file": "Data/Item/magic_wing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 265,
+      "file": "Data/Item/flamewing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 266,
+      "file": "Data/Item/ConquerorWing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 267,
+      "file": "Data/Item/angel_devil_wing.bmd",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [
+          270,
+          0,
+          45
+        ]
+      },
+      "glow": {
+        "level": 0,
+        "excellent": false
       }
     }
   ]
