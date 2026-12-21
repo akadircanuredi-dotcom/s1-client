@@ -7,8 +7,8 @@
 </head>
 <body data-model="event_schedule_hud">
 	<div class="et-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
-		<div class="et-pill" data-class-hidden="expanded" data-class-open="any_open" data-event-mousedown="event_timer_pill_mousedown">
-			<span class="et-pill-text">{{summary_text}}</span>
+		<div class="et-pill" data-class-hidden="expanded" data-class-open="any_open" data-attr-data-hint="summary_text" data-event-mousedown="event_timer_pill_mousedown">
+			<span class="et-pill-text">EVENT TIME</span>
 		</div>
 		<div class="et-panel" data-class-hidden="!expanded">
 			<div class="et-header">
