@@ -48,36 +48,4 @@ struct MiniMapRmlModel
     Rml::String navText;
     std::vector<Rml::String> routeDots;
 };
-
-struct RadarMiniMapRmlModel
-{
-    bool collapsed = false;
-    float left = 0.f;
-    float top = 0.f;
-
-    Rml::String mapSource;
-    Rml::String mapTransform;
-    std::vector<MiniMapMarkerEntry> markers;
-    std::vector<Rml::String> routeDots;
-    bool navVisible = false;
-    float navPinSize = 10.f;
-    Rml::String navTransform;
-};
-
-struct EventScheduleEntry
-{
-    Rml::String name;
-    Rml::String countdown;
-    bool open = false;
-};
-
-struct EventScheduleRmlModel
-{
-    bool expanded = false;
-    float left = 12.f;
-    float top = 32.f;
-    Rml::String summaryText = "EVENT";
-    bool anyOpen = false;
-    std::vector<EventScheduleEntry> events;
-};
 } // namespace mu::ui::window

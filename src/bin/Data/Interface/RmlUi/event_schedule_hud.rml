@@ -16,9 +16,9 @@
 				<div class="et-close-btn" data-event-click="event_timer_close">×</div>
 			</div>
 			<div class="et-list">
-				<div class="et-row" data-for="ev : events">
-					<span class="et-name">{{ev.name}}</span>
-					<span class="et-time" data-class-open="ev.open">{{ev.countdown}}</span>
+				<div class="et-row" data-for="row : events">
+					<span class="et-name">{{row.name}}</span>
+					<span class="et-time" data-class-open="row.open">{{row.countdown}}</span>
 				</div>
 			</div>
 		</div>
