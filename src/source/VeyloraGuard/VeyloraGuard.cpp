@@ -205,6 +205,9 @@ double g_baseQpcPerTsc = 0.0;
 double g_baseTgtPerTsc = 0.0;
 int g_rdtscStrikes = 0;
 std::map<std::wstring, std::string> g_processShaCache;
+std::map<std::wstring, std::string> g_processCrcCache;
+std::vector<std::pair<std::filesystem::path, uint32_t>> g_liveFileCrcBaselines;
+size_t g_liveFileCrcCursor = 0;
 uintptr_t g_patternScanCursor = 0;
 #endif
 
@@ -216,6 +219,32 @@ void Fnv1aUpdate(uint64_t& h, const void* data, size_t len)
         h ^= bytes[i];
         h *= 1099511628211ULL;
     }
+}
+
+uint32_t UpdateCrc32(uint32_t crc, const uint8_t* data, size_t len)
+{
+    for (size_t i = 0; i < len; ++i)
+    {
+        crc ^= data[i];
+        for (int b = 0; b < 8; ++b)
+        {
+            const uint32_t mask = -(crc & 1u);
+            crc = (crc >> 1) ^ (0xEDB88320u & mask);
+        }
+    }
+    return crc;
+}
+
+uint32_t ComputeCrc32(const uint8_t* data, size_t len)
+{
+    return ~UpdateCrc32(0xFFFFFFFFu, data, len);
+}
+
+std::string FormatCrc32Hex(uint32_t crc)
+{
+    char buf[9]{};
+    std::snprintf(buf, sizeof(buf), "%08x", crc);
+    return std::string(buf);
 }
 
 uint32_t ComputeTokenForMeta(const BYTE hwid12[12], uint8_t meta)
@@ -1683,8 +1712,8 @@ void RunServerSignatureScan()
         }
     }
 
-    // 3. Process list + cached SHA-256 of newly seen EXEs (capped at 5 new hashes / tick, <= 32 MB)
-    if (!db.processes.empty() || !db.sha256.empty())
+    // 3. Process list + cached SHA-256 / CRC32 of newly seen EXEs (capped at 5 new hashes / tick, <= 32 MB)
+    if (!db.processes.empty() || !db.sha256.empty() || !db.crc32.empty())
     {
         using OpenFileFn = HANDLE(WINAPI*)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
         static OpenFileFn openFile = []() -> OpenFileFn
@@ -1718,7 +1747,7 @@ void RunServerSignatureScan()
                         }
                     }
 
-                    if (!db.sha256.empty() && hashedThisTick < 5 && openFile != nullptr)
+                    if ((!db.sha256.empty() || !db.crc32.empty()) && hashedThisTick < 5 && openFile != nullptr)
                     {
                         HANDLE hProc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe.th32ProcessID);
                         if (hProc != nullptr)
@@ -1728,10 +1757,12 @@ void RunServerSignatureScan()
                             if (QueryFullProcessImageNameW(hProc, 0, pathBuf, &pathLen) && pathLen > 0)
                             {
                                 const std::wstring key = ToLowerCopy(pathBuf);
-                                auto it = g_processShaCache.find(key);
-                                if (it == g_processShaCache.end())
+                                const bool needSha = !db.sha256.empty() && g_processShaCache.find(key) == g_processShaCache.end();
+                                const bool needCrc = !db.crc32.empty() && g_processCrcCache.find(key) == g_processCrcCache.end();
+                                if (needSha || needCrc)
                                 {
-                                    std::string hex;
+                                    std::string shaHex;
+                                    std::string crcHex;
                                     HANDLE hFile = openFile(pathBuf, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                                                             nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
                                     if (hFile != INVALID_HANDLE_VALUE)
@@ -1741,33 +1772,77 @@ void RunServerSignatureScan()
                                             fsize.QuadPart <= 32LL * 1024LL * 1024LL)
                                         {
                                             VeyloraCrypto::Sha256 sha;
+                                            uint32_t crcState = 0xFFFFFFFFu;
                                             std::array<uint8_t, 65536> buf{};
                                             DWORD readBytes = 0;
                                             while (ReadFile(hFile, buf.data(), static_cast<DWORD>(buf.size()),
                                                             &readBytes, nullptr) &&
                                                    readBytes > 0)
                                             {
-                                                sha.Update(buf.data(), readBytes);
+                                                if (needSha)
+                                                {
+                                                    sha.Update(buf.data(), readBytes);
+                                                }
+                                                if (needCrc)
+                                                {
+                                                    crcState = UpdateCrc32(crcState, buf.data(), readBytes);
+                                                }
                                             }
-                                            const auto digest = sha.Final();
-                                            hex = BytesToHexLower(digest.data(), digest.size());
+                                            if (needSha)
+                                            {
+                                                const auto digest = sha.Final();
+                                                shaHex = BytesToHexLower(digest.data(), digest.size());
+                                            }
+                                            if (needCrc)
+                                            {
+                                                crcHex = FormatCrc32Hex(~crcState);
+                                            }
                                         }
                                         CloseHandle(hFile);
                                     }
-                                    if (g_processShaCache.size() > 2048)
+                                    if (needSha)
                                     {
-                                        g_processShaCache.clear();
+                                        if (g_processShaCache.size() > 2048)
+                                        {
+                                            g_processShaCache.clear();
+                                        }
+                                        g_processShaCache.emplace(key, shaHex);
                                     }
-                                    it = g_processShaCache.emplace(key, hex).first;
+                                    if (needCrc)
+                                    {
+                                        if (g_processCrcCache.size() > 2048)
+                                        {
+                                            g_processCrcCache.clear();
+                                        }
+                                        g_processCrcCache.emplace(key, crcHex);
+                                    }
                                     ++hashedThisTick;
                                 }
-                                if (!it->second.empty())
+                                if (!db.sha256.empty())
                                 {
-                                    for (const auto& sig : db.sha256)
+                                    const auto itSha = g_processShaCache.find(key);
+                                    if (itSha != g_processShaCache.end() && !itSha->second.empty())
                                     {
-                                        if (it->second == sig.value)
+                                        for (const auto& sig : db.sha256)
                                         {
-                                            QueueSigReport(sig.id, 'H');
+                                            if (itSha->second == sig.value)
+                                            {
+                                                QueueSigReport(sig.id, 'H');
+                                            }
+                                        }
+                                    }
+                                }
+                                if (!db.crc32.empty())
+                                {
+                                    const auto itCrc = g_processCrcCache.find(key);
+                                    if (itCrc != g_processCrcCache.end() && !itCrc->second.empty())
+                                    {
+                                        for (const auto& sig : db.crc32)
+                                        {
+                                            if (itCrc->second == sig.value)
+                                            {
+                                                QueueSigReport(sig.id, 'C');
+                                            }
                                         }
                                     }
                                 }
@@ -1861,6 +1936,73 @@ void RunServerSignatureScan()
             addr = next;
         }
         g_patternScanCursor = addr;
+    }
+
+    // 6. Named File Mapping scan (shared memory used by known cheats)
+    if (!db.fileMappings.empty())
+    {
+        for (const auto& sig : db.fileMappings)
+        {
+            const int wlen = MultiByteToWideChar(CP_UTF8, 0, sig.value.c_str(), -1, nullptr, 0);
+            if (wlen <= 1)
+            {
+                continue;
+            }
+            std::wstring wname(static_cast<size_t>(wlen - 1), L'\0');
+            MultiByteToWideChar(CP_UTF8, 0, sig.value.c_str(), -1, wname.data(), wlen);
+            HANDLE hMap = OpenFileMappingW(FILE_MAP_READ, FALSE, wname.c_str());
+            if (hMap != nullptr)
+            {
+                CloseHandle(hMap);
+                QueueSigReport(sig.id, 'F');
+            }
+            else if (GetLastError() == ERROR_ACCESS_DENIED)
+            {
+                QueueSigReport(sig.id, 'F');
+            }
+        }
+    }
+
+    // 7. Registry key scan (cheat drivers and tool traces)
+    if (!db.registry.empty())
+    {
+        for (const auto& sig : db.registry)
+        {
+            HKEY rootKey = nullptr;
+            std::string subkeyUtf8;
+            if (sig.value.rfind("hkcu\\", 0) == 0)
+            {
+                rootKey = HKEY_CURRENT_USER;
+                subkeyUtf8 = sig.value.substr(5);
+            }
+            else if (sig.value.rfind("hklm\\", 0) == 0)
+            {
+                rootKey = HKEY_LOCAL_MACHINE;
+                subkeyUtf8 = sig.value.substr(5);
+            }
+            if (rootKey == nullptr || subkeyUtf8.empty())
+            {
+                continue;
+            }
+            const int wlen = MultiByteToWideChar(CP_UTF8, 0, subkeyUtf8.c_str(), -1, nullptr, 0);
+            if (wlen <= 1)
+            {
+                continue;
+            }
+            std::wstring wsub(static_cast<size_t>(wlen - 1), L'\0');
+            MultiByteToWideChar(CP_UTF8, 0, subkeyUtf8.c_str(), -1, wsub.data(), wlen);
+            HKEY hKey = nullptr;
+            LONG status = RegOpenKeyExW(rootKey, wsub.c_str(), 0, KEY_READ | KEY_WOW64_64KEY, &hKey);
+            if (status != ERROR_SUCCESS)
+            {
+                status = RegOpenKeyExW(rootKey, wsub.c_str(), 0, KEY_READ | KEY_WOW64_32KEY, &hKey);
+            }
+            if (status == ERROR_SUCCESS)
+            {
+                RegCloseKey(hKey);
+                QueueSigReport(sig.id, 'R');
+            }
+        }
     }
 }
 
@@ -2274,6 +2416,153 @@ bool VerifyLauncherTokenAndFiles()
     return true;
 }
 
+void HardenProcessDacl()
+{
+    using ConvertSddlFn = BOOL(WINAPI*)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR*, PULONG);
+    using SetObjSecFn = BOOL(WINAPI*)(HANDLE, SECURITY_INFORMATION, PSECURITY_DESCRIPTOR);
+    HMODULE advapi = GetModuleHandleW(L"advapi32.dll");
+    if (advapi == nullptr)
+    {
+        advapi = LoadLibraryW(L"advapi32.dll");
+    }
+    if (advapi == nullptr)
+    {
+        return;
+    }
+    auto convertSddl = reinterpret_cast<ConvertSddlFn>(
+        GetProcAddress(advapi, VEYLORA_OBF_A("ConvertStringSecurityDescriptorToSecurityDescriptorW").c_str()));
+    auto setObjSec = reinterpret_cast<SetObjSecFn>(
+        GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
+    if (convertSddl == nullptr || setObjSec == nullptr)
+    {
+        return;
+    }
+    // Deny VM write/operation, create thread, suspend/resume, terminate, dup handle to Everyone;
+    // allow SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION to Everyone and GENERIC_ALL to LocalSystem.
+    PSECURITY_DESCRIPTOR sd = nullptr;
+    const std::wstring sddl = VEYLORA_OBF_W(L"D:P(D;;0x000D0BFB;;;WD)(A;;0x00101400;;;WD)(A;;GA;;;SY)");
+    if (convertSddl(sddl.c_str(), 1 /* SDDL_REVISION_1 */, &sd, nullptr) && sd != nullptr)
+    {
+        setObjSec(GetCurrentProcess(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, sd);
+        LocalFree(sd);
+    }
+}
+
+void HardenCurrentThreadDacl()
+{
+    using ConvertSddlFn = BOOL(WINAPI*)(LPCWSTR, DWORD, PSECURITY_DESCRIPTOR*, PULONG);
+    using SetObjSecFn = BOOL(WINAPI*)(HANDLE, SECURITY_INFORMATION, PSECURITY_DESCRIPTOR);
+    HMODULE advapi = GetModuleHandleW(L"advapi32.dll");
+    if (advapi == nullptr)
+    {
+        advapi = LoadLibraryW(L"advapi32.dll");
+    }
+    if (advapi == nullptr)
+    {
+        return;
+    }
+    auto convertSddl = reinterpret_cast<ConvertSddlFn>(
+        GetProcAddress(advapi, VEYLORA_OBF_A("ConvertStringSecurityDescriptorToSecurityDescriptorW").c_str()));
+    auto setObjSec = reinterpret_cast<SetObjSecFn>(
+        GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
+    if (convertSddl == nullptr || setObjSec == nullptr)
+    {
+        return;
+    }
+    // Deny suspend/resume, terminate, set context, write DAC/owner to Everyone;
+    // allow SYNCHRONIZE | THREAD_QUERY_LIMITED_INFORMATION to Everyone and GENERIC_ALL to LocalSystem.
+    PSECURITY_DESCRIPTOR sd = nullptr;
+    const std::wstring sddl = VEYLORA_OBF_W(L"D:P(D;;0x000D01B3;;;WD)(A;;0x00100840;;;WD)(A;;GA;;;SY)");
+    if (convertSddl(sddl.c_str(), 1 /* SDDL_REVISION_1 */, &sd, nullptr) && sd != nullptr)
+    {
+        setObjSec(GetCurrentThread(), DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, sd);
+        LocalFree(sd);
+    }
+}
+
+void CaptureLiveFileCrcBaselines()
+{
+    g_liveFileCrcBaselines.clear();
+    g_liveFileCrcCursor = 0;
+
+    wchar_t exeBuf[MAX_PATH]{};
+    const DWORD len = GetModuleFileNameW(nullptr, exeBuf, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH)
+    {
+        return;
+    }
+
+    const std::filesystem::path exePath(exeBuf);
+    const std::filesystem::path baseDir = exePath.parent_path();
+
+    std::vector<std::filesystem::path> targets = {
+        exePath,
+        baseDir / L"Data" / L"World1" / L"EncTerrain1.att",
+        baseDir / L"Data" / L"World7" / L"EncTerrain7.att",
+        baseDir / L"Data" / L"World31" / L"EncTerrain31.att",
+        baseDir / L"Data" / L"Items" / L"Group12_Wing.json",
+        baseDir / L"Data" / L"Items" / L"Options" / L"Option.json",
+        baseDir / L"Data" / L"Items" / L"Options" / L"Wings.json",
+        baseDir / L"Data" / L"InGameShopScript" / L"512.2012.084" / L"IBSPackage.txt",
+    };
+
+    std::error_code ec;
+    for (const auto& entry : std::filesystem::directory_iterator(baseDir, ec))
+    {
+        if (ec)
+        {
+            break;
+        }
+        if (!entry.is_regular_file(ec))
+        {
+            continue;
+        }
+        const std::wstring extLower = ToLowerCopy(entry.path().extension().c_str());
+        if (extLower == L".dll")
+        {
+            targets.push_back(entry.path());
+        }
+    }
+
+    for (const auto& filePath : targets)
+    {
+        const std::optional<std::string> bytes = Content::ReadFile(filePath);
+        if (!bytes)
+        {
+            continue;
+        }
+        const uint32_t crc = ComputeCrc32(reinterpret_cast<const uint8_t*>(bytes->data()), bytes->size());
+        g_liveFileCrcBaselines.emplace_back(filePath, crc);
+    }
+}
+
+bool CheckLiveFileCrcIntegrity()
+{
+    if (g_liveFileCrcBaselines.empty())
+    {
+        return true;
+    }
+    const size_t total = g_liveFileCrcBaselines.size();
+    const size_t checks = std::min<size_t>(4u, total);
+    for (size_t i = 0; i < checks; ++i)
+    {
+        const size_t idx = (g_liveFileCrcCursor + i) % total;
+        const auto& [filePath, expectedCrc] = g_liveFileCrcBaselines[idx];
+        const std::optional<std::string> bytes = Content::ReadFile(filePath);
+        if (!bytes)
+        {
+            return false;
+        }
+        const uint32_t actualCrc = ComputeCrc32(reinterpret_cast<const uint8_t*>(bytes->data()), bytes->size());
+        if (actualCrc != expectedCrc)
+        {
+            return false;
+        }
+    }
+    g_liveFileCrcCursor = (g_liveFileCrcCursor + checks) % total;
+    return true;
+}
+
 void InitializePlatformBaselines()
 {
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_mainThreadHandle,
@@ -2291,6 +2580,8 @@ void InitializePlatformBaselines()
     }
 #endif
     g_hasBaselineTextHash = ComputeSelfTextSectionHash(g_baselineTextHash);
+    CaptureLiveFileCrcBaselines();
+    HardenProcessDacl();
 }
 
 void ShutdownPlatformBaselines()
@@ -2337,6 +2628,13 @@ bool VerifyLauncherTokenAndFiles()
     return true;
 }
 
+void HardenCurrentThreadDacl() {}
+
+bool CheckLiveFileCrcIntegrity()
+{
+    return true;
+}
+
 void InitializePlatformBaselines() {}
 
 void ShutdownPlatformBaselines() {}
@@ -2349,6 +2647,7 @@ bool CheckSelfTextIntegrity()
 
 void GuardWorkerLoop()
 {
+    HardenCurrentThreadDacl();
     uint64_t prevTickMs = 0;
     uint64_t prevWallMs = 0;
     int clockStrikes = 0;
@@ -2386,6 +2685,13 @@ void GuardWorkerLoop()
             if (!CheckSelfTextIntegrity())
             {
                 SetDetection(7, kFlagCodeTampered);
+                break;
+            }
+
+            if (!CheckLiveFileCrcIntegrity())
+            {
+                g_filesOk.store(false, std::memory_order_release);
+                SetDetection(4, kFlagCodeTampered);
                 break;
             }
         }

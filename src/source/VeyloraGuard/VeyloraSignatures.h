@@ -36,6 +36,9 @@ struct Database
     std::vector<Entry> drivers;
     std::vector<Entry> sha256;
     std::vector<BytePattern> patterns;
+    std::vector<Entry> crc32;
+    std::vector<Entry> fileMappings;
+    std::vector<Entry> registry;
 };
 
 inline bool DecompressLz(const uint8_t* input, size_t inputLen, size_t expectedRawLen, std::vector<uint8_t>& output)
@@ -233,6 +236,15 @@ inline bool ParseCanonicalDb(const std::string& text, Database& outDb)
             break;
         case 'H':
             parsed.sha256.push_back(std::move(e));
+            break;
+        case 'C':
+            parsed.crc32.push_back(std::move(e));
+            break;
+        case 'F':
+            parsed.fileMappings.push_back(std::move(e));
+            break;
+        case 'R':
+            parsed.registry.push_back(std::move(e));
             break;
         case 'B':
         {
