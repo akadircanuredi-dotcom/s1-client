@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "UI/Placement/WindowPlacement.h"
+#include "UI/Inventory/InventoryContents.h"
 #include "UI/Core/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Renderer/MuRenderer.h"
@@ -460,11 +461,15 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
     return true;
 }
 
+static std::chrono::steady_clock::time_point g_EquipmentItemLockSince{};
+
 bool SendRequestEquipmentItem(STORAGE_TYPE iSrcType, int iSrcIndex, ITEM* pItem, STORAGE_TYPE iDstType, int iDstIndex)
 {
+    CheckEquipmentItemLockTimeout();
     if (EquipmentItem || NULL == pItem) return false;
 
     EquipmentItem = true;
+    g_EquipmentItemLockSince = std::chrono::steady_clock::now();
 
     BYTE splitType;
     if (pItem->option_380)
@@ -3146,6 +3151,34 @@ int CompareItem(ITEM item1, ITEM item2)
 }
 
 bool EquipmentItem = false;
+
+void ResetEquipmentItemLock()
+{
+    EquipmentItem = false;
+    g_EquipmentItemLockSince = {};
+}
+
+void CheckEquipmentItemLockTimeout()
+{
+    if (!EquipmentItem)
+    {
+        g_EquipmentItemLockSince = {};
+        return;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    if (g_EquipmentItemLockSince == std::chrono::steady_clock::time_point{})
+    {
+        g_EquipmentItemLockSince = now;
+        return;
+    }
+
+    if (now - g_EquipmentItemLockSince >= std::chrono::seconds(3))
+    {
+        ResetEquipmentItemLock();
+        UI::Inventory::RejectTransfer();
+    }
+}
 extern int BuyCost;
 
 bool IsExcellentItem(ITEM* pItem)

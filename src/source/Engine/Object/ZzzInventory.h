@@ -183,6 +183,8 @@ extern ITEM* CheckInvenParent;
 extern BYTE BuyItem[4];
 extern int  EnableUse;
 extern bool EquipmentItem;
+void ResetEquipmentItemLock();
+void CheckEquipmentItemLockTimeout();
 extern wchar_t	g_lpszKeyPadInput[2][MAX_KEYPADINPUT + 1];
 
 #ifdef ASG_ADD_GENS_SYSTEM

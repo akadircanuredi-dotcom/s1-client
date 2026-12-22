@@ -1892,6 +1892,7 @@ int CalcItemLength(std::span<const BYTE> ReceiveBuffer)
 
 BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
 {
+    ResetEquipmentItemLock();
     for (auto& i : CharacterMachine->Equipment)
     {
         i.Type = -1;
@@ -6556,7 +6557,7 @@ void ReceiveTradeExit(const BYTE* ReceiveBuffer);
 
 BOOL ReceiveEquipmentItemExtended(std::span<const BYTE> ReceiveBuffer)
 {
-    EquipmentItem = false;
+    ResetEquipmentItemLock();
     auto Data = safe_cast<PHEADER_DEFAULT_SUBCODE_ITEM_EXTENDED>(ReceiveBuffer);
     if (Data == nullptr)
     {

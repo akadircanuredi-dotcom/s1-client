@@ -926,6 +926,7 @@ bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
 
 bool CMyInventory::Update()
 {
+    CheckEquipmentItemLockTimeout();
     if (m_pNewInventoryCtrl && false == m_pNewInventoryCtrl->Update())
     {
         return false;
