@@ -2497,6 +2497,8 @@ void CaptureLiveFileCrcBaselines()
 
     std::vector<std::filesystem::path> targets = {
         exePath,
+        baseDir / L"MUnique.Client.Library.dll",
+        baseDir / L"ClientLibrary.dll",
         baseDir / L"Data" / L"World1" / L"EncTerrain1.att",
         baseDir / L"Data" / L"World7" / L"EncTerrain7.att",
         baseDir / L"Data" / L"World31" / L"EncTerrain31.att",
@@ -2505,24 +2507,6 @@ void CaptureLiveFileCrcBaselines()
         baseDir / L"Data" / L"Items" / L"Options" / L"Wings.json",
         baseDir / L"Data" / L"InGameShopScript" / L"512.2012.084" / L"IBSPackage.txt",
     };
-
-    std::error_code ec;
-    for (const auto& entry : std::filesystem::directory_iterator(baseDir, ec))
-    {
-        if (ec)
-        {
-            break;
-        }
-        if (!entry.is_regular_file(ec))
-        {
-            continue;
-        }
-        const std::wstring extLower = ToLowerCopy(entry.path().extension().c_str());
-        if (extLower == L".dll")
-        {
-            targets.push_back(entry.path());
-        }
-    }
 
     for (const auto& filePath : targets)
     {
