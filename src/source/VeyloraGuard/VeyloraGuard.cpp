@@ -1757,8 +1757,10 @@ void RunServerSignatureScan()
                             if (QueryFullProcessImageNameW(hProc, 0, pathBuf, &pathLen) && pathLen > 0)
                             {
                                 const std::wstring key = ToLowerCopy(pathBuf);
-                                const bool needSha = !db.sha256.empty() && g_processShaCache.find(key) == g_processShaCache.end();
-                                const bool needCrc = !db.crc32.empty() && g_processCrcCache.find(key) == g_processCrcCache.end();
+                                const bool needSha =
+                                    !db.sha256.empty() && g_processShaCache.find(key) == g_processShaCache.end();
+                                const bool needCrc =
+                                    !db.crc32.empty() && g_processCrcCache.find(key) == g_processCrcCache.end();
                                 if (needSha || needCrc)
                                 {
                                     std::string shaHex;
@@ -2431,8 +2433,8 @@ void HardenProcessDacl()
     }
     auto convertSddl = reinterpret_cast<ConvertSddlFn>(
         GetProcAddress(advapi, VEYLORA_OBF_A("ConvertStringSecurityDescriptorToSecurityDescriptorW").c_str()));
-    auto setObjSec = reinterpret_cast<SetObjSecFn>(
-        GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
+    auto setObjSec =
+        reinterpret_cast<SetObjSecFn>(GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
     if (convertSddl == nullptr || setObjSec == nullptr)
     {
         return;
@@ -2463,8 +2465,8 @@ void HardenCurrentThreadDacl()
     }
     auto convertSddl = reinterpret_cast<ConvertSddlFn>(
         GetProcAddress(advapi, VEYLORA_OBF_A("ConvertStringSecurityDescriptorToSecurityDescriptorW").c_str()));
-    auto setObjSec = reinterpret_cast<SetObjSecFn>(
-        GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
+    auto setObjSec =
+        reinterpret_cast<SetObjSecFn>(GetProcAddress(advapi, VEYLORA_OBF_A("SetKernelObjectSecurity").c_str()));
     if (convertSddl == nullptr || setObjSec == nullptr)
     {
         return;
