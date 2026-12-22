@@ -615,6 +615,11 @@ bool CInventoryActionController::HandleInventoryRightClickActions(CInventoryCtrl
         }
     }
 
+    if (TryDropItem(targetControl, pItem))
+    {
+        return true;
+    }
+
     return false;
 }
 
