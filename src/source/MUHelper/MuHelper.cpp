@@ -317,7 +317,8 @@ void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)
     }
 
     const int iDistance = ComputeDistanceFromTarget(pTarget);
-    const int iOriginDistance = ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY});
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+    const int iOriginDistance = ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY});
 
     if ((iDistance > m_iHuntingDistance || iOriginDistance > m_iHuntingDistance) &&
         !(bIsAttacking && m_config.bLongRangeCounterAttack))
@@ -448,8 +449,10 @@ int CMuHelper::GetNearestTarget()
         }
 
         int iDistance = ComputeDistanceFromTarget(pTarget);
+        const POINT anchor =
+            m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         if (iDistance <= iMinDistance &&
-            ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance)
+            ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance)
         {
             iMinDistance = iDistance;
             iClosestMonsterId = iMonsterId;
@@ -485,7 +488,9 @@ int CMuHelper::GetNearestAttackingTarget()
             continue;
         }
 
-        if (ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) > m_iHuntingDistance)
+        const POINT anchor =
+            m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+        if (ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) > m_iHuntingDistance)
         {
             continue;
         }
@@ -536,7 +541,8 @@ bool CMuHelper::IsWithinHuntingRange(int iTargetId)
         return false;
     }
 
-    return ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+    return ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
 }
 
 int CMuHelper::ActivatePet()
@@ -1066,16 +1072,15 @@ int CMuHelper::SimulateBasicAttack(int iTarget)
 
 int CMuHelper::Regroup()
 {
-    const int iOriginDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
-    const int iMaxSpotDistance = std::max({m_iHuntingDistance, m_iObtainingDistance, 1}) + 2;
-    const int iLeashDistance = std::max(m_iHuntingDistance, 1);
-
     if (!m_config.bReturnToOriginalPosition)
     {
-        if (iOriginDistance <= iMaxSpotDistance)
-            return 1;
+        return 1;
     }
-    else if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
+
+    const int iOriginDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
+    const int iLeashDistance = std::max(m_iHuntingDistance, 1);
+
+    if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
     {
         return 1;
     }
@@ -1177,7 +1182,9 @@ int CMuHelper::ObtainItem()
         }
         const int itemX = static_cast<int>(currentDrop.Object.Position[0] / TERRAIN_SCALE);
         const int itemY = static_cast<int>(currentDrop.Object.Position[1] / TERRAIN_SCALE);
-        if (ComputeDistanceBetween(m_posOriginal, {itemX, itemY}) > m_iObtainingDistance)
+        const POINT anchor =
+            m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+        if (ComputeDistanceBetween(anchor, {itemX, itemY}) > m_iObtainingDistance)
         {
             DeleteItem(m_iCurrentItem);
             return 1;
@@ -1280,9 +1287,10 @@ int CMuHelper::SelectItemToObtain()
         int iItemX = (int)(Items[iItemId].Object.Position[0] / TERRAIN_SCALE);
         int iItemY = (int)(Items[iItemId].Object.Position[1] / TERRAIN_SCALE);
 
+        const POINT anchor =
+            m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         int iDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, {iItemX, iItemY});
-        if (iDistance <= iMinDistance &&
-            ComputeDistanceBetween(m_posOriginal, {iItemX, iItemY}) <= m_iObtainingDistance)
+        if (iDistance <= iMinDistance && ComputeDistanceBetween(anchor, {iItemX, iItemY}) <= m_iObtainingDistance)
         {
             iMinDistance = iDistance;
             iClosestItemId = iItemId;
