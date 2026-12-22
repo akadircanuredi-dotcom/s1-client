@@ -68,7 +68,7 @@ body {
 	right: 0;
 	bottom: 0;
 }
-.chat-stack .slot[data-window="chat_log"] { position: absolute; left: 0; top: 0; }
+.chat-stack .slot[data-window="chat_log"] { position: absolute; left: 50%; bottom: 0; margin-left: -134dp; }
 .chat-stack .slot[data-window="chat_input"] { position: absolute; left: 50%; bottom: -29dp; margin-left: -134dp; }
 
 /* The event HUDs: the original's 640x480 frame standing on the HUD, in its units (one unit is

@@ -4,11 +4,11 @@
    (classic workspace.rcss) puts the window at the top-left corner. With the frame on (F5) it
    becomes 0.97's "nis" window there (end of this file). */
 
-#panel.workspace-placed { transform-origin: left top; }
+#panel.workspace-placed { bottom: auto; transform-origin: left top; }
 #panel {
 	position: absolute;
 	left: 0;
-	top: 0;
+	bottom: 0;
 	width: 420dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
