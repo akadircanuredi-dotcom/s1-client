@@ -688,8 +688,6 @@ void mu::ui::window::CChatInputBox::OpenningProcess()
 
 void mu::ui::window::CChatInputBox::ClosingProcess()
 {
-    m_pNewUIChatLogWnd->HideFrame();
-
     m_bFocusPending = false;
     if (Rml::Element* field = GetField("chat_field")) field->Blur();
     if (Rml::Element* field = GetField("whisper_field")) field->Blur();
