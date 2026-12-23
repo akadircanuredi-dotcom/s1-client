@@ -47,10 +47,11 @@
 	border-color: rgb(245, 200, 105);
 }
 
-#tab_p1 { left: 0; width: 32px; }
-#tab_p2 { left: 35px; width: 32px; }
-#btn_step { left: 74px; width: 40px; }
-#btn_sync { right: 0; width: 40px; }
+#tab_p1 { left: 0; width: 24px; }
+#tab_p2 { left: 26px; width: 24px; }
+#tab_p3 { left: 52px; width: 24px; }
+#btn_step { left: 80px; width: 38px; }
+#btn_sync { right: 0; width: 38px; }
 
 .jb-ctrl-text { color: rgb(230, 230, 230); }
 .jb-tab.active .jb-ctrl-text { color: rgb(255, 225, 130); font-weight: bold; }

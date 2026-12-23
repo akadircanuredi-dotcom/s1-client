@@ -45,17 +45,31 @@ struct EntryDef
 };
 
 const std::array<EntryDef, CJewelBankWindow::EntryCount> kEntries = {{
-    {"zen", "z", "Money (kk)", 0, 2000},           {"chaos", "c", "Jewel of Chaos", 0, 32},
-    {"bless", "b", "Jewel of Bless", 0, 32},       {"soul", "s", "Jewel of Soul", 0, 32},
-    {"life", "l", "Jewel of Life", 0, 32},         {"creation", "cr", "Jewel of Creation", 0, 32},
-    {"guardian", "g", "Jewel of Guardian", 0, 32}, {"harmony", "h", "Jewel of Harmony", 0, 32},
-    {"lowstone", "ls", "Low Refine Stone", 0, 32}, {"highstone", "hs", "High Ref. Stone", 0, 32},
-    {"gemstone", "gm", "Gemstone", 0, 32},         {"imp", "im", "Imp", 1, 32},
-    {"angel", "an", "Guardian Angel", 1, 32},      {"boxluck", "bl", "Box of Luck", 1, 32},
-    {"firecracker", "fc", "Firecracker", 1, 32},   {"heartlove", "hl", "Heart of Love", 1, 32},
-    {"silvermedal", "sm", "Silver Medal", 1, 32},  {"goldmedal", "gd", "Gold Medal", 1, 32},
-    {"luckycoin", "lc", "Lucky Coin", 1, 255},     {"rena", "rn", "Rena", 1, 32},
+    {"zen", "z", "Money (kk)", 0, 2000},
+    {"chaos", "c", "Jewel of Chaos", 0, 32},
+    {"bless", "b", "Jewel of Bless", 0, 32},
+    {"soul", "s", "Jewel of Soul", 0, 32},
+    {"life", "l", "Jewel of Life", 0, 32},
+    {"creation", "cr", "Jewel of Creation", 0, 32},
+    {"harmony", "h", "Jewel of Harmony", 0, 32},
+    {"lowstone", "ls", "Low Refine Stone", 0, 32},
+    {"highstone", "hs", "High Ref. Stone", 0, 32},
+    {"gemstone", "gm", "Gemstone", 0, 32},
+    {"imp", "im", "Imp", 1, 32},
+    {"angel", "an", "Guardian Angel", 1, 32},
+    {"uniria", "un", "Horn of Uniria", 1, 32},
+    {"boxluck", "bl", "Box of Luck", 1, 32},
+    {"firecracker", "fc", "Firecracker", 1, 32},
+    {"heartlove", "hl", "Heart of Love", 1, 32},
+    {"silvermedal", "sm", "Silver Medal", 1, 32},
+    {"goldmedal", "gd", "Gold Medal", 1, 32},
+    {"luckycoin", "lc", "Lucky Coin", 1, 255},
+    {"rena", "rn", "Rena", 1, 32},
     {"signoflord", "sl", "Sign of Lord", 1, 32},
+    {"scrollarchangel", "sa", "Scroll of Archangel", 2, 32},
+    {"bloodbone", "bb", "Blood Bone", 2, 32},
+    {"devilseye", "de", "Devil's Eye", 2, 32},
+    {"devilskey", "dk", "Devil's Key", 2, 32},
 }};
 
 int FindEntryIndexBySyncCode(const std::wstring& code)
@@ -159,10 +173,10 @@ bool mu::ui::window::CJewelBankWindow::Update()
         }
         else if (togglePage)
         {
-            SwitchPage(m_page == 0 ? 1 : 0);
+            SwitchPage((m_page + 1) % 3);
             PlayBuffer(SOUND_CLICK01);
         }
-        else if (setPage == 0 || setPage == 1)
+        else if (setPage >= 0 && setPage <= 2)
         {
             SwitchPage(setPage);
             PlayBuffer(SOUND_CLICK01);
@@ -367,7 +381,7 @@ void mu::ui::window::CJewelBankWindow::CycleStepAmount()
 
 void mu::ui::window::CJewelBankWindow::SwitchPage(int page)
 {
-    const int clamped = page == 1 ? 1 : 0;
+    const int clamped = std::clamp(page, 0, 2);
     if (m_page != clamped)
     {
         m_page = clamped;
@@ -491,7 +505,7 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     model.stepLabel = nextStepLabel;
     model.refreshLabel = "Sync";
     model.depositAllLabel = "Dep. All";
-    model.pageToggleLabel = m_page == 0 ? "Page 2 >" : "< Page 1";
+    model.pageToggleLabel = m_page == 0 ? "Page 2 >" : (m_page == 1 ? "Page 3 >" : "< Page 1");
     model.autoDeposit = m_autoDeposit;
     model.autoDepositLabel = m_autoDeposit ? "Auto: ON" : "Auto: OFF";
     model.shortcutHint = "Hotkey: [J]";

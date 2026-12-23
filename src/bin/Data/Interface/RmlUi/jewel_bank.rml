@@ -27,6 +27,10 @@
 				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text"
 				      data-style-font-size="small_text_px + 'px'">P2</span>
 			</div>
+			<div class="jb-tab" id="tab_p3" data-class-active="page == 2" data-event-click="jbank_set_page(2)">
+				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text"
+				      data-style-font-size="small_text_px + 'px'">P3</span>
+			</div>
 			<div class="jb-pill" id="btn_step" data-event-click="jbank_cycle_step">
 				<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text jb-step-text"
 				      data-style-font-size="small_text_px + 'px'">{{step_label}}</span>
@@ -54,7 +58,7 @@
 				</div>
 			</div>
 
-			<div class="jb-rows" data-class-page-two="page == 1">
+			<div class="jb-rows" data-class-page-two="page == 1 || page == 2">
 				<div class="jb-row" data-for="r, i : rows">
 					<div class="jb-row-bg"></div>
 					<span class="sharp-text sharp-middle jb-name"
@@ -74,7 +78,11 @@
 
 			<div class="jb-p2-note" data-if="page == 1">
 				<span class="sharp-text sharp-centre jb-note-text"
-				      data-style-font-size="small_text_px + 'px'">/jdeposit | /jwithdraw | /jbank</span>
+				      data-style-font-size="small_text_px + 'px'">Silver VIP · /jdeposit | /jwithdraw</span>
+			</div>
+			<div class="jb-p2-note" data-if="page == 2">
+				<span class="sharp-text sharp-centre jb-note-text"
+				      data-style-font-size="small_text_px + 'px'">Gold VIP · BC/DS Fragments</span>
 			</div>
 		</div>
 
