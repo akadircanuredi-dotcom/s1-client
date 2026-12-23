@@ -58,7 +58,7 @@
 				</div>
 			</div>
 
-			<div class="jb-rows" data-class-page-two="page == 1 || page == 2">
+			<div class="jb-rows" data-class-page-two="page == 1" data-class-page-three="page == 2">
 				<div class="jb-row" data-for="r, i : rows">
 					<div class="jb-row-bg"></div>
 					<span class="sharp-text sharp-middle jb-name"

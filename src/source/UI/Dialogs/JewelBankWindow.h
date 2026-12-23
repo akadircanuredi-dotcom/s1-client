@@ -18,7 +18,7 @@ class CJewelBankWindow : public CObject
 public:
     static constexpr float LayerDepth = UI::RmlBridge::ForegroundPanelLayerDepth;
     static constexpr int WindowHeight = UI::Scaling::DockLogicalBottom;
-    static constexpr int EntryCount = 25; // Zen + 9 P1 + 11 P2 + 4 P3
+    static constexpr int EntryCount = 37; // Zen + 9 P1 + 11 P2 + 16 P3
 
     CJewelBankWindow();
     ~CJewelBankWindow() override;
