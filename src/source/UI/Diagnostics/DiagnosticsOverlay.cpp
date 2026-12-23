@@ -242,7 +242,7 @@ void Initialize()
 void Update(const FrameSummary& summary)
 {
     UpdateWindowTitleFps(summary.fps);
-    const bool rawShown = summary.details || summary.counters;
+    const bool rawShown = summary.details || summary.counters || summary.fpsOnly;
     const bool shown = VeyloraModules::FpsHud::ShouldShow(rawShown);
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)

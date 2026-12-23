@@ -22,28 +22,30 @@ body { pointer-events: none; }
 .section > div { position: relative; }
 .section > .section-back { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 #summary { min-width: 196dp; }
-/* Transparent text-only draggable & clickable FPS + EXP rate overlay (aligned below radar). */
-#summary.fps-only { min-width: 112dp; width: auto; margin-top: 0; padding: 2dp 4dp; pointer-events: auto; cursor: move; }
+/* Minimal transparent text-only draggable & clickable EXP rate overlay (FPS stays in window title). */
+#summary.fps-only { min-width: 0; width: auto; margin-top: 0; padding: 1dp 2dp; background-color: transparent; border: 0; pointer-events: auto; cursor: move; }
 #summary.fps-only > .section-back {
+    display: none;
     background-color: transparent;
     border: 0;
 }
 .fps-pill {
     display: block;
-    width: 24dp;
-    height: 24dp;
-    line-height: 22dp;
+    width: auto;
+    height: auto;
+    line-height: 12dp;
+    padding: 0 2dp;
     text-align: center;
-    background-color: rgba(10, 12, 18, 225);
-    border: 1dp rgba(196, 158, 84, 230);
-    border-radius: 12dp;
-    color: token(accent-gold);
-    font-size: 10dp;
+    background-color: transparent;
+    border: 0;
+    color: #93c5fd;
+    font-size: 9.5dp;
     font-weight: bold;
+    font-effect: outline(1px #000000);
     cursor: pointer;
     pointer-events: auto;
 }
-.fps-pill:hover { background-color: rgba(35, 32, 22, 240); color: #ffffff; }
+.fps-pill:hover { color: token(accent-gold); }
 .fps-row {
     display: flex;
     justify-content: flex-start;
@@ -80,21 +82,22 @@ body { pointer-events: none; }
 .exp-meter:hover .exp-label { color: token(accent-gold); }
 .fps-close-btn {
     display: block;
-    width: 12dp;
-    height: 12dp;
+    width: auto;
+    height: auto;
     line-height: 11dp;
-    margin-left: 6dp;
+    margin-left: 4dp;
+    padding: 0 1dp;
     text-align: center;
     color: #fca5a5;
-    font-size: 10dp;
+    font-size: 9.5dp;
     font-weight: bold;
-    border: 1dp rgba(252, 165, 165, 150);
-    border-radius: 6dp;
-    background-color: rgba(80, 22, 22, 185);
+    border: 0;
+    background-color: transparent;
+    font-effect: outline(1px #000000);
     cursor: pointer;
     pointer-events: auto;
 }
-.fps-close-btn:hover { background-color: rgba(165, 38, 38, 235); color: #ffffff; }
+.fps-close-btn:hover { color: #ffffff; }
 
 .title { font-weight: bold; margin-bottom: 1dp; }
 .heading { font-weight: bold; margin-top: 3dp; }
