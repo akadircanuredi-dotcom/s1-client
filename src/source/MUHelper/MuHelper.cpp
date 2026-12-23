@@ -1078,11 +1078,26 @@ int CMuHelper::Regroup()
     }
 
     const int iOriginDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
-    const int iLeashDistance = std::max(m_iHuntingDistance, 1);
-
-    if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
+    if (iOriginDistance <= 1)
     {
+        m_iSecondsAway = 0;
         return 1;
+    }
+
+    if (m_config.iMaxSecondsAway > 0)
+    {
+        if (m_iSecondsAway < m_config.iMaxSecondsAway)
+        {
+            return 1;
+        }
+    }
+    else
+    {
+        const int iLeashDistance = std::max(m_iHuntingDistance, 1);
+        if (iOriginDistance <= iLeashDistance)
+        {
+            return 1;
+        }
     }
 
     using GameLogic::Automation::MoveResult;

@@ -237,7 +237,10 @@ void CPartyListWindow::SyncRmlModel()
     if (!m_RmlView.Document())
         return;
 
-    const bool visible = IsVisible() && PartyNumber > 0;
+    const bool helperOpen = g_pNewUISystem != nullptr &&
+                            (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER) ||
+                             g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER_EXT));
+    const bool visible = IsVisible() && PartyNumber > 0 && !helperOpen;
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
     if (!visible)
         return;
@@ -267,7 +270,8 @@ void CPartyListWindow::SyncCards()
         if (member.index >= 0 && member.index < MAX_CHARACTERS_CLIENT)
         {
             OBJECT* memberObject = &CharactersClient[member.index].Object;
-            card.defenseBuff = g_isCharacterBuff(memberObject, eBuff_Defense);
+            card.defenseBuff =
+                g_isCharacterBuff(memberObject, eBuff_Defense) || g_isCharacterBuff(memberObject, eBuff_Attack);
         }
 
         const float nameBox = static_cast<float>(card.leader ? LeaderNameBoxWidth : MemberNameBoxWidth);

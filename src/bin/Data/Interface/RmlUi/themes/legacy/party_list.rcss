@@ -29,7 +29,8 @@
 .card-fill, .card-tint, .card-select { position: absolute; left: 2px; top: 2px; width: 74px; height: 17px; }
 .card-fill { background-color: rgba(0, 0, 0, 230); }
 .card-tint, .card-select { display: none; }
-.card.defense .card-tint { display: block; background-color: rgba(51, 255, 51, 51); }
+.card.defense .card-tint { display: block; background-color: rgba(34, 197, 94, 90); border: 1px rgba(74, 222, 128, 210); }
+.card.defense .card-name { color: #86efac; }
 .card.selected .card-select { display: block; background-color: rgba(102, 102, 102, 179); }
 .card.absent .card-tint { display: block; background-color: rgba(77, 0, 0, 128); }
 
