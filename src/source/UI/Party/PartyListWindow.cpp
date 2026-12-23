@@ -237,9 +237,12 @@ void CPartyListWindow::SyncRmlModel()
     if (!m_RmlView.Document())
         return;
 
-    const bool helperOpen = g_pNewUISystem != nullptr &&
-                            (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER) ||
-                             g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER_EXT));
+    bool helperOpen = false;
+    if (g_pNewUISystem != nullptr)
+    {
+        helperOpen = g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER) ||
+                     g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER_EXT);
+    }
     const bool visible = IsVisible() && PartyNumber > 0 && !helperOpen;
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
     if (!visible)
