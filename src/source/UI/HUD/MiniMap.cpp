@@ -852,7 +852,7 @@ void mu::ui::window::CMiniMap::SyncMap()
             continue;
         // The original stored the name hint's box of every marker it drew.
         SetBtnPos(i, marker.hitBox[0], marker.hitBox[1], marker.hitBox[2], marker.hitBox[3]);
-        markers.push_back({portal, false, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size))});
+        markers.push_back({portal, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size)), false});
     }
 
     // clang-format off
@@ -867,7 +867,7 @@ void mu::ui::window::CMiniMap::SyncMap()
         const UI::MiniMap::Marker marker = UI::MiniMap::MarkerQuad(
             screen, heroX, heroY, pointX, pointY, kSpotSize, 0.f, length, UI::MiniMap::MapRotation, false);
         markers.push_back(
-            {false, true, kSpotSize, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, kSpotSize, kSpotSize))});
+            {false, kSpotSize, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, kSpotSize, kSpotSize)), true});
     }
 
     MiniMapRmlModel& model = m_RmlView.GetModel();
