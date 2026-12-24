@@ -273,6 +273,7 @@ void mu::ui::window::CJewelBankWindow::HandleSyncNotice(const wchar_t* noticeTex
     if (std::wcsncmp(noticeText, kSyncPrefix, syncLen) == 0)
     {
         m_balances.fill(0);
+        m_autoDeposit = false;
         payload = noticeText + syncLen;
     }
     else if (std::wcsncmp(noticeText, kSyncAppendPrefix, appendLen) == 0)
@@ -300,11 +301,18 @@ void mu::ui::window::CJewelBankWindow::HandleSyncNotice(const wchar_t* noticeTex
         {
             const std::wstring code = token.substr(0, eq);
             const std::wstring valStr = token.substr(eq + 1);
-            const int idx = FindEntryIndexBySyncCode(code);
-            if (idx >= 0)
+            if (code == L"auto")
             {
-                const int parsed = std::max(0, static_cast<int>(std::wcstol(valStr.c_str(), nullptr, 10)));
-                m_balances[static_cast<size_t>(idx)] = parsed;
+                m_autoDeposit = (std::wcstol(valStr.c_str(), nullptr, 10) > 0);
+            }
+            else
+            {
+                const int idx = FindEntryIndexBySyncCode(code);
+                if (idx >= 0)
+                {
+                    const int parsed = std::max(0, static_cast<int>(std::wcstol(valStr.c_str(), nullptr, 10)));
+                    m_balances[static_cast<size_t>(idx)] = parsed;
+                }
             }
         }
 
