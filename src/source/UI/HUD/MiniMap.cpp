@@ -22,6 +22,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/HUD/MiniMapLayout.h"
+#include "UI/HUD/VeyloraMiniMapSpots.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -628,6 +629,7 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
 
     auto marker = c.RegisterStruct<MiniMapMarkerEntry>();
     marker.RegisterMember("portal", &MiniMapMarkerEntry::portal);
+    marker.RegisterMember("spot", &MiniMapMarkerEntry::spot);
     marker.RegisterMember("size", &MiniMapMarkerEntry::size);
     marker.RegisterMember("transform", &MiniMapMarkerEntry::transform);
     c.RegisterArray<std::vector<MiniMapMarkerEntry>>();
@@ -850,14 +852,31 @@ void mu::ui::window::CMiniMap::SyncMap()
             continue;
         // The original stored the name hint's box of every marker it drew.
         SetBtnPos(i, marker.hitBox[0], marker.hitBox[1], marker.hitBox[2], marker.hitBox[3]);
-        markers.push_back({portal, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size))});
+        markers.push_back({portal, false, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size))});
+    }
+
+    constexpr float kSpotSize = 10.f;
+    const int activeMap = static_cast<int>(gMapManager.WorldActive);
+    for (const auto& spot : UI::MiniMap::kVeyloraSpotMarkers)
+    {
+        if (spot.mapNumber != activeMap)
+            continue;
+        const float pointY = (static_cast<float>(spot.x) / 256.f) * length;
+        const float pointX = (static_cast<float>(spot.y) / 256.f) * length;
+        const UI::MiniMap::Marker marker =
+            UI::MiniMap::MarkerQuad(screen, heroX, heroY, pointX, pointY, kSpotSize, 0.f,
+                                    length, UI::MiniMap::MapRotation, false);
+        markers.push_back({false, true, kSpotSize, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, kSpotSize, kSpotSize))});
     }
 
     MiniMapRmlModel& model = m_RmlView.GetModel();
     const bool same = model.markers.size() == markers.size() &&
                       std::equal(markers.begin(), markers.end(), model.markers.begin(),
                                  [](const MiniMapMarkerEntry& a, const MiniMapMarkerEntry& b)
-                                 { return a.portal == b.portal && a.size == b.size && a.transform == b.transform; });
+                                 {
+                                     return a.portal == b.portal && a.spot == b.spot &&
+                                            a.size == b.size && a.transform == b.transform;
+                                 });
     if (!same)
     {
         model.markers = std::move(markers);
