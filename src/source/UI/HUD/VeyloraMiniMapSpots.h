@@ -12,6 +12,7 @@ struct VeyloraSpotMarker
     uint8_t y;
 };
 
+// clang-format off
 inline constexpr std::array<VeyloraSpotMarker, 613> kVeyloraSpotMarkers = {{
     {0, 7, 112},
     {0, 8, 100},
@@ -627,4 +628,5 @@ inline constexpr std::array<VeyloraSpotMarker, 613> kVeyloraSpotMarkers = {{
     {10, 96, 34},
     {10, 96, 72},
 }};
+// clang-format on
 } // namespace UI::MiniMap
