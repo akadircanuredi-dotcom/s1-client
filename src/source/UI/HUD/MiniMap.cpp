@@ -855,6 +855,7 @@ void mu::ui::window::CMiniMap::SyncMap()
         markers.push_back({portal, false, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size))});
     }
 
+    // clang-format off
     constexpr float kSpotSize = 10.f;
     const int activeMap = static_cast<int>(gMapManager.WorldActive);
     for (const auto& spot : UI::MiniMap::kVeyloraSpotMarkers)
@@ -876,6 +877,7 @@ void mu::ui::window::CMiniMap::SyncMap()
     };
     const bool same = model.markers.size() == markers.size() &&
                       std::equal(markers.begin(), markers.end(), model.markers.begin(), sameMarker);
+    // clang-format on
     if (!same)
     {
         model.markers = std::move(markers);
