@@ -1,0 +1,27 @@
+<rml>
+	<!-- bound-geometry: the draggable invasion tracker HUD's position (left/top) tracks user drag in physical px. -->
+<head>
+	<title>Golden / Boss Tracker</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="invasion_tracker_hud.rcss"/>
+</head>
+<body data-model="invasion_tracker_hud">
+	<div class="inv-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
+		<div class="inv-pill" data-class-hidden="expanded" data-class-alive="any_alive" data-event-mousedown="inv_tracker_pill_mousedown">
+			<span class="inv-pill-text">{{pill_text}}</span>
+		</div>
+		<div class="inv-panel" data-class-hidden="!expanded">
+			<div class="inv-header">
+				<div class="inv-title" data-event-mousedown="inv_tracker_drag_start">GOLDEN / BOSS</div>
+				<div class="inv-close-btn" data-event-click="inv_tracker_close">×</div>
+			</div>
+			<div class="inv-list">
+				<div class="inv-row" data-for="row : entries" data-class-alive="row.alive">
+					<span class="inv-name">{{row.name}}</span>
+					<span class="inv-count">{{row.count_text}}</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

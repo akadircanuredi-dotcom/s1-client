@@ -317,6 +317,7 @@ void mu::ui::window::CMiniMap::Release()
     m_RmlView.Release();
     m_RadarMiniMap.Release();
     m_EventScheduleHud.Release();
+    m_InvasionTrackerHud.Release();
 }
 
 void mu::ui::window::CMiniMap::SetBtnPos(int Num, float x, float y, float nx, float ny)
@@ -523,6 +524,7 @@ bool mu::ui::window::CMiniMap::Update()
                            m_navActive, m_navWorld, m_navTargetX, m_navTargetY, &m_navWaypoints, m_navWaypointIdx,
                            [this](int tx, int ty) { NavigateToTile(tx, ty); }, [this] { ClearNavigator(); }});
     m_EventScheduleHud.Update(IsVisible());
+    m_InvasionTrackerHud.Update(IsVisible());
 
     if (m_PendingClose)
     {

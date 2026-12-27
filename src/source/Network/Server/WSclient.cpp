@@ -102,6 +102,7 @@
 #include "UI/Inventory/ShopUpdates.h"
 #include "Guild/GuildUpdates.h"
 #include "UI/HUD/HudUpdates.h"
+#include "VeyloraModules/InvasionTrackerHud.h"
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
@@ -2238,6 +2239,12 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     if (wcsncmp(Text, L"[JBANK_SYNC]", 12) == 0 || wcsncmp(Text, L"[JBANK_SYNCP]", 13) == 0)
     {
         UI::Hud::HandleJewelBankSyncNotice(Text);
+        return;
+    }
+
+    if (wcsncmp(Text, L"[INV_SYNC]", 10) == 0)
+    {
+        VeyloraModules::HandleInvasionSyncNotice(Text);
         return;
     }
 

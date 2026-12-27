@@ -107,6 +107,7 @@ constexpr DocumentPlacement Placements[] = {
     {"slide_notice.rml", 1.91f, MainScene},
     {"radar_minimap.rml", 1.1f, MainScene},
     {"event_schedule_hud.rml", 1.15f, MainScene},
+    {"invasion_tracker_hud.rml", 1.16f, MainScene},
     {"mini_map.rml", 8.1f, MainScene},
     {"help_window.rml", 8.3f, MainScene},
     {"move_command.rml", 8.3f, MainScene},

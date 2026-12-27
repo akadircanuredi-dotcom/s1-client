@@ -9,6 +9,7 @@
 #include "UI/HUD/MiniMapRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "VeyloraModules/EventScheduleHud.h"
+#include "VeyloraModules/InvasionTrackerHud.h"
 #include "VeyloraModules/RadarMiniMap.h"
 
 #include <string>
@@ -91,5 +92,6 @@ private:
     UI::MiniMap::Screen m_SideLinesScreen;
     VeyloraModules::RadarMiniMap m_RadarMiniMap;
     VeyloraModules::EventScheduleHud m_EventScheduleHud;
+    VeyloraModules::InvasionTrackerHud m_InvasionTrackerHud;
 };
 } // namespace mu::ui::window
