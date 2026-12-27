@@ -1159,9 +1159,11 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
             if (g_isCharacterBuff(o, eBuff_InfinityArrow))
                 iMana += CharacterMachine->InfinityArrowAdditionalMana;
 
+            // clang-format off
             const bool lowMana = CharacterAttribute->Mana <= iMana
                 || (CharacterAttribute->ManaMax > 0
                     && (CharacterAttribute->Mana * 100 / CharacterAttribute->ManaMax) <= 20);
+            // clang-format on
             if (lowMana)
             {
                 int Index = g_pMyInventory->FindManaItemIndex();
