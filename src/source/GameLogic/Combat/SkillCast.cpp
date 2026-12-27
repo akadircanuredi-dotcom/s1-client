@@ -1160,9 +1160,9 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
                 iMana += CharacterMachine->InfinityArrowAdditionalMana;
 
             // clang-format off
-            const bool lowMana = CharacterAttribute->Mana <= iMana
+            const bool lowMana = CharacterAttribute->Mana <= (iMana + 15)
                 || (CharacterAttribute->ManaMax > 0
-                    && (CharacterAttribute->Mana * 100 / CharacterAttribute->ManaMax) <= 20);
+                    && (CharacterAttribute->Mana * 100 / CharacterAttribute->ManaMax) <= 35);
             // clang-format on
             if (lowMana)
             {
