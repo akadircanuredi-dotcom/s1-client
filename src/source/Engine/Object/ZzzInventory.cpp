@@ -2106,17 +2106,6 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             }
             TextBold[TextNum] = false; TextNum++;
         }
-        mu_swprintf(TextList[TextNum], L"         %d          %ls   %3d,000", 7, I18N::Game::MasterLevel, 1000);
-        if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
-        {
-            TextListColor[TextNum] = TEXT_COLOR_DARKYELLOW;
-        }
-        else
-        {
-            TextListColor[TextNum] = TEXT_COLOR_WHITE;
-        }
-        TextBold[TextNum] = false;
-        TextNum++;
 
         mu_swprintf(TextList[TextNum], L"\n");
         TextNum++;

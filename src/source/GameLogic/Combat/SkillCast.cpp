@@ -1159,7 +1159,10 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
             if (g_isCharacterBuff(o, eBuff_InfinityArrow))
                 iMana += CharacterMachine->InfinityArrowAdditionalMana;
 
-            if (CharacterAttribute->Mana <= iMana)
+            const bool lowMana = CharacterAttribute->Mana <= iMana
+                || (CharacterAttribute->ManaMax > 0
+                    && (CharacterAttribute->Mana * 100 / CharacterAttribute->ManaMax) <= 20);
+            if (lowMana)
             {
                 int Index = g_pMyInventory->FindManaItemIndex();
 
@@ -1167,7 +1170,10 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
                 {
                     SendRequestUse(Index, 0);
                 }
-                continue;
+                if (CharacterAttribute->Mana <= iMana)
+                {
+                    continue;
+                }
             }
 
             if (iSkillMana > CharacterAttribute->SkillMana)

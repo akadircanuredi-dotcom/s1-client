@@ -174,8 +174,8 @@ void CEnterDevilSquare::OpenningProcess()
 
     m_iNumActiveBtn = CheckLimitLV(iLimitLVIndex);
 
-    // Every button locked (grey, never hovered) but the hero's band.
-    std::vector<EventEntryView::Button> buttons(MAX_ENTER_GRADE);
+    // Every button locked (grey, never hovered) but the hero's band (hide DS 7 Master Level in Season 1).
+    std::vector<EventEntryView::Button> buttons(MAX_ENTER_GRADE - 1);
     wchar_t sztext[255] = { 0, };
     for (int i = 0; i < MAX_ENTER_GRADE - 1; i++)
     {
@@ -184,9 +184,10 @@ void CEnterDevilSquare::OpenningProcess()
                     m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
         buttons[i].label = sztext;
     }
-    mu_swprintf(sztext, I18N::Game::SquareNoDMasterLevel, 7);
-    buttons[MAX_ENTER_GRADE - 1].label = sztext;
-    buttons[m_iNumActiveBtn].enabled = true;
+    if (m_iNumActiveBtn >= 0 && m_iNumActiveBtn < static_cast<int>(buttons.size()))
+    {
+        buttons[m_iNumActiveBtn].enabled = true;
+    }
 
     SetViewContent(buttons);
 }
