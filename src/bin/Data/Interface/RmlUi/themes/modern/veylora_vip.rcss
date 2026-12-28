@@ -1,6 +1,6 @@
 /* [VEYLORA-CUSTOM] Modern theme styling for VeyloraModules::CVipInfoWindow. */
 #panel {
-	transform: none; width: 390dp; height: 274dp;
+width: 390dp; height: 274dp;
 	background-color: transparent; decorator: none; border-width: 0;
 	font-family: "token(font-body)";
 	font-size: calc(9.5dp * var(--text-scale, 1));

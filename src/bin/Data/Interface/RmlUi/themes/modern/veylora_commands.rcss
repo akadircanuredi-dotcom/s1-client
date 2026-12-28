@@ -1,6 +1,6 @@
 /* [VEYLORA-CUSTOM] Modern theme styling for VeyloraModules::CCommandListWindow. */
 #panel {
-	transform: none; width: 420dp; height: 340dp;
+width: 420dp; height: 340dp;
 	background-color: transparent; decorator: none; border-width: 0;
 	font-family: "token(font-body)";
 	font-size: calc(9.5dp * var(--text-scale, 1));

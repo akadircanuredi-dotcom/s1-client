@@ -1,8 +1,7 @@
 /* [VEYLORA-CUSTOM] Classic theme styling for VeyloraModules::CRankingWindow. */
 #panel {
-	transform: none;
-	width: 540dp;
-	height: 330dp;
+width: 480dp;
+	height: 295dp;
 	background-color: transparent;
 	decorator: none;
 	border-width: 0;
@@ -40,7 +39,7 @@
 .tab-btn { flex: 1; height: 20dp; background-color: #1f1b18; border: 1dp #5c4b34; color: #cbbba0; cursor: pointer; font-size: calc(8.5dp * var(--text-scale, 1)); }
 .tab-btn.active { background-color: #6b2419; border-color: #d4aa48; color: #ffe9b8; font-weight: bold; }
 #rank_body { position: absolute; left: 0; right: 0; top: 54dp; bottom: 0; pointer-events: auto; }
-#photo_slot { position: absolute; left: 0; top: 0; bottom: 0; width: 170dp; background-color: rgba(8, 10, 14, 210); border: 1dp #6e5832; cursor: move; overflow: hidden; }
+#photo_slot { position: absolute; left: 0; top: 0; bottom: 0; width: 148dp; background-color: rgba(8, 10, 14, 210); border: 1dp #6e5832; cursor: move; overflow: hidden; }
 #photo_slot.hidden { display: none; }
 #photo_image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #photo_help { display: none; }
@@ -48,7 +47,7 @@
 #sel_name { color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
 #sel_class { color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
 #sel_stats { color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
-#rank_table_wrap { position: absolute; left: 178dp; right: 0; top: 0; bottom: 0; background-color: rgba(12, 14, 18, 200); border: 1dp #6e5832; }
+#rank_table_wrap { position: absolute; left: 154dp; right: 0; top: 0; bottom: 0; background-color: rgba(12, 14, 18, 200); border: 1dp #6e5832; }
 #rank_table_wrap.full { left: 0; }
 #rank_cols { height: 20dp; line-height: 20dp; padding: 0 6dp; background-color: #241d15; border-bottom: 1dp #8a6d3b; color: #f0cf80; font-weight: bold; display: flex; }
 #rank_rows { position: absolute; left: 0; right: 0; top: 20dp; bottom: 0; overflow: hidden scroll; }

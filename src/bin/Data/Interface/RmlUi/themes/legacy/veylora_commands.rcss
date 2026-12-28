@@ -1,5 +1,5 @@
 /* [VEYLORA-CUSTOM] Legacy theme styling for VeyloraModules::CCommandListWindow. */
-#panel { transform: none; width: 420dp; height: 340dp; background-color: transparent; decorator: none; border-width: 0; font-family: "token(font-body)"; font-size: calc(9.5dp * var(--text-scale, 1)); color: token(text-primary); }
+#panel {width: 420dp; height: 340dp; background-color: transparent; decorator: none; border-width: 0; font-family: "token(font-body)"; font-size: calc(9.5dp * var(--text-scale, 1)); color: token(text-primary); }
 #frame_fill { position: absolute; left: -8dp; top: 0; right: -8dp; bottom: -10dp; background-color: rgba(15, 17, 22, 234); border: 2dp #8a6d3b; border-radius: 4dp; }
 #drag_strip { position: absolute; left: 0; right: 24dp; top: 2dp; height: 22dp; pointer-events: auto; cursor: move; }
 .window-shell-content, .window-shell-content.has-title { left: 8dp; right: 8dp; top: 6dp; bottom: 8dp; padding: 0; display: block; pointer-events: none; background-color: transparent; border-width: 0; }
