@@ -92,6 +92,7 @@ public:
 
 private:
     void BindRmlModel(Rml::DataModelConstructor& c, RankingRmlModel& model);
+    void EnsurePhotoInitialized();
     void OnRmlBuilt();
     void OnRmlUnloading();
     void RequestCategory(int category);
@@ -101,6 +102,7 @@ private:
     mu::ui::window::CManager* m_pNewUIMng = nullptr;
     CUIPhotoViewer m_Photo;
     UI::Social::PhotoViewerControl m_PhotoControl;
+    bool m_photoInitialized = false;
 
     int m_category = 0;
     int m_selectedIndex = -1;

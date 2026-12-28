@@ -151,12 +151,20 @@ bool CRankingWindow::Create(mu::ui::window::CManager* pNewUIMng)
 
     m_pNewUIMng = pNewUIMng;
     m_pNewUIMng->AddUIObj(mu::ui::window::INTERFACE_VEYLORA_RANKING, this);
+    Show(false);
+    return true;
+}
+
+void CRankingWindow::EnsurePhotoInitialized()
+{
+    if (m_photoInitialized || Hero == nullptr)
+        return;
+
     m_Photo.Init(0);
     m_Photo.SetCanControl(true);
     m_Photo.SetAngle(90.f);
     m_Photo.SetZoom(0.85f);
-    Show(false);
-    return true;
+    m_photoInitialized = true;
 }
 
 void CRankingWindow::Release()
@@ -277,11 +285,18 @@ bool CRankingWindow::Update()
         m_dirty = false;
     }
 
-    m_Photo.Update();
-    m_Photo.SetShowType(2);
-    m_Photo.SetPointerOver(UI::RmlBridge::IsPointerWithin(m_RmlView.Document()->GetElementById("photo_slot")));
-    m_Photo.DoAction(FALSE);
-    m_PhotoControl.Sync();
+    if (m_photoInitialized && m_category != 1)
+    {
+        m_Photo.Update();
+        m_Photo.SetShowType(2);
+        m_Photo.SetPointerOver(UI::RmlBridge::IsPointerWithin(m_RmlView.Document()->GetElementById("photo_slot")));
+        m_Photo.DoAction(FALSE);
+        m_PhotoControl.Sync();
+    }
+    else
+    {
+        m_PhotoControl.Suspend();
+    }
 
     return true;
 }
@@ -308,11 +323,15 @@ void CRankingWindow::OpenningProcess()
     m_pendingRefresh = false;
     m_pendingSelect = -1;
 
-    m_Photo.CopyPlayer();
-    m_Photo.SetAutoupdatePlayer(TRUE);
-    m_Photo.SetAnimation(AT_STAND1);
-    m_Photo.SetAngle(90.f);
-    m_Photo.SetZoom(0.85f);
+    EnsurePhotoInitialized();
+    if (m_photoInitialized)
+    {
+        m_Photo.CopyPlayer();
+        m_Photo.SetAutoupdatePlayer(TRUE);
+        m_Photo.SetAnimation(AT_STAND1);
+        m_Photo.SetAngle(90.f);
+        m_Photo.SetZoom(0.85f);
+    }
 
     RequestCategory(m_category);
 }
@@ -348,11 +367,15 @@ void CRankingWindow::SelectRow(int index)
 
     if (entry.classNumber != 0xFF)
     {
-        m_Photo.SetAutoupdatePlayer(FALSE);
-        m_Photo.SetClass(ToClientClass(entry.classNumber));
-        std::array<BYTE, AppearanceSize> equipCopy = entry.appearance;
-        m_Photo.SetEquipmentPacket(equipCopy.data());
-        m_Photo.SetAnimation(AT_STAND1);
+        EnsurePhotoInitialized();
+        if (m_photoInitialized)
+        {
+            m_Photo.SetAutoupdatePlayer(FALSE);
+            m_Photo.SetClass(ToClientClass(entry.classNumber));
+            std::array<BYTE, AppearanceSize> equipCopy = entry.appearance;
+            m_Photo.SetEquipmentPacket(equipCopy.data());
+            m_Photo.SetAnimation(AT_STAND1);
+        }
     }
 
     m_dirty = true;

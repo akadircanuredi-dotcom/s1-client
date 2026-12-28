@@ -48,7 +48,7 @@
 
 /* Hide unused S6 flat chrome, classic extra buttons, and duplicate text labels. */
 #gauge_fill_left, #gauge_fill_right, #item_band_fill, #skill_band_fill, #gauge_frame,
-#dragon_left, #dragon_right, #frame_middle, #frame_right,
+#dragon_left, #dragon_right, #frame_middle,
 #btn_party, #btn_guild, #btn_command, #coords,
 .exp-frame, .btn-icon-label, .gauge-num.value-full, .gauge-fill-horizontal {
 	display: none;
@@ -60,7 +60,7 @@
 	bottom: 0;
 	margin-left: -320dp;
 	width: 640dp;
-	height: 73dp;
+	height: 72dp;
 	overflow: visible;
 	pointer-events: none;
 }
@@ -73,38 +73,49 @@
 	font-size: calc(8dp * var(--text-scale, 1));
 }
 
-/* Base bar container (takes clicks so they don't pass through to the world). */
+/* Base bar container: no z-index here so children participate directly in #hud_layout stacking.
+   #frame_right acts as the full-bar transparent click shield behind orbs/frame. */
 #hud_strip {
 	left: 0dp;
 	bottom: 0dp;
 	width: 640dp;
-	height: 73dp;
+	height: 72dp;
+	pointer-events: none;
+}
+#frame_right {
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 640dp;
+	height: 72dp;
+	z-index: 0;
 	pointer-events: auto;
-	z-index: 2;
+	background-color: transparent;
 }
 #frame_left {
 	position: absolute;
 	left: 0dp;
 	top: 0dp;
 	width: 640dp;
-	height: 73dp;
+	height: 72dp;
+	z-index: 2;
 	decorator: image(look3-bar);
 	pointer-events: none;
 }
 
-/* Liquid HP/Mana orbs behind the frame rim + horizontal SD/AG bars. */
-#gauges_left  { left: 0dp; top: 0dp; width: 640dp; height: 73dp; z-index: 1; }
-#gauges_right { left: 0dp; top: 0dp; width: 640dp; height: 73dp; z-index: 1; }
+/* Liquid HP/Mana orbs behind the frame rim (z-index: 1) + horizontal SD/AG bars above it (z-index: 4). */
+#gauges_left  { left: 0dp; top: 0dp; width: 640dp; height: 72dp; pointer-events: none; }
+#gauges_right { left: 0dp; top: 0dp; width: 640dp; height: 72dp; pointer-events: none; }
 .gauge-slot { position: absolute; pointer-events: auto; }
 
 #bar_hp {
-	left: 108dp; top: 3dp; width: 68dp; height: 65dp;
-	border-radius: 34dp; overflow: hidden;
+	left: 108dp; top: 0dp; width: 68dp; height: 68dp;
+	border-radius: 34dp; overflow: hidden; z-index: 1;
 	decorator: image(look3-orb-bg);
 }
 #bar_mp {
-	left: 465dp; top: 3dp; width: 68dp; height: 65dp;
-	border-radius: 34dp; overflow: hidden;
+	left: 465dp; top: 0dp; width: 68dp; height: 68dp;
+	border-radius: 34dp; overflow: hidden; z-index: 1;
 	decorator: image(look3-orb-bg);
 }
 #bar_sd {
@@ -121,10 +132,13 @@
 .gauge-fill-hp.poisoned { decorator: image(look3-orb-grn cover left bottom); }
 .gauge-fill-mp { decorator: image(look3-orb-blu cover left bottom); }
 
-/* SD and AG fill horizontally in the Look-3 bar. */
+/* SD fills left-to-right; AG fills right-to-left toward the Mana orb (matching Takumi Look-3). */
 #bar_sd .gauge-fill-vertical, #bar_ag .gauge-fill-vertical { display: none; }
-#bar_sd .gauge-fill-horizontal, #bar_ag .gauge-fill-horizontal {
+#bar_sd .gauge-fill-horizontal {
 	display: block; position: absolute; left: 0; top: 0; height: 100%;
+}
+#bar_ag .gauge-fill-horizontal {
+	display: block; position: absolute; left: auto; right: 0; top: 0; height: 100%;
 }
 .gauge-fill-sd { decorator: image(look3-sd cover left top); }
 .gauge-fill-ag { decorator: image(look3-ag cover right top); }
@@ -149,7 +163,7 @@
 
 /* 6 round buttons: Left (X Shop, C Char, I Inv), Right (T Quest, F Friends, U Menu). */
 #buttons {
-	left: 0dp; top: 0dp; width: 640dp; height: 73dp;
+	left: 0dp; top: 0dp; width: 640dp; height: 72dp;
 	z-index: 5; pointer-events: none;
 }
 .frame-btn {
@@ -202,17 +216,17 @@
 	font-effect: outline(1px #000000); pointer-events: none;
 }
 
-/* Q / W / E / R potion slots aligned to Look-3 bar boxes. */
-#item_slots { left: 175dp; top: 32dp; width: 108dp; height: 30dp; z-index: 5; }
+/* Q / W / E / R potion slots aligned to exact Takumi Look-3 coordinates (188, 217, 246, 275; step 29dp). */
+#item_slots { left: 185dp; top: 34dp; width: 115dp; height: 26dp; z-index: 5; }
 #item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3 {
-	position: absolute; top: 0dp; width: 25dp; height: 30dp;
+	position: absolute; top: 0dp; width: 26dp; height: 26dp;
 	border: none; pointer-events: auto; cursor: pointer;
 }
 #item_slot_0 { left: 0dp; }
-#item_slot_1 { left: 26dp; }
-#item_slot_2 { left: 52dp; }
-#item_slot_3 { left: 78dp; }
-.item-icon { position: absolute; left: 2dp; top: 6dp; width: 20dp; height: 20dp; pointer-events: none; }
+#item_slot_1 { left: 29dp; }
+#item_slot_2 { left: 58dp; }
+#item_slot_3 { left: 87dp; }
+.item-icon { position: absolute; left: 3dp; top: 3dp; width: 20dp; height: 20dp; pointer-events: none; }
 
 .slot-hotkey-label {
 	position: absolute; left: 2dp; top: 1dp;
@@ -225,23 +239,23 @@
 	font-size: calc(7dp * var(--text-scale, 1)); pointer-events: none;
 }
 
-/* Gold-framed S current skill slot + 1..5 skill hotkey slots aligned to Look-3 bar. */
-#skill_slots { left: 282dp; top: 32dp; width: 178dp; height: 30dp; z-index: 5; }
+/* Gold-framed S current skill slot + 1..5 skill hotkey slots (Takumi CGMFrame.h). */
+#skill_slots { left: 305dp; top: 34dp; width: 138dp; height: 26dp; z-index: 5; }
 #skill_list_highlight {
-	position: absolute; left: 26dp; top: 0dp; width: 125dp; height: 30dp;
+	position: absolute; left: 26.5dp; top: 0dp; width: 110dp; height: 26dp;
 	background-color: rgba(255, 255, 255, 48); pointer-events: none;
 }
 #current_skill_slot,
 #skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3, #skill_slot_4 {
-	position: absolute; top: 0dp; width: 25dp; height: 30dp;
+	position: absolute; top: 0dp; width: 22dp; height: 26dp;
 	border: none; pointer-events: auto; cursor: pointer;
 }
 #current_skill_slot { left: 0dp; }
-#skill_slot_0 { left: 26dp; }
-#skill_slot_1 { left: 51dp; }
-#skill_slot_2 { left: 76dp; }
-#skill_slot_3 { left: 101dp; }
-#skill_slot_4 { left: 126dp; }
+#skill_slot_0 { left: 26.5dp; }
+#skill_slot_1 { left: 48.5dp; }
+#skill_slot_2 { left: 70.5dp; }
+#skill_slot_3 { left: 92.5dp; }
+#skill_slot_4 { left: 114.5dp; }
 
 #item_slots .selected, #skill_slots .selected {
 	border: 1dp #ffd479;
@@ -253,7 +267,7 @@
 	font-size: calc(7dp * var(--text-scale, 1)); pointer-events: none;
 }
 .skill-icon {
-	position: absolute; left: 3dp; top: 2dp; width: 19dp; height: 26dp;
+	position: absolute; left: 3dp; top: 3dp; width: 16dp; height: 20dp;
 	pointer-events: none;
 }
 

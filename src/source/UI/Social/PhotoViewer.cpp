@@ -25,6 +25,9 @@
 #include "GameLogic/Skills/SummonSystem.h"
 #include "UI/Core/WindowCommon.h"
 #include "I18N/All.h"
+// [VEYLORA-CUSTOM START: Custom mount support in 3D photo preview]
+#include "VeyloraModules/CustomItems.h"
+// [VEYLORA-CUSTOM END]
 #include <algorithm>
 
 extern int gix, giy;
@@ -134,7 +137,11 @@ void CUIPhotoViewer::RenderPhotoCharacter(float aspect)
 int CUIPhotoViewer::SetPhotoPose(int iCurrentAni, int iMoveDir)
 {
     if (m_PhotoHelper.Live == true &&
-        (m_PhotoHelper.Type == MODEL_UNICON || m_PhotoHelper.Type == MODEL_PEGASUS || m_PhotoHelper.Type == MODEL_DARK_HORSE || (m_PhotoHelper.Type >= MODEL_FENRIR_BLACK && m_PhotoHelper.Type <= MODEL_FENRIR_GOLD)))
+        (m_PhotoHelper.Type == MODEL_UNICON || m_PhotoHelper.Type == MODEL_PEGASUS || m_PhotoHelper.Type == MODEL_DARK_HORSE || (m_PhotoHelper.Type >= MODEL_FENRIR_BLACK && m_PhotoHelper.Type <= MODEL_FENRIR_GOLD)
+         // [VEYLORA-CUSTOM START: Mounted pose list for custom mounts]
+         || VeyloraModules::CustomItems::IsCustomMountModel(m_PhotoHelper.Type)
+         // [VEYLORA-CUSTOM END]
+         ))
     {
         static const int MAX_POSE_NUM = 3;
         static int siPose[MAX_POSE_NUM] = { AT_STAND1, AT_MOVE1, AT_ATTACK1 };
@@ -582,6 +589,14 @@ void CUIPhotoViewer::CopyPlayer()
                 CreateMountSub(MODEL_FENRIR_RED, m_PhotoChar.Object.Position, &m_PhotoChar.Object, &m_PhotoHelper);
             }
             break;
+        // [VEYLORA-CUSTOM START: Spawn custom mounts (13-200, 13-201) when copying player into photo preview]
+        default:
+            if (VeyloraModules::CustomItems::IsCustomMountModel(m_PhotoChar.Helper.Type))
+            {
+                CreateMountSub(m_PhotoChar.Helper.Type, m_PhotoChar.Object.Position, &m_PhotoChar.Object, &m_PhotoHelper);
+            }
+            break;
+        // [VEYLORA-CUSTOM END]
         }
         m_PhotoHelper.Alpha = 0;
         m_fPhotoHelperScale = m_PhotoHelper.Scale * 0.7f / m_PhotoChar.Object.Scale;
