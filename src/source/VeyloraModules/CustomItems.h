@@ -3,6 +3,9 @@
 #include "Core/Globals/_enum.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 
+class BMD;
+class OBJECT;
+
 namespace VeyloraModules::CustomItems
 {
 inline constexpr int CustomWingLv25First = ITEM_WING + 262;
@@ -26,4 +29,13 @@ int DecodeViewportWing(const BYTE* equipment);
 // Decodes custom mount viewport code from Equipment[15] bits 2..4 (values 1..2).
 // Returns the MODEL_ITEM + itemType slot, or -1 if no custom mount is encoded.
 int DecodeViewportMount(const BYTE* equipment);
+
+// SafeZone companion follow logic for custom mounts (walks beside owner on the ground).
+void UpdateSafeZoneMountFollow(OBJECT* o, BMD* b);
+
+// Renders custom mounts through RenderPartObject so Data/Effects/RenderStyles.json glow layers run.
+void RenderCustomMount(const OBJECT* o, bool cloakedOutline);
+
+// Spawns soft ice-blue ambient glow sprites for custom mounts (Shining Tail / Ghost Horse).
+void SpawnCustomMountEffects(OBJECT* o);
 } // namespace VeyloraModules::CustomItems

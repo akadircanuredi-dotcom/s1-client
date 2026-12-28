@@ -780,9 +780,12 @@ bool MoveMount(OBJECT* o, bool bForceRender)
                 const int ty = static_cast<int>(o->Owner->Position[1] / TERRAIN_SCALE);
                 if ((TerrainWall[TERRAIN_INDEX_REPEAT(tx, ty)] & TW_SAFEZONE) == TW_SAFEZONE && bForceRender == FALSE)
                 {
-                    o->Alpha = 0.f;
+                    VeyloraModules::CustomItems::UpdateSafeZoneMountFollow(o, b);
                     break;
                 }
+
+                o->Scale = 1.0f;
+                o->Alpha = 1.f;
 
                 if (b->NumBones > 7)
                 {
@@ -890,7 +893,11 @@ void CullMounts()
         if (SceneFlag == CHARACTER_SCENE)
             o->Scale = 1.2f;
         else if (o->Type != MODEL_FENRIR_BLACK && o->Type != MODEL_FENRIR_BLUE && o->Type != MODEL_FENRIR_RED &&
-                 o->Type != MODEL_FENRIR_GOLD)
+                 o->Type != MODEL_FENRIR_GOLD
+                 // [VEYLORA-CUSTOM START: Preserve custom mount SafeZone follow scale]
+                 && !VeyloraModules::CustomItems::IsCustomMountModel(o->Type)
+                 // [VEYLORA-CUSTOM END]
+        )
             o->Scale = 1.0f;
         o->DrawnFrame = s_mountCullFrame;
     }
@@ -902,6 +909,13 @@ bool RenderMount(const OBJECT* o, bool bForceRender)
     if (!o->Live || (!bForceRender && !o->Visible) || !IsMountDrawn(o))
         return TRUE;
 
+    // [VEYLORA-CUSTOM START: Render custom mounts via RenderPartObject so RenderStyles.json glow layers apply]
+    if (VeyloraModules::CustomItems::IsCustomMountModel(o->Type))
+    {
+        VeyloraModules::CustomItems::RenderCustomMount(o, g_isCharacterBuff(o->Owner, eBuff_Cloaking));
+        return TRUE;
+    }
+    // [VEYLORA-CUSTOM END]
     RenderObject(o, false, 0, g_isCharacterBuff(o->Owner, eBuff_Cloaking));
     return TRUE;
 }
@@ -952,6 +966,12 @@ void UpdateDrawnMountEffects(OBJECT* o)
     // A cloaked rider's mount draws only as a faint outline (Draw_RenderObject's cloaked outline), with no effects.
     if (g_isCharacterBuff(o->Owner, eBuff_Cloaking))
         return;
+    // [VEYLORA-CUSTOM START: Ambient ice-blue glow sprites for custom mounts]
+    if (VeyloraModules::CustomItems::IsCustomMountModel(o->Type))
+    {
+        VeyloraModules::CustomItems::SpawnCustomMountEffects(o);
+    }
+    // [VEYLORA-CUSTOM END]
     PlaceObjectModel(o, &Models[o->Type]);
     UpdateRenderObjectEffects(o);
 }

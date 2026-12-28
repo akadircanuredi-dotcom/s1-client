@@ -1,6 +1,19 @@
 #include "stdafx.h"
 #include "VeyloraModules/CustomItems.h"
 
+#include <algorithm>
+#include <cmath>
+
+#include "Engine/AI/ZzzAI.h"
+#include "Engine/Object/Movement/FrameTime.h"
+#include "Engine/Object/ZzzObject.h"
+#include "Render/Effects/ZzzEffect.h"
+#include "Render/Models/ZzzBMD.h"
+#include "Render/Terrain/ZzzLodTerrain.h"
+#include "Render/Textures/ZzzTexture.h"
+
+extern double WorldTime;
+
 namespace VeyloraModules::CustomItems
 {
 bool IsCustomWingItem(int itemType)
@@ -78,5 +91,97 @@ int DecodeViewportMount(const BYTE* equipment)
     }
 
     return -1;
+}
+
+void UpdateSafeZoneMountFollow(OBJECT* o, BMD* b)
+{
+    if (o == nullptr || o->Owner == nullptr || b == nullptr)
+    {
+        return;
+    }
+
+    o->Alpha = 1.f;
+    o->Scale = 0.65f;
+    o->Live = o->Owner->Live;
+
+    const float dx = o->Owner->Position[0] - o->Position[0];
+    const float dy = o->Owner->Position[1] - o->Position[1];
+    const float dist = std::sqrt(dx * dx + dy * dy);
+
+    int desiredAction = 0;
+    if (dist > 500.f)
+    {
+        o->Position[0] = o->Owner->Position[0] - 80.f;
+        o->Position[1] = o->Owner->Position[1] - 80.f;
+        VectorCopy(o->Owner->Angle, o->Angle);
+    }
+    else if (dist > 110.f)
+    {
+        const float targetAngle = CreateAngle(o->Position[0], o->Position[1], o->Owner->Position[0], o->Owner->Position[1]);
+        o->Angle[2] = TurnAngle2(o->Angle[2], targetAngle, 20.f);
+        const float step = std::min(dist - 90.f, 8.f * FPS_ANIMATION_FACTOR);
+        const float invDist = 1.f / dist;
+        o->Position[0] += dx * invDist * step;
+        o->Position[1] += dy * invDist * step;
+        desiredAction = 1;
+        o->Velocity = 0.45f;
+    }
+    else
+    {
+        o->Velocity = 0.25f;
+    }
+
+    o->Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]);
+    if (b->NumBones > 7)
+    {
+        b->BoneHead = 7;
+    }
+    if (b->NumActions > 0)
+    {
+        SetAction(o, std::min(desiredAction, static_cast<int>(b->NumActions) - 1));
+    }
+}
+
+void RenderCustomMount(const OBJECT* o, bool cloakedOutline)
+{
+    if (o == nullptr)
+    {
+        return;
+    }
+
+    if (cloakedOutline)
+    {
+        RenderObject(o, false, 0, true);
+        return;
+    }
+
+    Calc_ObjectAnimation(o, false, 0);
+    vec3_t light = {1.f, 1.f, 1.f};
+    RenderPartObject(o, o->Type, nullptr, light, o->Alpha, 0, 0, 0, false, false, false, 0, RENDER_TEXTURE);
+}
+
+void SpawnCustomMountEffects(OBJECT* o)
+{
+    if (o == nullptr || !o->Live || o->Alpha < 0.1f)
+    {
+        return;
+    }
+
+    const float pulse = 0.72f + 0.18f * std::sin(static_cast<float>(WorldTime * 0.004));
+    vec3_t light;
+    vec3_t pos;
+    VectorCopy(o->Position, pos);
+    pos[2] += 35.f * o->Scale;
+
+    if (Data::Items::ToItemType(o->Type) == CustomMountShiningTail)
+    {
+        Vector(pulse * 0.45f, pulse * 0.78f, pulse * 1.0f, light);
+        CreateSprite(BITMAP_LIGHT, pos, 2.2f * o->Scale, light, o);
+    }
+    else
+    {
+        Vector(pulse * 0.30f, pulse * 0.65f, pulse * 1.0f, light);
+        CreateSprite(BITMAP_LIGHT, pos, 2.0f * o->Scale, light, o);
+    }
 }
 } // namespace VeyloraModules::CustomItems

@@ -8876,7 +8876,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "reflection",
@@ -8893,7 +8894,9 @@
             0.35,
             0.7,
             1.0
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         },
         {
           "kind": "texture",
@@ -8909,7 +8912,9 @@
             0.7,
             0.9,
             1.0
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -8931,11 +8936,75 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
-          "kind": "reflection",
-          "motion": "slowDrift",
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            0
+          ],
+          "texture": "Item/shiningtails_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/shiningtails_4_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            2
+          ],
+          "texture": "Item/shiningtails_2_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            3
+          ],
+          "texture": "Item/shiningtails_3_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
           "blend": "glow",
           "meshes": [
             0,
@@ -8946,9 +9015,11 @@
           "opacity": "drawing",
           "light": [
             0.75,
-            0.88,
-            1.0
-          ]
+            0.85,
+            0.95
+          ],
+          "glowMesh": "all",
+          "glowStrength": 0.75
         }
       ]
     },
@@ -8968,7 +9039,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -8981,7 +9053,25 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/magicianwing4da_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9002,7 +9092,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9016,7 +9107,25 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            2
+          ],
+          "texture": "Item/dknightwing4db_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9036,7 +9145,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9050,7 +9160,41 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/elfwing4da_render01.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/elfwing4da_render02.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9071,7 +9215,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9085,7 +9230,9 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9108,7 +9255,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9121,7 +9269,41 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/darklordwing4de_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            2
+          ],
+          "texture": "Item/darklordwing4dd_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9141,7 +9323,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9154,7 +9337,25 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            2
+          ],
+          "texture": "Item/alicewing4db_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9175,7 +9376,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9188,7 +9390,41 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            0
+          ],
+          "texture": "Item/ragefighterwing4db_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            2
+          ],
+          "texture": "Item/ragefighterwing4dc_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9209,7 +9445,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9223,7 +9460,41 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            1
+          ],
+          "texture": "Item/growlancerwing4db_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            4
+          ],
+          "texture": "Item/growlancerwing4dc_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     },
@@ -9244,7 +9515,8 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "none"
         },
         {
           "kind": "texture",
@@ -9259,7 +9531,25 @@
             1,
             1,
             1
-          ]
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
+        },
+        {
+          "kind": "texture",
+          "blend": "glow",
+          "meshes": [
+            0
+          ],
+          "texture": "Item/season_wing_period_render.jpg",
+          "opacity": "drawing",
+          "light": [
+            1,
+            1,
+            1
+          ],
+          "glowMesh": "all",
+          "glowStrength": 1
         }
       ]
     }
