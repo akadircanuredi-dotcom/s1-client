@@ -11,6 +11,7 @@
 #include "Core/Globals/_enum.h"
 #include "Core/Text/Utf8.h"
 #include "Data/DataHandler/LoadData.h"
+#include "Render/Models/Gltf/SkinnedModel.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Render/Sprites/TextureScript.h"
 #include "Render/Textures/ZzzTexture.h"
@@ -33,7 +34,7 @@ using Engine::Object::PlayerBodyParts;
 const std::filesystem::path ClientFolder = std::filesystem::path(MU_TEST_DATA_DIR).parent_path();
 const std::filesystem::path PlayerFolder = std::filesystem::path(MU_TEST_DATA_DIR) / "Player";
 constexpr int BodyClass = CLASS_KNIGHT;
-constexpr const char* RoleFixtureSource = "skin_wizard_01.OZJ";
+constexpr const char* RoleFixtureSource = "skin_wizard_01.jpg";
 constexpr int PlayerHeadBone = 20;
 constexpr float MinimumPartExtent = 1.f;
 constexpr float MaximumCoordinate = 10000.f;
@@ -449,6 +450,37 @@ TEST_CASE("Every discovered body texture decodes with native roles and caching [
     CheckBodyTextures();
 }
 
+// A shipped body whose texture name hides a mesh ("hide.jpg") also links that name's image; the mesh stays hidden.
+TEST_CASE("A mesh its texture name hides stays hidden when the model links that texture [data][player]")
+{
+    PlayerTextureScope textures;
+    TestModelSlots slots;
+    ClientFolderScope folder(ClientFolder);
+    Models[OriginalSlot].Release();
+    REQUIRE(gLoadData.AccessModel(OriginalSlot, Engine::Object::OriginalPlayerModelFolder, L"ArmorElf01"));
+    gLoadData.OpenTexture(OriginalSlot, L"Player\\");
+    const BMD& model = Models[OriginalSlot];
+    const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(model);
+    REQUIRE(skinned != nullptr);
+    int hiddenLinked = 0;
+    for (int m = 0; m < model.NumMeshs; ++m)
+    {
+        const std::string name = MeshTextureName(model, m);
+        INFO("mesh ", m, " texture ", name);
+        if (!Data::Items::IsHiddenTexture(name))
+        {
+            CHECK(model.IndexTexture[m] != BITMAP_HIDE);
+            continue;
+        }
+        const int image = skinned->MaterialOf(0, m).image;
+        REQUIRE(image >= 0);
+        CHECK(!skinned->images[static_cast<std::size_t>(image)].file.empty());
+        CHECK(model.IndexTexture[m] == BITMAP_HIDE);
+        ++hiddenLinked;
+    }
+    CHECK(hiddenLinked > 0);
+}
+
 namespace
 {
 // A copy of the shipped body texture under each of `names`, in a fixture
@@ -470,7 +502,7 @@ struct RoleFixture
 
     void Add(const std::string& stem) const
     {
-        std::filesystem::copy_file(PlayerFolder / RoleFixtureSource, client / "Data" / SubFolder / (stem + ".OZJ"));
+        std::filesystem::copy_file(PlayerFolder / RoleFixtureSource, client / "Data" / SubFolder / (stem + ".jpg"));
     }
 
     static constexpr const char* SubFolder = "PlayerBodyRoles";

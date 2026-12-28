@@ -210,7 +210,7 @@ any character.
 |---|---|
 | `scale` | Its size, or `"character"`: the size a player has with its equipment |
 | `outline` | The thickness of its outline when pointed at |
-| `subType` | Its skin |
+| `subType` | Its skin, a number; or, for a player-shaped monster, the model it is drawn as, by the code's name (`"MODEL_SKELETON1"`, `"MODEL_PANDA"`, the Illusion Temple players `"MODEL_CURSEDTEMPLE_ALLIED_PLAYER"` and the other models `Data::Monsters::FindPlayerLookModel` lists). A model goes by its name because its number moves whenever a model range before it grows |
 | `lookLevel` | Its render tier (the glow of higher levels), 0 to 65535 |
 | `renderStyle`, `effect` | The looks it is drawn with, in place of its model's ([Looks](#looks)): a render style of `Data/Effects/RenderStyles.json` and an effect of `Data/Effects/Effects.json` by name, or `"none"` for none where its model names one |
 | `glowMesh`, `glowLight` | The mesh that glows, and its light |
@@ -344,7 +344,7 @@ defaults):
 |---|---|
 | `model`, `scale` | Its body, as a monster's `model` names one, and its size. A model the list lacks is an Error, and the Ghost stays |
 | `glow` | The colour of its pulsing glow, and of its marks |
-| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.OZT`, a white X the glow's colour tints) |
+| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.png`, a white X the glow's colour tints) |
 | `messageSeconds` | It says "I am a bug: {number}" in a chat bubble when it first is on screen and again every so many seconds; 0: only the first time |
 | `for` | Who gets it: `noEntry` a number the list has no entry for (its name is "Unknown monster {number}"), `noModel` an entry that names no model (76, 252, 296, 585), `missingFile` a model whose file is missing (Molt 68). One left out keeps the Bull Fighter's body, and one with a missing file no body |
 
@@ -406,10 +406,11 @@ without a model (the glow, marks and message only in the game).
 | `file` | The `.bmd` file |
 | `textureFolders` | The folders below `Data/` its textures are searched in, in this order; at least one |
 | `mapTextureFolders` | Other folders on some maps: `[{"maps": [18, 19], "folders": ["NPC"]}]` (the Chaos Castle knights) |
+| `mapVariants` | The material variant of the model's GLB (`KHR_materials_variants`, [glb-models.md](glb-models.md)) drawn on some maps instead of its default materials: `[{"maps": [18, 19], "variant": "chaosCastle"}]`. The first entry that names the map wins; a name the file has no variant of is logged and the defaults are drawn |
 | `textureNames` | A texture name that replaces the file's, by mesh: `{"0": "xmassanta1.jpg"}` (the Little Santas share one file) |
 | `animations` | The speeds that differ from the range's defaults, in frames per game frame, by animation: `stop1`, `stop2`, `walk`, `attack1`, `attack2`, `shock`, `die`, `appear`, `attack3`, `attack4`, `run`, `attack5`, then the number (`"12"`). The monster range plays stop1 at 0.25, stop2 at 0.2, walk at 0.34, attack1 and attack2 at 0.33, shock at 0.5, die at 0.55 and the others at 0; the NPC range plays all at 0.25 |
 | `holdLastFrame` | The animations that stop at their last frame instead of starting again. Without it: die in the monster range, none in the NPC range |
-| `headBone` | The bone the head turns with; without it as the file has it |
+| `headBone` | The bone the head turns with; without it the file's `head` role, else as the file has it |
 | `streamMesh` | The mesh drawn as a stream; without it as the file has it |
 | `noneBlendMeshes` | Meshes drawn without blending |
 | `renderStyle`, `effect` | The looks every monster of the model is drawn with ([Looks](#looks)); a monster can name others |
@@ -419,7 +420,7 @@ without a model (the glow, marks and message only in the game).
 | `bitmaps` | Bitmaps loaded into fixed bitmap slots that the model's code draws with: `file` below `Data/`, `slot` (`BITMAP_MONSTER_SKIN`), `filter` (`linear` or `nearest`), `wrap` (`repeat` or `clamp`) |
 | `parts` | Models loaded with it: `slot` (an NPC slot) or `effect` (an effect type of the effect catalogue), `file`, `textureFolders`, `animations`, `holdLastFrame` (no range defaults), and `maps` for parts loaded with a map instead (the Kundun parts in Kalima, the Totem Golem's in Elbeland) |
 | `boundingBox` | `min` and `max` of a character's box; without one -60, -60, 0 to 50, 50, 150 |
-| `linkBones` | The bones the weapons hang on, right then left; without it 33 and 42. One bone sets the right hand's only |
+| `linkBones` | The bones the weapons hang on, right then left; without it the file's `weapon.right` and `weapon.left` roles, else 33 and 42. One bone sets the right hand's only |
 
 Maps are the numbers the server sends (`mapTextureFolders`, a sound set's
 `maps`, a part's `maps`, and a monster's map variants): Devil Square 1–4 is 9 and

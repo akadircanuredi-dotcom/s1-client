@@ -10,6 +10,7 @@ inline constexpr wchar_t CfgSectionLogin[] = L"LOGIN";
 inline constexpr wchar_t CfgSectionConnectionSettings[] = L"CONNECTION SETTINGS";
 inline constexpr wchar_t CfgSectionCamera[] = L"Camera";
 inline constexpr wchar_t CfgSectionRender[] = L"Render";
+inline constexpr wchar_t CfgSectionContent[] = L"Content";
 } // namespace CfgSections
 
 namespace CfgKeys
@@ -122,6 +123,8 @@ inline constexpr wchar_t CfgKeyFpsCap[] = L"FpsCap";
 // at startup -- see Render::Textures::TexturePack.
 inline constexpr wchar_t CfgKeyTexturePack[] = L"TexturePack";
 inline constexpr wchar_t CfgKeyUseS6PlayerModels[] = L"UseS6PlayerModels";
+inline constexpr wchar_t CfgKeyContentMounts[] = L"Mounts";
+inline constexpr wchar_t CfgKeyContentSaveTo[] = L"SaveTo";
 } // namespace CfgKeys
 
 namespace CfgDefaults
@@ -225,6 +228,8 @@ inline constexpr bool CfgDefaultHidePlus15Effect = false;
 inline constexpr int CfgDefaultFpsCap = -1; // Uncapped
 inline constexpr wchar_t CfgDefaultTexturePack[] = L"Lorencia_S21_HQ";
 inline constexpr bool CfgDefaultUseS6PlayerModels = true;
+inline constexpr wchar_t CfgDefaultContentMounts[] = L"Override";
+inline constexpr wchar_t CfgDefaultContentSaveTo[] = L""; // The game's own files
 
 // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
 // D3D12's vsync-cap bug; SDL's own auto-pick elsewhere). Other accepted values:

@@ -13,6 +13,8 @@
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Data/GameData/MonsterData/MonsterSoundIds.h"
 #include "Data/GameData/MonsterData/MonsterSoundSetLinks.h"
+#include "Core/Utilities/Log/MuLogger.h"
+#include "Render/Models/Gltf/SkinnedModel.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "World/MapInfra/MapManager.h"
@@ -21,6 +23,7 @@
 #include <cstring>
 #include <iterator>
 #include <optional>
+#include <string_view>
 #include <set>
 #include <string>
 #include <vector>
@@ -89,6 +92,33 @@ const std::vector<std::string>& FoldersOnMap(const MonsterModelDefinition& model
         }
     }
     return model.load.textureFolders;
+}
+
+// Selects the material variant of the model's file for the map that is loaded (mapVariants), else its default
+// materials; a variant the file has not is logged and the defaults are drawn.
+void SelectVariantOnMap(const BMD& target, const MonsterModelDefinition& model)
+{
+    const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(target);
+    if (skinned == nullptr)
+    {
+        return;
+    }
+    const int map = gMapManager.GetServerMap();
+    const int stage = gMapManager.GetServerStage();
+    std::string_view variant;
+    for (const MonsterModelMapVariant& entry : model.mapVariants)
+    {
+        if (Data::Maps::Names(entry.maps, map, stage))
+        {
+            variant = entry.variant;
+            break;
+        }
+    }
+    if (!skinned->SelectMaterialVariant(variant))
+    {
+        MU_LOG_WARN(mu::log::Get("data"), "Model {} has no material variant \"{}\"; its default materials are drawn.",
+                    model.slot, variant);
+    }
 }
 
 void ApplyAnimations(BMD& model, const MonsterModelLoad& load, Defaults defaults)
@@ -181,13 +211,18 @@ void SetMeshValues(BMD& target, const MonsterModelDefinition& model)
 {
     if (model.headBone)
     {
-        target.BoneHead = *model.headBone;
+        target.BoneHead =
+            model.headBone->IsName() ? target.FindBoneOrRoot(model.headBone->name) : model.headBone->number;
+    }
+    else if (const int head = target.FindAttachment("head"); head >= 0)
+    {
+        target.BoneHead = head;
     }
     if (model.streamMesh)
     {
-        target.StreamMesh = static_cast<char>(*model.streamMesh);
+        target.StreamMesh = static_cast<char>(std::min(target.MeshOf(*model.streamMesh), 127));
     }
-    for (const int mesh : model.noneBlendMeshes)
+    for (const int mesh : target.MeshesOf(model.noneBlendMeshes))
     {
         if (mesh < target.NumMeshs)
         {
@@ -249,14 +284,16 @@ bool Open(int slot)
     // A monster model the model file table names is drawn from its glTF binary (with the BMD's actions);
     // otherwise, or when the file is refused, from the BMD.
     const Data::Models::ModelFiles& modelFiles = Data::Models::GetModelFileTable();
-    // The file may order its bones differently, so the head bone is found by the BMD bone's name.
+    // The file may order its bones differently, so a head bone by number is found by the BMD bone's name.
     std::string headBoneName;
-    if (model->headBone && *model->headBone >= 0 && *model->headBone < target.NumBones)
+    if (model->headBone && !model->headBone->IsName() && model->headBone->number >= 0 &&
+        model->headBone->number < target.NumBones)
     {
-        const char* name = target.Bones[*model->headBone].Name;
+        const char* name = target.Bones[model->headBone->number].Name;
         headBoneName.assign(name, strnlen(name, sizeof(target.Bones[0].Name)));
     }
     const bool fromModelFile = monsterRange && Data::Models::ApplyModelFile(target, slot, modelFiles);
+    SelectVariantOnMap(target, *model);
     if (fromModelFile)
     {
         Data::Models::OpenModelFileTextures(slot, LoaderFolders(FoldersOnMap(*model)), modelFiles);

@@ -317,7 +317,8 @@ void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)
     }
 
     const int iDistance = ComputeDistanceFromTarget(pTarget);
-    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY}; // [VEYLORA-CUSTOM: Bug #31]
+    // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
     const int iOriginDistance = ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY});
 
     if ((iDistance > m_iHuntingDistance || iOriginDistance > m_iHuntingDistance) &&
@@ -543,7 +544,8 @@ bool CMuHelper::IsWithinHuntingRange(int iTargetId)
         return false;
     }
 
-    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY}; // [VEYLORA-CUSTOM: Bug #31]
+    // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
     return ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
 }
 

@@ -32,6 +32,7 @@
 
 #include <spdlog/sinks/ringbuffer_sink.h>
 #include <SDL3/SDL_surface.h>
+#include <turbojpeg.h>
 
 #include <algorithm>
 #include <atomic>
@@ -378,7 +379,7 @@ TEST_CASE("glb_model: extra joints are appended after the BMD's bones, parents f
     CHECK_FALSE(model->Bones[YetiBones].Dummy);
 }
 
-TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bone lookup")
+TEST_CASE("glb_model: swapping model slots moves the skin, the part names and each bone lookup")
 {
     Glb fileModel = Glb::Read(YetiGlb);
     fileModel.AddSkinJoint(fileModel.AddNode("Extra", fileModel.NodeNamed("Bip01 Spine")));
@@ -391,9 +392,18 @@ TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bon
     REQUIRE(skin != nullptr);
     REQUIRE(bmd->FindBone("Extra") == -1);
     REQUIRE(glb->FindBone("Extra") == YetiBones);
+    bmd->SetPartNames({"body"});
+    glb->SetPartNames({"glow"});
+    const std::uint32_t bmdNames = bmd->NamesId;
+    const std::uint32_t glbNames = glb->NamesId;
 
     bmd->SwapData(*glb);
     CHECK(bmd->GltfModel == skin);
+    // The part names, and the id the name caches key on, go with the meshes they name.
+    CHECK(bmd->PartNames == std::vector<std::string>{"glow"});
+    CHECK(glb->PartNames == std::vector<std::string>{"body"});
+    CHECK(bmd->NamesId == glbNames);
+    CHECK(glb->NamesId == bmdNames);
     CHECK(glb->GltfModel == nullptr);
     CHECK(bmd->NumBones == YetiBones + 1);
     CHECK(glb->NumBones == YetiBones);
@@ -428,6 +438,95 @@ TEST_CASE("glb_model: a model opened from its own file is replaced once by a mod
     CHECK(reason.find("not yet replaced") != std::string::npos);
 }
 
+TEST_CASE("glb_model: a part's default name is its texture's stem, made unique in the model")
+{
+    const std::vector<std::string> textures{"Deye.jpg", "Deye.jpg", "a.b.tga", "", "Deye_2.jpg", "x"};
+    CHECK(DefaultPartNames(textures) == std::vector<std::string>{"Deye", "Deye_2", "a.b", "part", "Deye_2_2", "x"});
+}
+
+TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF file by its materials")
+{
+    const auto bmd = OpenYetiBmd();
+    REQUIRE(bmd->PartNames == std::vector<std::string>{"snowman02"});
+    CHECK(bmd->MeshesOfPart("snowman02") == std::vector<int>{0});
+    CHECK(bmd->MeshesOfPart("snowman02.jpg").empty());
+
+    Glb glb = Glb::Read(YetiGlb);
+    glb.json["materials"][0]["name"] = "body";
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->PartNames == std::vector<std::string>{"body"});
+    CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Code naming the mesh it draws: a part the model lacks is no mesh, which draws nothing.
+    CHECK(model->FindMesh("body") == 0);
+    CHECK(model->FindMesh("wing") == -1);
+    // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
+    CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
+    CHECK(model->MeshOf(Data::MeshRef(3)) == 3);
+    CHECK(model->MeshOf(Data::MeshRef("wing")) == Data::NoSuchMesh);
+    const std::vector<Data::MeshRef> listed{Data::MeshRef("wing"), Data::MeshRef("body"), 2};
+    CHECK(model->MeshesOf(listed) == std::vector<int>{0, 2});
+
+    // Without a material name the part takes the default, as its BMD would.
+    glb.json["materials"][0].erase("name");
+    glb.Write(file.Path());
+    auto unnamed = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*unnamed, file.Path(), reason));
+    CHECK(unnamed->PartNames == std::vector<std::string>{"snowman02"});
+
+    // A slot sharing the model's data shares its part names.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.PartNames == model->PartNames);
+}
+
+TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& nodes = glb.json["nodes"];
+    auto nodeNamed = [&](std::string_view name)
+    {
+        for (size_t i = 0; i < nodes.size(); ++i)
+        {
+            if (nodes[i].value("name", "") == name)
+            {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    };
+    auto attach = [&](int parent, nlohmann::json node)
+    {
+        nodes.push_back(std::move(node));
+        nodes[parent]["children"].push_back(static_cast<int>(nodes.size()) - 1);
+    };
+    const int head = nodeNamed("Bip01 Head");
+    REQUIRE(head >= 0);
+    attach(head, {{"name", "attach.head"}});
+    // An offset isn't read yet: that node is left out rather than placed wrong.
+    attach(nodeNamed("Box03"), {{"name", "attach.breath"}, {"translation", {0.0, 5.0, 0.0}}});
+    // Not below a joint: no bone to hang from.
+    attach(0, {{"name", "attach.loose"}});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->FindAttachment("head") == model->FindBone("Bip01 Head"));
+    CHECK(model->FindAttachment("breath") == -1);
+    CHECK(model->FindAttachment("loose") == -1);
+    CHECK(model->FindAttachment("weapon.right") == -1);
+
+    // A slot sharing the model's data shares its roles; a BMD has none.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.FindAttachment("head") == model->FindAttachment("head"));
+    CHECK(OpenYetiBmd()->FindAttachment("head") == -1);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);
@@ -437,7 +536,7 @@ TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
     REQUIRE(glb.json["skins"][0]["joints"].size() == MAX_BONES + 1);
     TemporaryFile file;
     glb.Write(file.Path());
-    RequireRefused(file.Path(), "201 joints, at most 200");
+    RequireRefused(file.Path(), std::to_string(MAX_BONES + 1) + " joints, at most " + std::to_string(MAX_BONES));
 }
 
 TEST_CASE("glb_model: refusals name their reason")
@@ -675,6 +774,72 @@ TEST_CASE("glb_model: the exported Elite Yeti's bone matrices equal the BMD's at
         }
         // A held pose (prior key = current key).
         CheckPose(*bmd, *glb, {action, 1.5f, action, 1.2f}, turned, largest);
+    }
+    MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
+}
+
+TEST_CASE("glb_model: a clip made elsewhere is timed by its length, whatever rate it was sampled at")
+{
+    using Render::Models::Gltf::ClipKeysOfLength;
+    // One key per 0.04 s; a locked or held clip has one more, as MU wraps or stops it a key early.
+    CHECK(ClipKeysOfLength(0.8f, false, false) == 20);
+    CHECK(ClipKeysOfLength(0.8f, false, true) == 21);
+    CHECK(ClipKeysOfLength(0.24f, true, false) == 7);
+    CHECK(ClipKeysOfLength(0.f, false, false) == 1);
+    // Sampled at 30 fps or 60 fps, a one-second clip is 25 keys long.
+    CHECK(ClipKeysOfLength(30.f / 30.f, false, false) == 25);
+    CHECK(ClipKeysOfLength(60.f / 60.f, false, false) == 25);
+}
+
+TEST_CASE("glb_model: the Elite Yeti without its MU keys plays the BMD's poses at the BMD's times")
+{
+    // The exported clips with bmd_keys and source_keys removed are clips made elsewhere: timed by their length, each
+    // action keeps the BMD's key count and every pose of ordinary playback is the BMD's. The locked action gets its
+    // root offsets, as the shipped files carry them (this older test file lacks them).
+    auto bmd = OpenYetiBmd();
+    Glb glb = Glb::Read(YetiGlb);
+    for (auto& animation : glb.json["animations"])
+    {
+        auto& extras = animation["extras"];
+        const Action_t& action = bmd->Actions[extras["bmd_action"].get<int>()];
+        if (action.LockPositions)
+        {
+            extras["bmd_positions"] = nlohmann::json::array();
+            for (int key = 0; key < action.NumAnimationKeys; ++key)
+                extras["bmd_positions"].push_back(
+                    {action.Positions[key][0], action.Positions[key][1], action.Positions[key][2]});
+        }
+        extras.erase("bmd_keys");
+        extras.erase("source_keys");
+    }
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto timed = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*timed, file.Path(), reason));
+    REQUIRE(timed->NumActions == bmd->NumActions);
+    for (int action = 0; action < YetiActions; ++action)
+    {
+        CAPTURE(action);
+        CHECK(timed->Actions[action].NumAnimationKeys == bmd->Actions[action].NumAnimationKeys);
+        CHECK(timed->Actions[action].LockPositions == bmd->Actions[action].LockPositions);
+    }
+    PrepareLikeTheGame(*bmd);
+    PrepareLikeTheGame(*timed);
+    const vec3_t still = {0.f, 0.f, 0.f};
+    Difference largest;
+    for (unsigned short action = 0; action < YetiActions; ++action)
+    {
+        const Action_t& timeline = bmd->Actions[action];
+        const float period =
+            static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+        for (float frame = 0.f; frame < FrameLimit(timeline); frame += 0.13f)
+        {
+            float prior = frame - timeline.PlaySpeed;
+            if (prior < 0.f)
+                prior = timeline.Loop ? 0.f : prior + period;
+            CheckPose(*bmd, *timed, {action, frame, action, prior}, still, largest);
+        }
     }
     MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
 }
@@ -1336,12 +1501,36 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     CHECK_FALSE(decoded.hasAlpha);
     CHECK(decoded.rgba.size() == 4u * 4u * 4u);
 
-    Render::Models::Gltf::EmbeddedImage jpeg = skinned->images[0];
+    // A JPEG, as a viewer or Blender writes one, decodes as an OZJ texture does: opaque RGBA.
+    tjhandle compressor = tjInitCompress();
+    REQUIRE(compressor != nullptr);
+    const std::vector<unsigned char> rgb(6u * 2u * 3u, 200);
+    unsigned char* compressed = nullptr;
+    unsigned long length = 0;
+    REQUIRE(tjCompress2(compressor, rgb.data(), 6, 0, 2, TJPF_RGB, &compressed, &length, TJSAMP_444, 95, 0) == 0);
+    Render::Models::Gltf::ModelImage jpeg;
     jpeg.mimeType = "image/jpeg";
+    jpeg.bytes.assign(compressed, compressed + length);
+    tjFree(compressed);
+    tjDestroy(compressor);
+    const bool jpegOk = Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason);
+    INFO(reason);
+    REQUIRE(jpegOk);
+    CHECK(decoded.width == 6);
+    CHECK(decoded.height == 2);
+    CHECK_FALSE(decoded.hasAlpha);
+    CHECK(decoded.rgba.size() == 6u * 2u * 4u);
+    CHECK(decoded.rgba[3] == 255);
+    CHECK(std::abs(static_cast<int>(decoded.rgba[0]) - 200) <= 2);
+    jpeg.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason));
-    CHECK(reason.find("image/jpeg") != std::string::npos);
+    CHECK(reason.find("JPEG") != std::string::npos);
+    Render::Models::Gltf::ModelImage webp = skinned->images[0];
+    webp.mimeType = "image/webp";
+    CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(webp, decoded, reason));
+    CHECK(reason.find("image/webp") != std::string::npos);
 
-    Render::Models::Gltf::EmbeddedImage garbage = skinned->images[0];
+    Render::Models::Gltf::ModelImage garbage = skinned->images[0];
     garbage.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(garbage, decoded, reason));
     CHECK(reason.find("PNG") != std::string::npos);
@@ -1350,7 +1539,7 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
 namespace
 {
 // An embedded PNG image of `width` x `height` opaque texels.
-Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
+Render::Models::Gltf::ModelImage EmbeddedPng(int width, int height)
 {
     SDL_Surface* surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGB24);
     REQUIRE(surface != nullptr);
@@ -1359,7 +1548,7 @@ Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
     const bool saved = SDL_SavePNG(surface, path.string().c_str());
     SDL_DestroySurface(surface);
     REQUIRE(saved);
-    Render::Models::Gltf::EmbeddedImage image;
+    Render::Models::Gltf::ModelImage image;
     image.name = path.filename().string();
     image.mimeType = "image/png";
     image.bytes = ReadBytes(path);
@@ -3137,4 +3326,114 @@ TEST_CASE("glb_model: every converted BMD opens like its BMD")
     for (const auto& [kind, count] : problems)
         MESSAGE(kind << ": " << count);
     CHECK(checked > 0);
+}
+
+TEST_CASE("glb_model: a linked image names the texture the game asks for, from the model file's folder")
+{
+    using Render::Models::Gltf::LinkedTextureOf;
+    std::string reason;
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "x.png", reason) == std::wstring(L"Data\\Item\\x.tga"));
+    CHECK(LinkedTextureOf("Data/Item/Sword34.glb", "x.jpg", reason) == std::wstring(L"Data\\Item\\x.jpg"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "../Texture/Shared%20Skin.OZT", reason) ==
+          std::wstring(L"Data\\Texture\\Shared Skin.tga"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "sub\\x.OZJ", reason) == std::wstring(L"Data\\Item\\sub\\x.jpg"));
+
+    for (const char* refused : {"data:image/png;base64,iVBORw0KGgo=", "https://example.com/x.png", "/x.png", "C:/x.png",
+                                "../../../x.png", "x.webp", ""})
+    {
+        reason.clear();
+        INFO(refused);
+        CHECK_FALSE(LinkedTextureOf("Data\\Item\\Sword34.glb", refused, reason).has_value());
+        CHECK_FALSE(reason.empty());
+    }
+}
+
+namespace
+{
+// The Yeti with its base colour image replaced by a link to `uri`, and without the texture names its extras give.
+Glb YetiLinking(const std::string& uri)
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& image = glb.json["images"][0];
+    image.erase("bufferView");
+    image.erase("mimeType");
+    image["uri"] = uri;
+    for (auto& mesh : glb.json["meshes"])
+        for (auto& primitive : mesh["primitives"])
+            if (primitive.contains("extras"))
+                primitive["extras"].erase("texture");
+    for (auto& material : glb.json["materials"])
+        if (material.contains("extras"))
+            material["extras"].erase("texture");
+    return glb;
+}
+} // namespace
+
+TEST_CASE("glb_model: a material's linked image is kept as the texture it names, and names the mesh's texture")
+{
+    Glb glb = YetiLinking("../Skin/snow%20man.png");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->images.size() == 1);
+    CHECK(skinned->meshImages[0] == 0);
+    CHECK(skinned->images[0].bytes.empty());
+    std::wstring expected = (file.Path().parent_path().parent_path() / "Skin" / "snow man.tga").wstring();
+    std::replace(expected.begin(), expected.end(), L'/', L'\\');
+    CHECK(skinned->images[0].file == expected);
+    // Without extras.texture the mesh is named by the texture the link stands for.
+    CHECK(std::string(model->Textures[0].FileName) == "snow man.tga");
+}
+
+TEST_CASE("glb_model: a link to no texture is not used, and the mesh keeps its texture name")
+{
+    Glb glb = YetiLinking("snow.webp");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    CHECK(skinned->images.empty());
+    CHECK(skinned->meshImages[0] == -1);
+    CHECK(std::string(model->Textures[0].FileName).empty());
+}
+
+TEST_CASE("glb_model: a material variant gives a mesh its material while it is selected")
+{
+    Glb glb = YetiLinking("snow.png");
+    auto& json = glb.json;
+    json["images"].push_back({{"name", "snow_npc"}, {"uri", "../NPC/snow.png"}});
+    json["textures"].push_back({{"source", json["images"].size() - 1}});
+    auto& primitive = json["meshes"][0]["primitives"][0];
+    nlohmann::json variantMaterial = json["materials"][primitive.value("material", 0)];
+    variantMaterial["pbrMetallicRoughness"]["baseColorTexture"] = {{"index", json["textures"].size() - 1}};
+    json["materials"].push_back(variantMaterial);
+    primitive["extensions"]["KHR_materials_variants"]["mappings"] =
+        nlohmann::json::array({{{"material", json["materials"].size() - 1}, {"variants", {0}}}});
+    json["extensions"]["KHR_materials_variants"]["variants"] = nlohmann::json::array({{{"name", "chaosCastle"}}});
+    json["extensionsUsed"] = nlohmann::json::array({"KHR_materials_variants"});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->variants.size() == 1);
+    CHECK(skinned->variants[0].name == "chaosCastle");
+
+    const auto fileOf = [&](int image) { return skinned->images[static_cast<size_t>(image)].file; };
+    const auto endsWith = [](const std::wstring& text, const std::wstring& tail)
+    { return text.size() >= tail.size() && text.compare(text.size() - tail.size(), tail.size(), tail) == 0; };
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\snow.tga"));
+
+    CHECK(skinned->SelectMaterialVariant("chaosCastle"));
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    // The default material stays the file's.
+    CHECK(endsWith(fileOf(skinned->meshImages[0]), L"\\snow.tga"));
+
+    CHECK_FALSE(skinned->SelectMaterialVariant("bloodCastle"));
+    CHECK(skinned->selectedVariant == -1);
+    CHECK_FALSE(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    CHECK(skinned->SelectMaterialVariant(""));
+    CHECK(skinned->selectedVariant == -1);
 }

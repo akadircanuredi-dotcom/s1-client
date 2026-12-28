@@ -19,12 +19,58 @@ struct SDL_IOStream;
 namespace Content
 {
 // Takes over `storage` (SDL_OpenTitleStorage, or SDL_OpenStorage with an interface of one's own) and closes the
-// previous one. Without one, content is read relative to the working directory.
+// previous one. Without one, content is read relative to the working directory. The mounts stay as they are.
 void Open(SDL_Storage* storage);
 void Close();
 
+// A folder of the content whose files are read in place of the content's own at `at`: with {"Override", ""},
+// Override/Data/Player/player.glb is read for Data/Player/player.glb; with {"Data/TexturePacks/hd", "Data"},
+// Data/TexturePacks/hd/World1/Tile.jpg for Data/World1/Tile.jpg. Both are content paths ("" for `at` is the
+// whole content), matched in any case.
+struct Mount
+{
+    std::string folder;
+    std::string at;
+
+    friend bool operator==(const Mount&, const Mount&) = default;
+};
+
+// Override, laid out like the content: a fork or a mod puts the files it changes there.
+std::vector<Mount> DefaultMounts();
+
+// The mounts read before the content's own files, the first one first; a file a mount lacks comes from the next.
+// A folder lists the files of every mount once, the first one's spelling winning. A mount adds and replaces files,
+// it can't take one away. They start as DefaultMounts(), and change, like Open, only while nothing reads.
+void SetMounts(std::vector<Mount> mounts);
+const std::vector<Mount>& Mounts();
+
+// Mounts written as text, as a setting gives them: entries separated by ',', each "folder" (over the whole content)
+// or "folder@at"; spaces around a part are dropped and empty entries skipped. An entry that is not a content folder
+// is left out, its text added to `rejected`.
+std::vector<Mount> MountsFromText(std::string_view text, std::vector<std::string>* rejected = nullptr);
+
+// Where each place that has `path` stores it, the one read first first (a mount's copy, then the content's own),
+// for a reader that falls back to the next copy when one does not load. Each is a content path.
+std::vector<Path> Stack(const Path& path);
+
+// One place `path` can be stored: a mount that covers it, or the content itself.
+struct Layer
+{
+    // The mount's folder; empty for the content's own files.
+    std::string folder;
+    // Where the place holds `path`, as written.
+    Path place;
+    // The copy stored there, its name as stored; nullopt when the place has none.
+    std::optional<Path> stored;
+};
+// Every place `path` can be stored, the one read first first, whether it holds a copy or not: for a writer that
+// picks the place a save goes to (Stack gives the copies only).
+std::vector<Layer> Layers(const Path& path);
+
 // The file's bytes; nullopt when it is missing, a folder, or can't be read, with "<path>: <reason>" in `error`.
 std::optional<std::string> ReadAll(const Path& path, std::string* error = nullptr);
+// The file stored at `path` itself, no mount read in its place: for a copy Stack named.
+std::optional<std::string> ReadStored(const Path& path, std::string* error = nullptr);
 
 // True for a file (not a folder).
 bool Exists(const Path& path);

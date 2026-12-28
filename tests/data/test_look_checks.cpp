@@ -2,6 +2,8 @@
 
 #include "doctest.h"
 
+#include "ShippedContent.h"
+
 #include "Data/DataHandler/ItemData/ItemJsonStorage.h"
 #include "Data/DataHandler/LookData/LookDataHandler.h"
 #include "Data/GameData/ItemData/ItemType.h"
@@ -89,14 +91,15 @@ TEST_CASE("A texture a layer names that the game can't load is an error [looks][
     CHECK_FALSE(Data::Items::HasFatal(issues));
 }
 
-TEST_CASE("The game reads a texture from its packed file [looks][checks]")
+TEST_CASE("The game reads a texture from its standard image or MU's packed file [looks][checks]")
 {
-    CHECK(GetTextureFilePath("Effect/Chrome01.jpg") == "Data/Effect/Chrome01.OZJ");
-    CHECK(GetTextureFilePath("Item/InGameShop/membership_item_red.JPG") ==
-          "Data/Item/InGameShop/membership_item_red.OZJ");
-    CHECK(GetTextureFilePath("Effect/flare.tga") == "Data/Effect/flare.OZT");
-    CHECK(GetTextureFilePath("Effect/flare.png").empty());
-    CHECK(GetTextureFilePath("Effect.d/flare").empty());
+    using Paths = std::vector<std::string>;
+    CHECK(GetTextureFilePaths("Effect/Chrome01.jpg") == Paths{"Data/Effect/Chrome01.jpg", "Data/Effect/Chrome01.OZJ"});
+    CHECK(GetTextureFilePaths("Item/InGameShop/membership_item_red.JPG") ==
+          Paths{"Data/Item/InGameShop/membership_item_red.jpg", "Data/Item/InGameShop/membership_item_red.OZJ"});
+    CHECK(GetTextureFilePaths("Effect/flare.tga") == Paths{"Data/Effect/flare.png", "Data/Effect/flare.OZT"});
+    CHECK(GetTextureFilePaths("Effect/flare.png").empty());
+    CHECK(GetTextureFilePaths("Effect.d/flare").empty());
 }
 
 TEST_CASE("A mesh an item's model lacks is a warning about that item, a look no item uses one of the look "
@@ -209,7 +212,7 @@ TEST_CASE("The shipped render styles name textures that exist, and items or mons
     RenderStylesLoadResult shipped = LoadRenderStyleFile(data / "Effects");
     REQUIRE_FALSE(Data::Items::HasFatal(shipped.issues));
     const Data::Items::ItemModelDataLoadResult models =
-        Data::Items::LoadItemModelDataDirectory(data / "Items" / "Models");
+        ShippedContent::ItemModels();
     REQUIRE_FALSE(Data::Items::HasFatal(models.issues));
     // The looks the shipped monsters and monster models name (MN8).
     const Data::Monsters::MonsterDataLoadResult monsters =
@@ -233,12 +236,16 @@ TEST_CASE("The shipped render styles name textures that exist, and items or mons
                                       .textureExists =
                                           [&](const std::string& texture)
                                       {
-                                          std::string file =
-                                              (data.parent_path() / GetTextureFilePath(texture)).string();
+                                          for (const std::string& path : GetTextureFilePaths(texture))
+                                          {
+                                              std::string file = (data.parent_path() / path).string();
 #ifndef _WIN32
-                                          file = MuResolvePath(file.c_str());
+                                              file = MuResolvePath(file.c_str());
 #endif
-                                          return std::filesystem::exists(file);
+                                              if (std::filesystem::exists(file))
+                                                  return true;
+                                          }
+                                          return false;
                                       },
                                       .meshCount = [](int) { return 0; },
                                       .monsterUses =
@@ -330,7 +337,7 @@ TEST_CASE("The shipped effects are used by items [looks][checks]")
     RenderStylesLoadResult shipped = LoadLookFile(data / "Effects", LookKind::Effect);
     REQUIRE_FALSE(Data::Items::HasFatal(shipped.issues));
     const Data::Items::ItemModelDataLoadResult models =
-        Data::Items::LoadItemModelDataDirectory(data / "Items" / "Models");
+        ShippedContent::ItemModels();
     REQUIRE_FALSE(Data::Items::HasFatal(models.issues));
     std::vector<ItemDataIssue> issues;
     const RenderStyleCheckInput input{.models = models.models, .meshCount = [](int) { return 0; }};
@@ -361,4 +368,38 @@ TEST_CASE("A look a monster or monster model names is used, one nobody names is 
             CHECK(issues[0].message == "no item or monster uses \"monsterGlow\"");
         }
     }
+}
+
+TEST_CASE("A part name an item's model lacks is a warning about that item [looks][checks]")
+{
+    const std::vector<LookDefinition> looks{
+        {"a", {Layer{.meshes = {{MeshRef("blade"), MeshRef("wing")}}, .glowMesh = MeshRef("gem")}}, {}}};
+    const std::vector<ItemModelDefinition> models{Model(0, 1, "a")};
+    std::vector<ItemDataIssue> issues;
+    const RenderStyleCheckInput input{.models = models,
+                                      .meshCount = [](int) { return 2; },
+                                      .partNames = [](int) { return std::vector<std::string>{"blade", "gem"}; }};
+    CheckRenderStyles(looks, Source, input, issues);
+    INFO(Describe(issues));
+    CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].layers[0].meshes") == 1);
+    CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].layers[0].glowMesh") == 0);
+}
+
+TEST_CASE("A bone name an item's model lacks is a warning about that item [looks][checks]")
+{
+    LookDefinition effect{.name = "wings"};
+    OnBones flares;
+    flares.places.bones = {Data::BoneRef("tip"), Data::BoneRef("wing")};
+    flares.things.push_back({.kind = BoneThingKind::Sprite, .type = "flare"});
+    effect.onBones = {flares};
+    ItemModelDefinition model = Model(12, 6, "");
+    model.effect = "wings";
+    const std::vector<ItemModelDefinition> models{model};
+    std::vector<ItemDataIssue> issues;
+    const RenderStyleCheckInput input{.models = models,
+                                      .boneCount = [](int) { return 2; },
+                                      .boneNames = [](int) { return std::vector<std::string>{"root", "tip"}; }};
+    CheckItemEffects(std::vector{effect}, Source, input, issues);
+    INFO(Describe(issues));
+    CHECK(Count(issues, ItemDataIssueSeverity::Warning, "looks[0].onBones[0].bones") == 1);
 }

@@ -9,7 +9,7 @@ original textures is a matter of choosing them in the options.
 Each pack is a folder in `Data/TexturePacks/` that mirrors `Data/`:
 
 ```
-Data/World1/TileGrass01.OZJ                          original
+Data/World1/TileGrass01.jpg                          original
 Data/TexturePacks/upscaled/World1/TileGrass01.OZJ    read instead while "upscaled" is active
 ```
 
@@ -17,17 +17,19 @@ Data/TexturePacks/upscaled/World1/TileGrass01.OZJ    read instead while "upscale
 2. Open the options, **Interface** tab, and choose the pack under **Texture Pack**.
 3. Restart the game.
 
-One pack is active at a time. For each `.OZJ` and `.OZT` texture the client reads the copy in the
-active pack when there is one and the original otherwise, so a pack may cover only part of the
-art. File and folder names in a pack match in any case, also on Linux. The terrain lightmaps
-(`TerrainLight.OZJ`) are map data, not art, and are always read from `Data/`.
+One pack is active at a time. The pack is a content mount over `Data/`
+([content-access.md](content-access.md), "Mounts"), read before every other mount: for each file
+the client reads the copy in the active pack when there is one and the original otherwise, so a
+pack may cover only part of the art. File and folder names in a pack match in any case, also on
+Linux. A pack is meant for textures: leave map data such as the terrain lightmaps
+(`TerrainLight.jpg`) out of it, since a copy in the pack would replace those too.
 
-A copy in the pack that can't be loaded (a damaged file, or an image larger than the limits below)
-is written to the log with its path in the pack, and the client loads the original instead.
+A texture copy in the pack that can't be loaded (a damaged file, or an image larger than the limits
+below) is written to the log with its path in the pack, and the client loads the next copy instead:
+the one in `Override`, if any, else the original.
 
-The choice is stored as `TexturePack` in the `[Render]` section of `config.ini`. The client lists
-the active pack's files when it starts, so files added to a pack while the game runs are used
-after a restart. The list in the options is read from `Data/TexturePacks/` each time the window
+The choice is stored as `TexturePack` in the `[Render]` section of `config.ini` and mounted when the
+client starts, so choosing another pack takes effect after a restart. The list in the options is read from `Data/TexturePacks/` each time the window
 opens.
 
 A pack's folder name may contain only ASCII letters, digits, `-` and `_`; other folders are not
@@ -40,7 +42,15 @@ Choose **Original** under **Texture Pack** and restart the game, then delete the
 
 ## Making a pack
 
-A pack holds OZJ and OZT files under the same paths as in `Data/`. A file at the original size
+A pack holds texture files under the same paths as in `Data/`. A texture the game names `X.jpg`
+can be stored as a plain JPEG `X.jpg` or as MU's `X.OZJ`, and one named `X.tga` as a PNG `X.png` or
+as MU's `X.OZT`. In each folder (the pack, `Override`, then the original files) a standard file is
+read before MU's, so a pack may hold either. A standard file loads at the original size: the scale
+marker below exists only in OZJ and OZT files.
+`python -I tools/Textures/standard_forms.py <pack folder>` turns a pack's OZJ and OZT files into
+standard files; it leaves marked files as they are.
+
+A file at the original size
 needs nothing more. A file at 2 or 4 times the original size has to be marked, so the game keeps
 working with the original size: its first 4 bytes are `M`, `U`, `X` and the scale (2 or 4). The
 loaders skip those bytes, so they carry no image data. Without the marker the client takes the

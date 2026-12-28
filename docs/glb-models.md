@@ -21,8 +21,13 @@ behind, and for fixes that keep the original model. The file carries what the
 BMD carried: one clip `actionNN` per action, with the key count and locked root
 in the clip's extras (`bmd_keys`, `lock_positions`, `bmd_positions`;
 `tools/BmdToGlb/bmd_to_glb.py` writes them), and the meshes in BMD order.
+A clip made elsewhere (no `bmd_keys`) is timed by its length: one key per
+0.04 s, the 25 fps reference frame, plus one for a clip whose extras say
+`"loops": false` (it stops on its last key) or `"lock_positions": true` (MU
+wraps it a key early). Its sample rate doesn't matter, and a play speed of 1
+plays it as long as it was made.
 Textures are opened by the names the meshes carry from the model's texture
-folders; an image the file carries wins. A file without `actionNN` clips is
+folders; an image the file carries or links to wins. A file without `actionNN` clips is
 refused and the BMD is used. `MU_DATA_OVERLAY` does not reach this route: the
 file goes in the game's `Data/`.
 
@@ -80,7 +85,7 @@ The loader matches the file to the model's BMD. It refuses a file (see
 [Logs](#logs)) that does not follow these rules:
 
 - **Self-contained:** one `.glb` with its buffers inside, no external URIs.
-- **One skin** with a FLOAT MAT4 inverse bind matrix per joint, at most 200
+- **One skin** with a FLOAT MAT4 inverse bind matrix per joint, at most 256
   joints (`MAX_BONES`).
 - **The BMD's bones by name:** every bone of the BMD is a joint of the same
   name (a dummy bone, which has no name in the BMD, is `dummy<index>`), under
@@ -104,20 +109,75 @@ The loader matches the file to the model's BMD. It refuses a file (see
   same skin; LOD 2 needs LOD 1, and mesh *i* of a LOD stands in for BMD mesh
   *i* (from one mesh up to LOD 0's count). The LOD drawn also casts the
   planar shadow.
-- **Textures:** a PNG the material's base colour texture carries in the file
-  is the mesh's texture. A mesh without one uses the texture its primitive's
-  or material's `"extras": {"texture": "<name>"}` names in the monster's
-  texture folders (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG, at most
-  2048 × 2048.
+- **Textures:** the image of the material's base colour texture is the
+  mesh's texture: one the file carries, or one it links to by `uri`. A mesh
+  without one uses the texture its primitive's or material's
+  `"extras": {"texture": "<name>"}` names in the monster's texture folders
+  (`Data/Monsters/Models.json`), opened as for the BMD. Embedded images are PNG or
+  JPEG (opaque, as a .jpg texture is), at most 2048 × 2048.
+- **Linked images:** an image's `uri` is a path relative to the model file,
+  `%`-escaped as glTF requires (`../Texture/skin01.png`), to a `.jpg` or
+  `.png` file. The game loads it as the texture of that name with its `.jpg`
+  or `.tga` extension (`Data/Texture/skin01.tga`), so its stored forms, a
+  texture pack and `Override` apply as for any texture
+  ([texture-packs.md](texture-packs.md)). This holds for the normal map
+  below too. A link with a scheme
+  (`data:` included), a drive or a leading `/`, one that leads out of the
+  game's files, or one to another file type is not used, with a log line.
+  Without `extras.texture`, the mesh's texture name is the linked file's
+  (`skin01.tga`).
+- **Material variants:** a file may give meshes other materials by name
+  (`KHR_materials_variants`, for every LOD). A monster model's `mapVariants`
+  (`Data/Monsters/Models.json`, [monster-data.md](monster-data.md)) picks the
+  variant on some maps, for the textures, maps and factors of those meshes;
+  the meshes keep their texture names. This is how a model looks different on
+  one map (the Chaos Castle soldiers) without a second file. A normal map in a
+  variant's material needs the TANGENT attribute as the default's does.
 - **Normal maps (Enhanced lighting only):** a material's `normalTexture`
   (PNG, tangent space, +Y up, its `scale` applied to xy) needs a TANGENT
   attribute (4 components, w = ±1 for the handedness). Classic lighting
   ignores it.
 
-A monster's head bone (`headBone` in `Data/Monsters/Models.json`, an index
-into the BMD's bones) is found in the file by that BMD bone's name, and the
-Yeti's breath bone by `Box03`. A name the model has no bone for falls back to
-the root bone, with one log line.
+A monster's head bone (`headBone` in `Data/Monsters/Models.json`) is a bone
+name, or an index into the BMD's bones that is found in the file by that BMD
+bone's name; the Yeti's breath bone is found by `Box03`. A name the model has
+no bone for falls back to the root bone, with one log line. Wherever data
+names a bone (a look's things on bones, a monster's link, named and spawn
+bones, a worn item's bone), it may give the bone's name instead of its number.
+
+### Attachment points
+
+A node named `attach.<role>` with no transform, a child of a joint, says the
+role hangs from that bone (`BMD::FindAttachment`). The game asks for
+`weapon.right` and `weapon.left` (where a monster's weapons hang) and `head`
+(the bone the head turns with) when data names none (`linkBones`, `headBone`),
+else bones 20, 33 and 42. The player's file also names `hand.right` and
+`hand.left` (Phoenix Soul Star gloves, else 28 and 37), `wing` (a worn wing
+and the Blood Castle quest item, else 47), `cape` (a linked cape, else 19) and
+`helper` (the Imp, else 34).
+An attach node with a transform, a mesh or no joint above is left out and logged: offsets
+aren't read yet. `tools/BmdToGlb/attach_points.py` moved the monsters' head and
+two-hand link bones out of `Models.json` into their files, and gave the player
+its roles.
+
+### Part names and roles
+
+Each mesh is a part, named by its glTF material: by default the texture's file
+stem, unique in the model (`_2`, `_3`), which the converter writes. Data that
+names a mesh (a look's meshes, glow, hidden and scrolling mesh, an item's glow
+and none-blend meshes, a monster's glow, hidden and stream mesh, an effect
+type's blend and hidden mesh) may give the part name instead of the number; a
+name stands for every mesh of the part, or its first where one mesh is meant.
+A part the model lacks is logged and drawn as no mesh.
+
+A look that several models share names a part by a **role**, a name from
+`Data/Models/PartRoles.json` (`body`, `glow`, `weapon`, ...) that each of those
+models gives the part. `tools/BmdToGlb/glb_parts.py rename <file> <part>=<role>`
+sets it and refuses names that are not roles; `glb_parts.py check` fails on a
+name that is neither the default nor a role, is only digits, or is `none`, `all` or
+`allEvenHidden`. `tools/BmdToGlb/look_parts.py` lists, for each look, the part
+each of its mesh numbers is on in each model that uses it, and the numbers
+whose parts differ between models: those need a role.
 
 ## Logs
 
@@ -125,8 +185,10 @@ the root bone, with one log line.
 |---|---|
 | `[data] Model MODEL_… is drawn from <file>` | The file replaced the BMD's bones and meshes. |
 | `[render] Model file <file> is not used, <reason>; the BMD stays.` | The file was refused; the monster is drawn from its BMD. |
-| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (not a PNG, unreadable, or above 2048 × 2048). |
+| `[render] Image <name> of <file> is not used, <reason>; its meshes keep their texture.` | An embedded image could not be decoded (neither PNG nor JPEG, unreadable, or above 2048 × 2048). |
 | `[render] Image <name> of <file> could not be loaded as texture.` | The decoded image could not be uploaded. |
+| `[render] Image <name> of <file> is not used, <reason> (<uri>).` | A linked image's `uri` is no relative path inside the game's files, or links a file that is no texture (`.jpg`, `.png`, `.OZJ`, `.OZT`). |
+| `[render] Image <name> of <file> links <texture>, which is not found or not readable; ...` | No stored form of the linked texture is in a texture pack, `Override` or the game's files, or none decodes. |
 | `[render] Model MODEL_… (<file>): mesh N has no texture <name>` | A mesh names a texture that is not in the monster's folder and carries no image. |
 | `[render] Model <name> has no bone "<bone>"; the root bone stands in for it.` | A by-name bone lookup missed (logged once per model and name). |
 | `[data] Data overlay <dir> is searched before <dir>` | `MU_DATA_OVERLAY` is in effect. |

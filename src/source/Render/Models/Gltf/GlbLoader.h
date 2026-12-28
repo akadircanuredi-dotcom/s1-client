@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <map>
+#include <optional>
 #include <string>
 
 class BMD;
@@ -32,8 +33,21 @@ bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
                     const std::map<int, Data::Models::ActionClip>& actions, std::string& reason,
                     const Data::Models::LodSettings& lod = {});
 // A model drawn from its glTF binary alone, no BMD: its actions come from the clips "actionNN" (key count and
-// locked root from the clip's extras bmd_keys, lock_positions and bmd_positions, as bmd_to_glb writes them; else the
-// clip's own key count), its bones from the joints in file order, its meshes from the file. False, `model` empty,
+// locked root from the clip's extras bmd_keys, lock_positions and bmd_positions, as bmd_to_glb writes them; else
+// ClipKeysOfLength), its bones from the joints in file order, its meshes from the file. False, `model` empty,
 // the reason in `reason` and the render log, when the file has no such clip or LoadGlbIntoBmd refuses it.
 bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason);
+// The MU key count of a clip made elsewhere (no bmd_keys), `seconds` long: one key per 0.04 s, the 25 fps reference
+// frame, so at a play speed of 1 the clip plays as long as it was made, whatever rate it was sampled at. A locked
+// clip (extras lock_positions) or one that holds its last key (extras loops false) has one key more, as MU stops or
+// wraps those a key early.
+int ClipKeysOfLength(float seconds, bool lockPositions, bool held);
+// The texture an image of the model file `modelFile` links to (glTF images[].uri, %-escapes decoded), as the game
+// asks for it (ModelImage::file): the uri taken from the model file's folder, '\' between folders, with the
+// ".jpg"/".tga" extension of its texture form (Render::Textures::AskedNameOf), so "x.png" next to
+// "Data\Item\Sword34.glb" is "Data\Item\x.tga". Nullopt, with the reason, for a uri that is no relative path
+// (a scheme, data: included, a drive or a leading slash), one that leads above the folder a relative `modelFile`
+// starts in, or a file that is no texture form.
+std::optional<std::wstring> LinkedTextureOf(const std::filesystem::path& modelFile, const char* uri,
+                                            std::string& reason);
 } // namespace Render::Models::Gltf

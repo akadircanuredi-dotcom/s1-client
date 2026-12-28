@@ -562,10 +562,7 @@ void CInGameShop::InitBanner(wchar_t* pszFileName, wchar_t* pszBannerURL)
 
     m_bBannerLink = pszBannerURL != NULL && pszBannerURL[0] != '#';
 
-    // The downloaded .jpg becomes the .OZJ the game's image loader reads.
-    if (Bitmaps.Convert_Format(pszFileName) == false)
-        return;
-
+    // The downloaded .jpg is a file the game's image loader reads as it is (Render/Textures/TextureForms.h).
     m_BannerSource = BannerSource(pszFileName);
     if (pszBannerURL != NULL)
         wcsncpy_s(m_szBannerURL, pszBannerURL, _TRUNCATE);

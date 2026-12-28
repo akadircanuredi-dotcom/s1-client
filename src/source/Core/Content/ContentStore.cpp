@@ -30,6 +30,8 @@ using Listing = std::unordered_map<std::string, std::string>;
 struct State
 {
     SDL_Storage* storage = nullptr;
+    // Read before the content's own files, the first one first.
+    std::vector<Mount> mounts = DefaultMounts();
     std::shared_mutex mutex;
     // By the folder's stored spelling ("" for the root).
     std::unordered_map<std::string, Listing> listings;
@@ -88,7 +90,15 @@ std::string Lower(std::string_view text)
 
 std::string Join(std::string_view folder, std::string_view name)
 {
-    return folder.empty() ? std::string(name) : std::string(folder) + "/" + std::string(name);
+    if (folder.empty())
+    {
+        return std::string(name);
+    }
+    if (name.empty())
+    {
+        return std::string(folder);
+    }
+    return std::string(folder) + "/" + std::string(name);
 }
 
 std::vector<std::string> EnumerateNames(SDL_Storage* storage, const std::string& folder)
@@ -159,7 +169,8 @@ std::optional<std::string> FindStored(State& state, const std::string& folder, s
     return stored;
 }
 
-// The stored spelling of a logical path: as written when that exists, else found folder by folder ignoring case.
+// The stored spelling of a path of the storage: as written when that exists, else found folder by folder ignoring
+// case. Mounts play no part.
 std::optional<std::string> Resolve(State& state, std::string_view logical, SDL_PathInfo& info)
 {
     const std::string written(logical);
@@ -196,7 +207,64 @@ std::optional<std::string> Resolve(State& state, std::string_view logical, SDL_P
     }
     return resolved;
 }
+
+// Where `logical` lies in a mount's folder: the folder joined with what follows the mount point; nothing when the
+// path is outside the mount point.
+std::optional<std::string> InMount(const Mount& mount, std::string_view logical)
+{
+    const std::string_view at = mount.at;
+    if (at.empty())
+    {
+        return Join(mount.folder, logical);
+    }
+    if (logical.size() < at.size() || Lower(logical.substr(0, at.size())) != Lower(at))
+    {
+        return std::nullopt;
+    }
+    if (logical.size() == at.size())
+    {
+        return mount.folder;
+    }
+    if (logical[at.size()] != '/')
+    {
+        return std::nullopt;
+    }
+    return Join(mount.folder, logical.substr(at.size() + 1));
+}
+
+// The places a logical path is read from, the first that has it winning: each mount's copy, then the path itself.
+std::vector<std::string> Candidates(const State& state, std::string_view logical)
+{
+    std::vector<std::string> candidates;
+    for (const Mount& mount : state.mounts)
+    {
+        if (std::optional<std::string> inMount = InMount(mount, logical))
+        {
+            candidates.push_back(std::move(*inMount));
+        }
+    }
+    candidates.emplace_back(logical);
+    return candidates;
+}
+
+// The stored path that `logical` reads: in the first mount that has it, else in the content itself.
+std::optional<std::string> Locate(State& state, std::string_view logical, SDL_PathInfo& info)
+{
+    for (const std::string& candidate : Candidates(state, logical))
+    {
+        if (std::optional<std::string> stored = Resolve(state, candidate, info))
+        {
+            return stored;
+        }
+    }
+    return std::nullopt;
+}
 } // namespace
+
+std::vector<Mount> DefaultMounts()
+{
+    return {{"Override", ""}};
+}
 
 void Open(SDL_Storage* storage)
 {
@@ -216,11 +284,79 @@ void Close()
     ++state.generation;
 }
 
-std::optional<std::string> ReadAll(const Path& path, std::string* error)
+void SetMounts(std::vector<Mount> mounts)
 {
-    State& state = GetState();
-    SDL_PathInfo info{};
-    const std::optional<std::string> stored = Resolve(state, path.str(), info);
+    std::vector<Mount> normalized;
+    for (const Mount& mount : mounts)
+    {
+        const std::optional<Path> folder = Path::From(mount.folder);
+        const std::optional<Path> at = mount.at.empty() ? std::optional<Path>() : Path::From(mount.at);
+        if (!folder || (!mount.at.empty() && !at))
+        {
+            SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Content: mount %s at '%s' is not a content folder; left out",
+                        mount.folder.c_str(), mount.at.c_str());
+            continue;
+        }
+        normalized.push_back({folder->str(), at ? at->str() : std::string()});
+    }
+    GetState().mounts = std::move(normalized);
+}
+
+const std::vector<Mount>& Mounts()
+{
+    return GetState().mounts;
+}
+
+std::vector<Mount> MountsFromText(std::string_view text, std::vector<std::string>* rejected)
+{
+    const auto trim = [](std::string_view part)
+    {
+        const std::size_t first = part.find_first_not_of(" \t");
+        if (first == std::string_view::npos)
+        {
+            return std::string_view();
+        }
+        return part.substr(first, part.find_last_not_of(" \t") - first + 1);
+    };
+
+    std::vector<Mount> mounts;
+    std::size_t start = 0;
+    while (start <= text.size())
+    {
+        const std::size_t end = std::min(text.find(',', start), text.size());
+        const std::string_view entry = trim(text.substr(start, end - start));
+        start = end + 1;
+        if (entry.empty())
+        {
+            continue;
+        }
+        const std::size_t separator = entry.find('@');
+        const std::string_view folderText = trim(entry.substr(0, separator));
+        const std::string_view atText =
+            separator == std::string_view::npos ? std::string_view() : trim(entry.substr(separator + 1));
+        const std::optional<Path> folder = Path::From(folderText);
+        const std::optional<Path> at = atText.empty() ? std::optional<Path>() : Path::From(atText);
+        const bool atValid = separator == std::string_view::npos || (!atText.empty() && at);
+        if (!folder || !atValid)
+        {
+            if (rejected != nullptr)
+            {
+                rejected->emplace_back(entry);
+            }
+            continue;
+        }
+        mounts.push_back({folder->str(), at ? at->str() : std::string()});
+    }
+    return mounts;
+}
+
+namespace
+{
+// The bytes of `stored`, the storage's own path that `asked` named; nothing with "<asked>: <reason>" in `error`.
+std::optional<std::string> ReadStoredPath(State& state, const std::string& asked,
+                                          const std::optional<std::string>& stored, const SDL_PathInfo& info,
+                                          std::string* error)
+{
     const char* reason = nullptr;
     if (!stored)
     {
@@ -235,50 +371,141 @@ std::optional<std::string> ReadAll(const Path& path, std::string* error)
         std::string bytes(static_cast<std::size_t>(info.size), '\0');
         if (bytes.empty() || SDL_ReadStorageFile(CurrentStorage(state), stored->c_str(), bytes.data(), info.size))
         {
-            // A file read, not one looked for under a name it does not have: the lists name files that exist.
-            Audit::NoteRead(path.str());
+            // A file read, not one looked for under a name it does not have: the lists name files that exist, by
+            // the path they are stored at, a mount's folder included.
+            Audit::NoteRead(*stored);
             return bytes;
         }
         reason = SDL_GetError();
     }
     if (error != nullptr)
     {
-        *error = path.str() + ": " + reason;
+        *error = asked + ": " + reason;
     }
     return std::nullopt;
+}
+} // namespace
+
+std::optional<std::string> ReadAll(const Path& path, std::string* error)
+{
+    State& state = GetState();
+    SDL_PathInfo info{};
+    const std::optional<std::string> stored = Locate(state, path.str(), info);
+    return ReadStoredPath(state, path.str(), stored, info, error);
+}
+
+std::optional<std::string> ReadStored(const Path& path, std::string* error)
+{
+    State& state = GetState();
+    SDL_PathInfo info{};
+    const std::optional<std::string> stored = Resolve(state, path.str(), info);
+    return ReadStoredPath(state, path.str(), stored, info, error);
 }
 
 bool Exists(const Path& path)
 {
     SDL_PathInfo info{};
-    return Resolve(GetState(), path.str(), info) && info.type == SDL_PATHTYPE_FILE;
+    return Locate(GetState(), path.str(), info) && info.type == SDL_PATHTYPE_FILE;
+}
+
+std::vector<Path> Stack(const Path& path)
+{
+    std::vector<Path> stack;
+    for (Layer& layer : Layers(path))
+    {
+        if (layer.stored)
+        {
+            stack.push_back(std::move(*layer.stored));
+        }
+    }
+    return stack;
+}
+
+std::vector<Layer> Layers(const Path& path)
+{
+    State& state = GetState();
+    std::vector<Layer> layers;
+    const auto add = [&](std::string folder, std::string_view candidate)
+    {
+        std::optional<Path> place = Path::From(candidate);
+        if (!place)
+        {
+            return;
+        }
+        SDL_PathInfo info{};
+        const std::optional<std::string> stored = Resolve(state, candidate, info);
+        std::optional<Path> found;
+        if (stored && info.type == SDL_PATHTYPE_FILE)
+        {
+            found = Path::From(*stored);
+        }
+        layers.push_back({std::move(folder), std::move(*place), std::move(found)});
+    };
+    for (const Mount& mount : state.mounts)
+    {
+        if (const std::optional<std::string> inMount = InMount(mount, path.str()))
+        {
+            add(mount.folder, *inMount);
+        }
+    }
+    add("", path.str());
+    return layers;
 }
 
 std::vector<Entry> List(std::string_view folder)
 {
     State& state = GetState();
-    std::string stored;
+    std::string logical;
     if (!folder.empty())
     {
-        const std::optional<Path> logical = Path::From(folder);
-        SDL_PathInfo info{};
-        const std::optional<std::string> resolved = logical ? Resolve(state, logical->str(), info) : std::nullopt;
-        if (!resolved || info.type != SDL_PATHTYPE_DIRECTORY)
+        const std::optional<Path> path = Path::From(folder);
+        if (!path)
         {
             return {};
         }
-        stored = *resolved;
+        logical = path->str();
     }
 
+    // Each place's entries, those a place before it already named (in any case) left out.
     SDL_Storage* const storage = CurrentStorage(state);
     std::vector<Entry> entries;
-    for (std::string& name : EnumerateNames(storage, stored))
+    std::set<std::string, std::less<>> named;
+    bool found = false;
+    for (const std::string& candidate : Candidates(state, logical))
     {
-        SDL_PathInfo info{};
-        const bool folderEntry =
-            SDL_GetStoragePathInfo(storage, Join(stored, name).c_str(), &info) && info.type == SDL_PATHTYPE_DIRECTORY;
-        entries.push_back({std::move(name), folderEntry});
+        std::string stored;
+        if (!candidate.empty())
+        {
+            SDL_PathInfo info{};
+            const std::optional<std::string> resolved = Resolve(state, candidate, info);
+            if (!resolved || info.type != SDL_PATHTYPE_DIRECTORY)
+            {
+                continue;
+            }
+            stored = *resolved;
+        }
+        found = true;
+        std::set<std::string, std::less<>> namedHere;
+        for (std::string& name : EnumerateNames(storage, stored))
+        {
+            std::string key = Lower(name);
+            if (named.contains(key))
+            {
+                continue;
+            }
+            SDL_PathInfo info{};
+            const bool folderEntry = SDL_GetStoragePathInfo(storage, Join(stored, name).c_str(), &info) &&
+                                     info.type == SDL_PATHTYPE_DIRECTORY;
+            entries.push_back({std::move(name), folderEntry});
+            namedHere.insert(std::move(key));
+        }
+        named.merge(namedHere);
     }
+    if (!found)
+    {
+        return {};
+    }
+    std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) { return a.name < b.name; });
     return entries;
 }
 
@@ -341,7 +568,7 @@ Found Probe(const std::filesystem::path& requested)
     if (const std::optional<Path> content = AsContent(requested))
     {
         SDL_PathInfo info{};
-        if (!Resolve(GetState(), content->str(), info))
+        if (!Locate(GetState(), content->str(), info))
         {
             return Found::Nothing;
         }

@@ -287,8 +287,10 @@ protected:
     void ProcessAddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType,
                         MESSAGE_TYPE ErrMsgType, const type_string& strItemTag = L"");
 
-    void SeparateText(IN const type_string& strID, IN const type_string& strText, MESSAGE_TYPE MsgType,
-                      OUT type_string& strText1, OUT type_string& strText2);
+    static void AppendLine(type_vector_msgs& messages, const type_string& sender, const type_string& text,
+                           MESSAGE_TYPE type, const type_string& strItemTag = L"");
+    // The lines a message takes in the log, measured in the font the log draws it in.
+    std::vector<type_string> SplitLines(const type_string& sender, const type_string& text, MESSAGE_TYPE type);
 
     bool CheckFilterText(const type_string& strTestText);
     void AddFilterWord(const type_string& strWord);

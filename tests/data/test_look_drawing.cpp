@@ -7,6 +7,7 @@
 
 #include "Core/Globals/_enum.h"
 #include "Core/Utilities/Random.h"
+#include "Data/GameData/Common/ShapeClock.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/EffectData/GlowColorList.h"
 #include "Data/GameData/ItemData/ItemModelDatabase.h"
@@ -131,6 +132,7 @@ public:
         m_meshes[3].m_csTScript = &m_hidden;
         model.NumMeshs = MeshCount;
         model.Meshs = m_meshes;
+        model.SetPartNames({"blade", "blade", "gem", "guard"});
         model.IndexTexture = m_textures;
         object.Type = MODEL_SWORD;
     }
@@ -396,16 +398,16 @@ TEST_CASE("A zigzag folds back at its To, a falling one the same way downwards, 
     const Shape up{.kind = ShapeKind::Zigzag, .from = 0.0, .to = 1.0, .seconds = 2.0};
     const Shape down{.kind = ShapeKind::Zigzag, .from = 0.0, .to = -1.0, .seconds = 2.0};
     const Shape flat{.kind = ShapeKind::Zigzag, .from = 0.5, .to = 0.5, .seconds = 2.0};
-    CHECK(Render::Items::Looks::ShapeAtClock(up, 500.0) == doctest::Approx(0.25));
-    CHECK(Render::Items::Looks::ShapeAtClock(up, 2500.0) == doctest::Approx(0.75));
+    CHECK(Data::ShapeAtClock(up, 500.0) == doctest::Approx(0.25));
+    CHECK(Data::ShapeAtClock(up, 2500.0) == doctest::Approx(0.75));
     for (const double time : {0.0, 500.0, 1500.0, 2500.0, 3999.0, TestTime})
     {
         CAPTURE(time);
-        const float rising = Render::Items::Looks::ShapeAtClock(up, time);
+        const float rising = Data::ShapeAtClock(up, time);
         CHECK(rising >= 0.f);
         CHECK(rising <= 1.f);
-        CHECK(Render::Items::Looks::ShapeAtClock(down, time) == -rising);
-        CHECK(Render::Items::Looks::ShapeAtClock(flat, time) == 0.5f);
+        CHECK(Data::ShapeAtClock(down, time) == -rising);
+        CHECK(Data::ShapeAtClock(flat, time) == 0.5f);
     }
 }
 
@@ -1033,4 +1035,18 @@ TEST_CASE("An item that sets values of its look draws the look with them, anothe
         DrawLook look;
         CHECK(Meshes(sword.Draw(look)) == std::vector<int>{0});
     }
+}
+
+TEST_CASE("A look that names parts draws the meshes of those parts on the model it draws [looks]")
+{
+    const LookStoreScope looks(
+        {{"testLook",
+          {Layer{.meshes = {{MeshRef("guard"), MeshRef("blade")}}, .glowMesh = MeshRef("blade")}},
+          {.hiddenMesh = MeshRef("gem")}}});
+    TestSword sword("testLook");
+    DrawLook look;
+    const std::vector<MeshDraw> draws = sword.Draw(look);
+    REQUIRE(Meshes(draws) == std::vector<int>{3, 0, 1});
+    CHECK(draws[0].blendMesh == 0);
+    CHECK(look.hiddenMesh == 2);
 }

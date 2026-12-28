@@ -88,7 +88,8 @@ thread-safe, and run only while nothing reads.
 
 Writes stay on the file system. After writing into the content folder, call
 `Content::Refresh()` so that later lookups list that folder again and find the new file in any
-case. `Data::WriteTextFile(s)` and the look files already call it.
+case. `Data::WriteTextFile(s)` and the look files already call it. A relative path written with
+`Data::WriteTextFile(s)` is content, saved to the save layer (see Saving under Mounts).
 
 ## Where the content comes from
 
@@ -100,6 +101,89 @@ it to `Content::Open`. The error report then names the folder in its `> Content:
 - A port with another source passes its own storage: `SDL_OpenStorage` with an
   `SDL_StorageInterface` that implements `ready`, `enumerate`, `info` and `read_file`. Nothing
   else in the game changes.
+
+### Mounts
+
+Content is one tree with mounts over it, as a virtual file system keeps its search path. A mount
+(`Content::Mount`) is a folder of the content whose files are read in place of the content's own
+below a mount point: `{"Override", ""}` covers the whole content, so `Override/Data/Player/player.glb`
+is read for `Data/Player/player.glb`; `{"Data/TexturePacks/hd", "Data"}` covers `Data`.
+
+- Mounts are read in order, the first one first; a file a mount lacks comes from the next, then
+  from the content itself. A mount holds only what it changes or adds.
+- Names match in any case on either side.
+- `List` gives the files of every mount once, the first one's spelling winning.
+- A mount can't take a file away.
+- `Content::Stack(path)` names every copy of a file, the one read first first, and
+  `Content::ReadStored` reads one of them exactly. The texture loader uses them to fall back to the
+  next copy when one does not decode.
+- A read is recorded (the file lists, the content audit) under the path the file is stored at, the
+  mount's folder included, so a port ships `Override/...` like any other file.
+
+At startup, once `config.ini` is read, the game mounts, in this order:
+
+1. the texture pack the player chose in the options (`Data/TexturePacks/<name>` at `Data`);
+2. the client's mounts, `[Content] Mounts` in `config.ini`: entries separated by `,`, each
+   `folder` (over the whole content) or `folder@at`. The default is `Override`. The game reads
+   this setting and never writes it back.
+
+The error report names them in its `> Content mounts:` line.
+
+`Override` is where a fork or a mod puts the files it changes, laid out like the client folder,
+leaving the shipped ones as they are, so a newer client brings no conflicts in them. When a shipped
+file changes, its override still wins; whoever keeps the override remakes it from the new file.
+`src/bin/Override/Bases.json` records the git blob hash of each shipped file an override replaces, and
+the static check `tests/check_override_bases.py` fails when one of them changed, is gone, or is not
+recorded. After remaking the override, `python tests/check_override_bases.py . --update` records the
+new hashes. A file only the override has needs no record. A client without an `Override` folder
+passes.
+
+#### Tables
+
+A data table that `Data/Tables.json` names is not replaced whole: every copy of it, the shipped one
+and each mount's, is merged by key, so a mount's copy holds only the entries it adds or changes,
+in the table's own format.
+
+- Each entry of `Tables.json` gives the files (a `*` stands for any part of one name), the array
+  that holds the table's entries and the field that tells them apart: `{"files":
+  "Data/Items/Group*.json", "entries": "items", "key": "number"}`.
+- The copies merge from the shipped one up to the mount read first. An entry replaces the one
+  below it with the same key, whole, in its place; an entry with a new key is added after the
+  others. Any other top-level field takes the highest copy's value.
+- A copy that does not parse, has no entries array or another `formatVersion`, and an entry without
+  its key, are left out with a warning in the log.
+- `Tables.json` is a table of `tables` by `files` itself, so a mount can add tables to it.
+- `Data::ReadTextFile` merges the tables, so every reader gets them without a change of its own;
+  `Data::ReadTableFile` (`Data/DataHandler/TableFile.h`) does it for a given layout.
+- A shipped table that is checked against the format its writer produces is read as stored, without
+  a mount's copy (`LoadItemDataDirectory` with an absolute path); tests that check what the game
+  reads use `tests/data/ShippedContent.h`.
+
+For a table, `Bases.json` records the hash of each shipped entry the override replaces, by key.
+Shipped entries it leaves alone can change freely; the check fails when a replaced one changes or
+goes, or when the shipped table gets an entry with a key the override already uses, which the
+override would hide.
+
+#### Saving
+
+The editors save content to one layer, `[Content] SaveTo` in `config.ini`: a mount's folder, such
+as `Override` for a fork or a mod, or empty (the default) for the game's own files. The layer's
+copy holds only what the copies under it lack (`Data::PlanContentSave`,
+`Data/DataHandler/ContentSave.h`):
+
+- A table keeps the entries that are new or differ from the merged copies under it, laid out as its
+  writer lays out the whole file. A copy that would hold nothing new is removed.
+- Any other file is written whole, or not at all (an existing copy removed) when the copy under it
+  has the same text.
+- A save is refused, and nothing is written, when a copy over the save layer would hide it, when it
+  leaves out an entry a copy under it has (a copy adds and replaces entries; it can't take one
+  away), or when part of a table is to be written and its writer gives no layout for a part.
+
+`Data::WriteTextFile(s)` and the item editor's save go through it. A writer of a table passes a
+`Data::LayOutJson` (`LayOutItemGroupJson`, `LayOutItemModelJson`) so a part keeps its format.
+
+Content starts with `DefaultMounts()` (`Override`), so tests and tools read through the same
+mounts as the game unless they set others.
 
 If nothing is opened (some tests and tools), content is read relative to the working directory.
 Names still match in any case there, but a folder is listed again on every lookup that misses,
@@ -158,7 +242,7 @@ preload or download one map's data on its own:
 - `Map<n>.json`, by the map number the server sends: what entering the map reads beyond the shared
   files, in each of its event states (castle siege, Crywolf, Kanturu, Raklion), with the monsters
   and NPCs the server spawns there. Lists may overlap; a file read from another map's folder at
-  start-up (`Object31/flag.OZT`) is only in the shared list.
+  start-up (`Object31/flag.png`) is only in the shared list.
 - `Monsters.json`, by monster number: what one monster or NPC reads beyond the shared files. A
   server can spawn any monster on any map (invasions, events, summons, transformation rings, GM
   commands), so a port fetches the monster's files when the spawn arrives if the map did not bring

@@ -15,11 +15,16 @@ namespace
 {
 constexpr const char* TextureRootFolder = "Data/";
 
-// "Sword01.jpg (Sword01.OZJ)": the name in the model and the file the game reads.
+// "Sword01.jpg (Sword01.jpg or Sword01.OZJ)": the name in the model and the files the game reads for it.
 std::string DescribeTexture(const std::string& texture)
 {
-    const std::optional<std::string> storedName = GetStoredTextureFileName(texture);
-    return storedName ? texture + " (" + *storedName + ")" : texture;
+    const std::vector<std::string> storedNames = GetStoredTextureFileNames(texture);
+    std::string stored;
+    for (const std::string& name : storedNames)
+    {
+        stored += (stored.empty() ? "" : " or ") + name;
+    }
+    return stored.empty() ? texture : texture + " (" + stored + ")";
 }
 
 // "Data/Item/ or Data/Skill/"
@@ -40,6 +45,17 @@ std::string DescribeTextureOfMesh(const ItemModelProblem& problem)
            problem.modelFile;
 }
 
+// "mesh 5, but Sword01.glb has 3 meshes", or for a part name "part \"blade\", but Sword01.glb has no such part".
+std::string DescribeMissingMesh(const ItemModelProblem& problem)
+{
+    if (!problem.name.empty())
+    {
+        return "part \"" + problem.name + "\", but " + problem.modelFile + " has no such part";
+    }
+    return "mesh " + std::to_string(problem.mesh) + ", but " + problem.modelFile + " has " +
+           std::to_string(problem.meshCount) + " meshes";
+}
+
 // The file may be missing, or it exists but could not be read (e.g. it is
 // damaged); the loader cannot tell these apart.
 constexpr const char* NotFoundOrNotReadable = " not found or not readable in ";
@@ -58,11 +74,9 @@ std::string DescribeProblem(const ItemModelProblem& problem)
         return DescribeTextureOfMesh(problem) + NotFoundOrNotReadable + DescribeFolders(problem.searchedFolders) +
                "; the one another model loaded (" + problem.usedInstead + ") is used, add its folder to textureFolders";
     case ItemModelProblemType::NoneBlendMeshMissing:
-        return "noneBlendMeshes has mesh " + std::to_string(problem.mesh) + ", but " + problem.modelFile + " has " +
-               std::to_string(problem.meshCount) + " meshes";
+        return "noneBlendMeshes has " + DescribeMissingMesh(problem);
     case ItemModelProblemType::GlowMeshMissing:
-        return problem.field + " has mesh " + std::to_string(problem.mesh) + ", but " + problem.modelFile + " has " +
-               std::to_string(problem.meshCount) + " meshes";
+        return problem.field + " has " + DescribeMissingMesh(problem);
     case ItemModelProblemType::RenderStyleUnknown:
         return "render style " + problem.name + " does not exist; " + problem.modelFile + " is drawn plainly";
     case ItemModelProblemType::EffectUnknown:

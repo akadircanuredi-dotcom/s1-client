@@ -9,7 +9,9 @@
 #include "Core/Utilities/_GlobalFunctions.h"
 #include "Engine/Object/w_ObjectInfo.h"
 #include "Data/GameData/Common/MeshLimits.h"
+#include "Data/GameData/Common/ShapeClock.h"
 #include "Data/GameData/LookData/BoneThingTypes.h"
+#include "Data/GameData/LookData/LookNames.h"
 #include "Data/GameData/LookData/LookStore.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Render/Effects/ZzzEffect.h"
@@ -21,7 +23,9 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -31,8 +35,6 @@ namespace Render::Items::Looks
 namespace
 {
 using namespace Data::Looks;
-
-constexpr double Pi = 3.14159265358979323846;
 
 static_assert(Data::MaxModelMeshes == MAX_MESH, "the data names the meshes a model can have");
 static_assert(Data::MaxModelBones == MAX_BONES, "the data names the bones a pose buffer holds");
@@ -100,20 +102,6 @@ struct Moment
     float alpha = 1.f;
 };
 
-// The angle at the clock `time` (milliseconds) of a sine that turns `radiansPerCycle` in `seconds`, as the looks in
-// code wrote it: the clock times a float constant.
-float Angle(double radiansPerCycle, double seconds, double time)
-{
-    const auto rate = static_cast<float>(radiansPerCycle / (seconds * 1000.0));
-    return static_cast<float>(time * static_cast<double>(rate));
-}
-
-// Milliseconds, rounded to the microsecond, so 0.08 seconds count 80 milliseconds.
-double Milliseconds(double seconds)
-{
-    return std::round(seconds * 1.0e6) / 1.0e3;
-}
-
 float RawValueAt(const Shape& shape, Moment& moment)
 {
     const double from = shape.from;
@@ -126,7 +114,7 @@ float RawValueAt(const Shape& shape, Moment& moment)
     case ShapeKind::Ramp:
     case ShapeKind::Zigzag:
     case ShapeKind::Frames:
-        return ShapeAtClock(shape, WorldTime);
+        return Data::ShapeAtClock(shape, WorldTime);
     case ShapeKind::Turn:
     {
         // As the code wrote it: the angle in whole degrees, a sine over its first half turn.
@@ -155,69 +143,6 @@ float ValueAt(const Shape& shape, Moment& moment)
     return shape.atMost ? std::min(value, static_cast<float>(*shape.atMost)) : value;
 }
 
-float UncappedAtClock(const Shape& shape, double time);
-} // namespace
-
-float ShapeAtClock(const Shape& shape, double time)
-{
-    const float value = UncappedAtClock(shape, time);
-    return shape.atMost ? std::min(value, static_cast<float>(*shape.atMost)) : value;
-}
-
-namespace
-{
-float UncappedAtClock(const Shape& shape, double time)
-{
-    const double from = shape.from;
-    const double to = shape.to;
-    switch (shape.kind)
-    {
-    case ShapeKind::Wave:
-    {
-        const auto amplitude = static_cast<float>((to - from) / 2.0);
-        const auto middle = static_cast<float>((to + from) / 2.0);
-        return sinf(Angle(2.0 * Pi, shape.seconds, time)) * amplitude + middle;
-    }
-    case ShapeKind::Bounce:
-        return static_cast<float>(from) + fabsf(sinf(Angle(Pi, shape.seconds, time))) * static_cast<float>(to - from);
-    case ShapeKind::Scroll:
-    {
-        const auto rate = static_cast<float>(shape.perSecond / 1000.0);
-        return static_cast<float>(time * static_cast<double>(rate));
-    }
-    case ShapeKind::Ramp:
-    {
-        const int period = std::max(1, static_cast<int>(Milliseconds(shape.seconds)));
-        const auto rate = static_cast<float>((to - from) / period);
-        return static_cast<float>(from) + static_cast<float>(static_cast<long long>(time) % period) * rate;
-    }
-    case ShapeKind::Zigzag:
-    {
-        // As the code wrote it: the clock in steps of the rise, folded back at the top. A falling zigzag folds the
-        // same way downwards, and one that neither rises nor falls stays at `from`.
-        const double rise = std::fabs(to - from);
-        if (rise == 0.0)
-        {
-            return static_cast<float>(from);
-        }
-        const double rate = rise / std::max(1.0, Milliseconds(shape.seconds));
-        const auto at = static_cast<float>(std::fmod(time * rate, 2.0 * rise));
-        const auto up = static_cast<float>(rise);
-        const float folded = at < up ? at : static_cast<float>(2.0 * rise) - at;
-        return static_cast<float>(from) + (to < from ? -folded : folded);
-    }
-    case ShapeKind::Frames:
-    {
-        const double each = std::max(1.0, Milliseconds(shape.seconds));
-        const int frame = static_cast<int>(std::floor(time / each)) % std::max(1, shape.count);
-        return static_cast<float>(frame) * static_cast<float>(shape.step);
-    }
-    case ShapeKind::Random:
-    case ShapeKind::Turn:
-        break;
-    }
-    return static_cast<float>(from);
-}
 
 float NumberAt(const Number& number, Moment& moment)
 {
@@ -247,9 +172,9 @@ float ValueOf(const Value& value, float item, float drawing, Moment& moment)
 
 int GlowMeshOf(const GlowMesh& mesh, int item)
 {
-    if (const int* number = std::get_if<int>(&mesh))
+    if (const MeshRef* number = std::get_if<MeshRef>(&mesh))
     {
-        return *number;
+        return number->number;
     }
     if (std::holds_alternative<AllGlowMeshes>(mesh))
     {
@@ -320,7 +245,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
     {
         return;
     }
-    const std::vector<int>& meshes = layer.meshes.meshes;
+    const std::vector<MeshRef>& meshes = layer.meshes.meshes;
     if (layer.meshes.IsAll())
     {
         b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
@@ -329,7 +254,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
     }
     if (layer.meshes.allBut && meshes.size() == 1)
     {
-        b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, meshes.front(),
+        b->RenderBody(draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, meshes.front().number,
                       draw.texture);
         return;
     }
@@ -339,7 +264,7 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
         b->BeginRender(draw.opacity);
         for (int mesh = 0; mesh < b->NumMeshs; ++mesh)
         {
-            if (std::ranges::find(meshes, mesh) == meshes.end() && !b->IsMeshHidden(mesh, -1))
+            if (std::ranges::find(meshes, mesh, &MeshRef::number) == meshes.end() && !b->IsMeshHidden(mesh, -1))
             {
                 b->RenderScriptedMesh(mesh, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
                                       draw.texture);
@@ -348,9 +273,10 @@ void DrawMeshes(const Layer& layer, BMD* b, const DrawLook& look, const LayerDra
         b->EndRender();
         return;
     }
-    for (const int mesh : meshes)
+    for (const MeshRef& mesh : meshes)
     {
-        b->RenderMesh(mesh, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v, draw.texture);
+        b->RenderMesh(mesh.number, draw.flags, draw.opacity, draw.glowMesh, draw.glowStrength, draw.u, draw.v,
+                      draw.texture);
     }
 }
 
@@ -362,7 +288,7 @@ void DrawLayer(const Layer& layer, BMD* b, const DrawLook& look, float alpha, in
         return;
     }
     const int scrolling = b->StreamMesh;
-    b->StreamMesh = layer.scrollingMesh.value_or(scrolling);
+    b->StreamMesh = layer.scrollingMesh.value_or(scrolling).number;
     // A layer on top draws without the depth test, which is then as it was.
     const bool restoreDepthTest = layer.onTop && DepthTestEnable;
     if (layer.onTop)
@@ -392,12 +318,12 @@ bool DrawsMesh(const Layer& layer, const BMD* b, int mesh, const DrawLook& look)
     {
         return false;
     }
-    const std::vector<int>& meshes = layer.meshes.meshes;
+    const std::vector<MeshRef>& meshes = layer.meshes.meshes;
     if (layer.meshes.IsAll())
     {
         return !b->IsMeshHidden(mesh, layer.meshes.evenHidden ? -1 : look.hiddenMesh);
     }
-    const bool named = std::ranges::find(meshes, mesh) != meshes.end();
+    const bool named = std::ranges::find(meshes, mesh, &MeshRef::number) != meshes.end();
     if (layer.meshes.allBut)
     {
         return !named && !b->IsMeshHidden(mesh, -1);
@@ -458,7 +384,7 @@ bool Holds(const OnlyWhen& when, const BMD* b, const OBJECT* o, const DrawLook& 
     {
         return false;
     }
-    if (when.hiddenMesh && look.hiddenMesh != *when.hiddenMesh)
+    if (when.hiddenMesh && look.hiddenMesh != when.hiddenMesh->number)
     {
         return false;
     }
@@ -476,7 +402,8 @@ bool Holds(const OnlyWhen& when, const BMD* b, const OBJECT* o, const DrawLook& 
     {
         return false;
     }
-    if (when.cycleHalf && (sinf(Angle(2.0 * Pi, when.cycleHalf->seconds, WorldTime)) >= 0.f) != when.cycleHalf->first)
+    if (when.cycleHalf && (sinf(Data::ClockAngle(2.0 * Data::ShapeClockPi, when.cycleHalf->seconds, WorldTime)) >=
+                           0.f) != when.cycleHalf->first)
     {
         return false;
     }
@@ -570,7 +497,7 @@ void DrawMeshByMesh(const LookDefinition& style, BMD* b, const OBJECT* o, const 
             setLight(*pass.light);
         }
         const int scrolling = b->StreamMesh;
-        b->StreamMesh = pass.layer->scrollingMesh.value_or(scrolling);
+        b->StreamMesh = pass.layer->scrollingMesh.value_or(scrolling).number;
         const LayerDraw& draw = *pass.draw;
         const bool restoreDepthTest = pass.layer->onTop && DepthTestEnable;
         if (pass.layer->onTop)
@@ -653,12 +580,12 @@ void LeaveItemValues(const ItemValues& values, const vec3_t modelLight, BMD* b, 
         }
     };
     leave(values.opacity, look.alpha);
-    look.blendMesh = values.glowMesh.value_or(look.blendMesh);
+    look.blendMesh = values.glowMesh.value_or(look.blendMesh).number;
     leave(values.glowStrength, look.blendMeshLight);
     leave(values.scrollU, look.blendMeshU);
     leave(values.scrollV, look.blendMeshV);
-    look.hiddenMesh = values.hiddenMesh.value_or(look.hiddenMesh);
-    b->StreamMesh = values.scrollingMesh.value_or(b->StreamMesh);
+    look.hiddenMesh = values.hiddenMesh.value_or(look.hiddenMesh).number;
+    b->StreamMesh = values.scrollingMesh.value_or(b->StreamMesh).number;
     if (values.light)
     {
         LightLayer(*values.light, modelLight, b, moment);
@@ -702,10 +629,58 @@ void PrepareMissingTextures(const LookDefinition& style, bool logMissing)
         }
     }
 }
+
+// The look with the numbers of this model's meshes and bones where it names parts and bones; the look itself when it
+// names none. Kept with the look for each model's names, and an unknown name is logged once for them.
+const LookDefinition& WithModelNumbers(const LookDefinition& look, const BMD* b)
+{
+    const Data::Looks::MeshNumbers& kept = look.meshNumbers;
+    if (!kept.namesByName)
+    {
+        kept.namesByName = Data::Looks::NamesByName(look);
+    }
+    if (!*kept.namesByName)
+    {
+        return look;
+    }
+    for (const auto& [id, numbered] : kept.byModel)
+    {
+        if (id == b->NamesId)
+        {
+            return *numbered;
+        }
+    }
+    // Each load of a model has its own names; forget the oldest instead of growing over the maps of a session.
+    constexpr std::size_t MaxModels = 64;
+    if (kept.byModel.size() >= MaxModels)
+    {
+        kept.byModel.erase(kept.byModel.begin());
+    }
+    Data::Looks::UnknownNames unknown;
+    const std::size_t named = std::min(b->PartNames.size(), static_cast<std::size_t>(std::max<short>(b->NumMeshs, 0)));
+    const Data::Looks::ModelNames names{.parts = std::span(b->PartNames.data(), named),
+                                        .bone = [b](std::string_view name) { return b->FindBone(name); }};
+    auto numbered = std::make_shared<const LookDefinition>(Data::Looks::WithModelNumbers(look, names, unknown));
+    for (const std::string& part : unknown.parts)
+    {
+        MU_LOG_ERROR(mu::log::Get("data"),
+                     "Look data error: {}: the model {} has no part \"{}\"; it draws nothing for it", look.name,
+                     b->Name, part);
+    }
+    for (const std::string& bone : unknown.bones)
+    {
+        MU_LOG_ERROR(mu::log::Get("data"), "Look data error: {}: the model {} has no bone \"{}\"; nothing goes at it",
+                     look.name, b->Name, bone);
+    }
+    kept.byModel.emplace_back(b->NamesId, numbered);
+    return *numbered;
+}
 } // namespace
 
-bool DrawRenderStyle(const LookDefinition& style, BMD* b, const OBJECT* o, DrawLook& look, float alpha, int renderType)
+bool DrawRenderStyle(const LookDefinition& lookAsData, BMD* b, const OBJECT* o, DrawLook& look, float alpha,
+                     int renderType)
 {
+    const LookDefinition& style = WithModelNumbers(lookAsData, b);
     if (!IsFor(style.notFor, renderType))
     {
         return false;
@@ -760,8 +735,10 @@ bool InventoryDrawing::Active()
     return s_inventoryDrawings > 0;
 }
 
-void ApplyItemEffect(const LookDefinition& effect, BMD* b, const OBJECT* o, DrawLook& look, float& alpha, int& level)
+void ApplyItemEffect(const LookDefinition& effectAsData, BMD* b, const OBJECT* o, DrawLook& look, float& alpha,
+                     int& level)
 {
+    const LookDefinition& effect = WithModelNumbers(effectAsData, b);
     Moment moment{.object = o};
     vec3_t modelLight;
     VectorCopy(b->BodyLight, modelLight);
@@ -876,9 +853,9 @@ void CreateOnBones(const OnBones& entry, const std::vector<int>& types, BMD* b, 
         return;
     }
     vec3_t place;
-    for (const int bone : entry.places.bones)
+    for (const BoneRef& bone : entry.places.bones)
     {
-        if (!BonePlace(b, bones, bone, place))
+        if (!BonePlace(b, bones, bone.number, place))
         {
             continue;
         }
@@ -890,7 +867,7 @@ void CreateOnBones(const OnBones& entry, const std::vector<int>& types, BMD* b, 
     vec3_t target;
     for (const auto& [from, to] : entry.places.between)
     {
-        if (!BonePlace(b, bones, from, place) || !BonePlace(b, bones, to, target))
+        if (!BonePlace(b, bones, from.number, place) || !BonePlace(b, bones, to.number, target))
         {
             continue;
         }
@@ -917,8 +894,10 @@ BoneThingTypes ResolveBoneThingTypes(const LookDefinition& effect)
     return types;
 }
 
-void SpawnItemEffect(const LookDefinition& effect, const BoneThingTypes& types, BMD* b, OBJECT* o, float (*bones)[3][4])
+void SpawnItemEffect(const LookDefinition& effectAsData, const BoneThingTypes& types, BMD* b, OBJECT* o,
+                     float (*bones)[3][4])
 {
+    const LookDefinition& effect = b != nullptr ? WithModelNumbers(effectAsData, b) : effectAsData;
     Moment moment{.object = o};
     if (effect.objectLight)
     {

@@ -13,7 +13,6 @@
 #include <setjmp.h>
 #include <cstdint>
 #include "Core/Time/Timer.h"
-#include "Render/Textures/TexturePackFiles.h"
 
 namespace Render::Sprites
 {
@@ -66,9 +65,9 @@ public:
     // Upscaled art: the uploaded texture is this times Width x Height, always
     // mipmapped and sampled through the shared anisotropic samplers.
     std::uint8_t scale = 1;
-    // Read from the active texture pack, not from Data: a later re-read of the
-    // pixels (CGlobalBitmap::ReadBitmapPixels) reads the same file.
-    bool fromTexturePack = false;
+    // The content file the pixels were read from (a texture pack's or Override's copy, or the file itself), so a
+    // later re-read of the pixels (CGlobalBitmap::ReadBitmapPixels) reads the same one; empty when not from a file.
+    std::wstring sourceFile;
     // An image with alpha (a .tga, a model file's image) that has pixels the alpha test drops
     // (Render/Textures/AlphaTestHoles.h): a mesh drawn with it has holes.
     bool hasHoles = false;
@@ -78,10 +77,8 @@ public:
 struct TextureFileBytes
 {
     std::vector<unsigned char> bytes;
-    // The file that was read, for messages: the original in Data or its copy
-    // in the texture pack.
+    // The file that was read: the texture's own, or a mount's copy of it (Content::Stack).
     std::wstring path;
-    bool fromTexturePack = false;
 };
 
 class CBitmapCache
@@ -108,15 +105,15 @@ class CBitmapCache
     };
     using type_cache_map = std::map<GLuint, BITMAP_t*>;
 
-    type_cache_map		m_mapCacheMain;
-    type_cache_map		m_mapCachePlayer;
-    type_cache_map		m_mapCacheInterface;
-    type_cache_map		m_mapCacheEffect;
+    type_cache_map m_mapCacheMain;
+    type_cache_map m_mapCachePlayer;
+    type_cache_map m_mapCacheInterface;
+    type_cache_map m_mapCacheEffect;
 
-    QUICK_CACHE			m_QuickCache[NUMBER_OF_QUICK_CACHE];
+    QUICK_CACHE m_QuickCache[NUMBER_OF_QUICK_CACHE];
     BITMAP_t* m_pNullBitmap = nullptr;
 
-    CTimer2				m_ManageTimer;
+    CTimer2 m_ManageTimer;
 
 public:
     CBitmapCache();
@@ -142,7 +139,7 @@ class CGlobalBitmap
     using type_bitmap_map = std::map<GLuint, BitmapPtr>;
     using type_index_list = std::list<GLuint>;
 
-    type_bitmap_map	m_mapBitmap;
+    type_bitmap_map m_mapBitmap;
 #ifdef _EDITOR
     std::map<GLuint, int> m_loadWorlds;
 #endif
@@ -151,7 +148,7 @@ class CGlobalBitmap
     GLuint m_uiAlternate, m_uiTextureIndexStream;
     std::uint32_t m_dwUsedTextureMemory;
 
-    CBitmapCache	m_BitmapCache;
+    CBitmapCache m_BitmapCache;
 
     // Enhanced texture filtering. The requested
     // state is applied between frames by UpdateTextureFiltering.
@@ -168,13 +165,11 @@ class CGlobalBitmap
     double m_mipChainSeconds = 0.0;
     double m_fileReadSeconds = 0.0;
     double m_uploadSeconds = 0.0;
-    // The files of the active texture pack; empty for the original textures.
-    Render::Textures::TexturePackFiles m_texturePack;
     // Set while a load batch is open.
     std::unique_ptr<Render::Sprites::PendingTextureLoads> m_pending;
     int m_batchDepth = 0;
 #ifdef DEBUG_BITMAP_CACHE
-    CTimer2				m_DebugOutputTimer;
+    CTimer2 m_DebugOutputTimer;
 #endif // DEBUG_BITMAP_CACHE
 
     void Init();
@@ -211,7 +206,9 @@ public:
     // RmlUi uses unpadded images; native callers retain power-of-two padding by default.
     // RmlUi also blends premultiplied: premultiplyAlpha scales the colours of an image with
     // alpha (TGA/OZT) before the upload.
-    GLuint LoadImageExclusive(const std::wstring& filename, GLuint uiFilter = GL_NEAREST, GLuint uiWrapMode = GL_CLAMP_TO_EDGE, bool padToPowerOfTwo = true, bool premultiplyAlpha = false);
+    GLuint LoadImageExclusive(const std::wstring& filename, GLuint uiFilter = GL_NEAREST,
+                              GLuint uiWrapMode = GL_CLAMP_TO_EDGE, bool padToPowerOfTwo = true,
+                              bool premultiplyAlpha = false);
     // Loads RGBA8 pixels (rows top first) as the texture `name`, a path like a
     // file's ("Data\Monster\Monster14.glb#skin": an image a model file carries),
     // or takes the one already loaded under that name; BITMAP_UNKNOWN when the
@@ -242,8 +239,6 @@ public:
     std::uint32_t GetUsedTextureMemory() const;
     size_t GetNumberOfTexture() const;
 
-    bool Convert_Format(const std::wstring& filename);
-
     void Manage();
 
     // Enhanced texture filtering: mip chains and anisotropic sampling for world
@@ -252,11 +247,6 @@ public:
     // builds the mip chains that world draws asked for since the last frame.
     void SetTextureFiltering(bool enabled, int anisotropy);
 
-    // The texture pack (Render/Textures/TexturePack.h) whose files are read
-    // before those in Data: a folder name in Data/TexturePacks, or empty for
-    // the original textures. Set at startup, before the first texture loads;
-    // an invalid or missing pack logs a warning and keeps the originals.
-    void SetTexturePack(const std::wstring& pack);
     // Keeps the requested filtering state; the shared samplers are rebuilt between frames.
     void SetAnisotropy(int anisotropy)
     {
@@ -275,14 +265,20 @@ public:
     // chain) and screen-space, their GPU size, and the time spent loading, by stage.
     void LogTextureFilteringSummary(const char* context) const;
 
-    inline BITMAP_t& operator [] (GLuint uiBitmapIndex) { return *GetTexture(uiBitmapIndex); }
+    inline BITMAP_t& operator[](GLuint uiBitmapIndex)
+    {
+        return *GetTexture(uiBitmapIndex);
+    }
 
     // Drops the quick-cache entry for this index (including a cached "empty" one)
     // so the next lookup re-resolves from the live bitmap map. Needed when a slot
     // that was polled while empty (and cached as empty) is later filled via
     // LoadImage at runtime - e.g. the in-editor texture import. Does not free the
     // bitmap itself.
-    inline void RefreshCacheEntry(GLuint uiBitmapIndex) { m_BitmapCache.Remove(uiBitmapIndex); }
+    inline void RefreshCacheEntry(GLuint uiBitmapIndex)
+    {
+        m_BitmapCache.Remove(uiBitmapIndex);
+    }
 
 protected:
     GLuint GenerateTextureIndex();
@@ -313,8 +309,6 @@ protected:
     void SplitFileName(IN const std::wstring& filepath, OUT std::wstring& filename, bool bIncludeExt);
     void SplitExt(IN const std::wstring& filepath, OUT std::wstring& ext, bool bIncludeDot);
     void ExchangeExt(IN const std::wstring& in_filepath, IN const std::wstring& ext, OUT std::wstring& out_filepath);
-
-    bool Save_Image(const std::wstring& src, const std::wstring& dest, int cDumpHeader);
 };
 
 extern CGlobalBitmap Bitmaps;

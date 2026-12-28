@@ -8,6 +8,7 @@
 #include "Core/Platform/Quit.h"
 #include "Core/Text/Utf8.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Render/Textures/TextureForms.h"
 #include <setjmp.h>
 #include <array>
 #include <cstdio>
@@ -67,106 +68,6 @@ bool WriteJpeg(wchar_t* filename, int Width, int Height, unsigned char* Buffer, 
     return written == jpegSize;
 }
 
-namespace
-{
-std::wstring NormalizeExtension(const wchar_t* Ext)
-{
-    if (Ext == nullptr || Ext[0] == L'\0')
-    {
-        return {};
-    }
-    std::wstring result = Ext;
-    if (result.front() != L'.')
-    {
-        result.insert(result.begin(), L'.');
-    }
-    return result;
-}
-} // namespace
-
-void SaveImage(int HeaderSize, wchar_t* Ext, wchar_t* filename, BYTE* PakBuffer, int Size)
-{
-    const Content::RefreshAfterWrite refreshAfterWrite;
-    if (filename == nullptr || Ext == nullptr)
-    {
-        return;
-    }
-
-    const bool hasExternalBuffer = (PakBuffer != nullptr && Size > 0);
-    std::vector<unsigned char> localBuffer;
-    if (!hasExternalBuffer)
-    {
-        std::wstring openFileName = L"Data2\\";
-        openFileName += filename;
-        const auto fileCloser = [](FILE* f)
-        {
-            if (f != nullptr)
-            {
-                fclose(f);
-            }
-        };
-        std::unique_ptr<FILE, decltype(fileCloser)> fp(_wfopen(openFileName.c_str(), L"rb"), fileCloser);
-        if (!fp)
-        {
-            return;
-        }
-        fseek(fp.get(), 0, SEEK_END);
-        const auto fileSize = ftell(fp.get());
-        if (fileSize <= 0)
-        {
-            return;
-        }
-        fseek(fp.get(), 0, SEEK_SET);
-        localBuffer.resize(static_cast<size_t>(fileSize));
-        const auto read = fread(localBuffer.data(), 1, localBuffer.size(), fp.get());
-        if (read != localBuffer.size())
-        {
-            return;
-        }
-    }
-
-    const unsigned char* buffer = hasExternalBuffer ? PakBuffer : localBuffer.data();
-    const size_t bufferSize = hasExternalBuffer ? static_cast<size_t>(Size) : localBuffer.size();
-    if (buffer == nullptr || bufferSize == 0 || bufferSize < static_cast<size_t>(HeaderSize))
-    {
-        return;
-    }
-
-    std::vector<unsigned char> header(buffer, buffer + HeaderSize);
-
-    std::wstring newFileName = filename;
-    const auto normalizedExt = NormalizeExtension(Ext);
-    const auto dotPos = newFileName.find_last_of(L'.');
-    if (dotPos != std::wstring::npos)
-    {
-        newFileName.resize(dotPos);
-    }
-    newFileName += normalizedExt;
-
-    std::wstring saveFileName = L"Data\\";
-    saveFileName += newFileName;
-
-    const auto fileCloser = [](FILE* f)
-    {
-        if (f != nullptr)
-        {
-            fclose(f);
-        }
-    };
-    std::unique_ptr<FILE, decltype(fileCloser)> fp(_wfopen(saveFileName.c_str(), L"wb"), fileCloser);
-    if (!fp)
-    {
-        return;
-    }
-
-    const auto headerWritten = fwrite(header.data(), 1, HeaderSize, fp.get());
-    const auto dataWritten = fwrite(buffer, 1, bufferSize, fp.get());
-    if (headerWritten != static_cast<size_t>(HeaderSize) || dataWritten != bufferSize)
-    {
-        return;
-    }
-}
-
 bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat)
 {
     if (filename == nullptr || BufferFloat == nullptr)
@@ -180,11 +81,11 @@ bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat)
     {
         newFileName.resize(dotPos);
     }
-    std::wstring fileName = L"Data\\";
-    fileName += newFileName;
-    fileName += L".OZJ";
+    const std::wstring fileName = L"Data\\" + newFileName + L".jpg";
 
-    const Content::Stream compressedFile = Content::OpenIO(fileName);
+    // The texture's first stored copy: a plain JPEG, or an OZJ with its header before the JPEG.
+    const std::vector<Render::Textures::TextureForm> copies = Render::Textures::StoredCopies(fileName);
+    const Content::Stream compressedFile = copies.empty() ? Content::Stream() : Content::OpenIO(copies.front().path);
     if (compressedFile == nullptr)
     {
         wchar_t Text[256];
@@ -194,14 +95,15 @@ bool OpenJpegBuffer(wchar_t* filename, float* BufferFloat)
         return false;
     }
 
+    const Sint64 headerSize = copies.front().encoding == Render::Textures::TextureEncoding::MuJpeg ? 24 : 0;
     const auto fileSize = SDL_GetIOSize(compressedFile.get());
-    if (fileSize < 24)
+    if (fileSize <= headerSize)
     {
         return false;
     }
 
-    SDL_SeekIO(compressedFile.get(), 24, SDL_IO_SEEK_SET);
-    const auto jpegSize = fileSize - 24;
+    SDL_SeekIO(compressedFile.get(), headerSize, SDL_IO_SEEK_SET);
+    const auto jpegSize = fileSize - headerSize;
     std::vector<unsigned char> jpegBuf(static_cast<size_t>(jpegSize));
     const bool complete = DataFileIO::ReadExact(compressedFile.get(), jpegBuf.data(), jpegBuf.size());
     if (!complete)

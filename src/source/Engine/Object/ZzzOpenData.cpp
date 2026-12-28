@@ -67,6 +67,7 @@
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Audio/SoundNumbers.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/LookDrawing.h"
@@ -128,7 +129,8 @@ void OpenPlayers()
     for (int i = 0; i < 1; i++)
         gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
 
-    Models[MODEL_PLAYER].BoneHead = 20;
+    // The head the file names (attach.head), else the Biped's (Bip01 Head).
+    Models[MODEL_PLAYER].BoneHead = Models[MODEL_PLAYER].AttachmentOr("head", 20);
     Models[MODEL_PLAYER].BoneFoot[0] = 6;
     Models[MODEL_PLAYER].BoneFoot[1] = 13;
 
@@ -500,6 +502,10 @@ static void OpenEffectTypeData()
         return;
     }
     Render::Effects::BuildRegistry(g_EffectTypeCatalogue.GetCreateParams());
+    if (!Render::Effects::Systems::LoadGameSystems(errorMessage))
+    {
+        StopOnDataError("Effect system data error", errorMessage);
+    }
 }
 
 // Loads the item models (Data/Items/Models); without them no item could be

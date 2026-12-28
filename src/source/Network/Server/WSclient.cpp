@@ -153,6 +153,7 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
+#include "Render/Effects/Systems/GameSystems.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -4499,6 +4500,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         sc->SkillSuccess = (Success != 0);
         sc->Skill = MagicNumber;
+        Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, to);
     }
     switch (MagicNumber)
     {
@@ -5512,6 +5514,7 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->m_iFenrirSkillTarget = FindCharacterIndex(Key);
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
+    Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, nullptr);
 
     if (so->Type == MODEL_PLAYER)
     {
@@ -7504,7 +7507,7 @@ BOOL ReceiveTrade(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     auto Data = (LPPCHATING)ReceiveBuffer;
     wchar_t requester[MAX_USERNAME_SIZE + 1]{};
-    CMultiLanguage::ConvertFromUtf8(requester, Data->ID);
+    CMultiLanguage::ConvertFromUtf8(requester, Data->ID, MAX_USERNAME_SIZE);
     const bool asked = UI::Trade::RequestReceived(requester);
     App::Control::Events::RecordTradeRequested(Data->ID, asked);
 

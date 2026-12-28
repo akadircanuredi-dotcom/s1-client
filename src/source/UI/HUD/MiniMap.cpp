@@ -21,6 +21,7 @@
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "Render/Sprites/TextureDecode.h"
 #include "UI/HUD/MiniMapLayout.h"
 #include "UI/HUD/VeyloraMiniMapSpots.h" // [VEYLORA-CUSTOM]
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -544,8 +545,9 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
 {
     wchar_t Fname[300];
     int i = 0;
-    mu_swprintf(Fname, L"Data\\%ls\\mini_map.ozt", Filename);
-    if (Content::Probe(Fname) != Content::Found::File)
+    // The texture the document asks for (a .tga name: mini_map.png or mini_map.OZT, Render/Textures/TextureForms.h).
+    mu_swprintf(Fname, L"Data\\%ls\\mini_map.tga", Filename);
+    if (!Render::Sprites::TextureFileExists(Fname))
     {
         m_bSuccess = false;
         m_WorldName.clear();
