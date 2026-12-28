@@ -37,8 +37,8 @@
 		<div class="vip-row">
 			<span class="c-feat">{{row_exp}}</span>
 			<span class="c-tier" data-class-active="is_free">+0%</span>
-			<span class="c-tier silver-col" data-class-active="is_silver">+20%</span>
-			<span class="c-tier gold-col" data-class-active="is_gold">+40%</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">+10%</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">+20%</span>
 		</div>
 		<div class="vip-row">
 			<span class="c-feat">{{row_chaos}}</span>
