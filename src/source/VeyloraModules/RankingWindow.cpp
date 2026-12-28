@@ -514,7 +514,7 @@ void CRankingWindow::RebuildModel()
     for (int i = 0; i < static_cast<int>(m_entries.size()); ++i)
     {
         const auto& e = m_entries[i];
-        char rankBuf[8]{};
+        char rankBuf[16]{};
         char scoreBuf[16]{};
         char subBuf[16]{};
         std::snprintf(rankBuf, sizeof(rankBuf), "%02d", i + 1);

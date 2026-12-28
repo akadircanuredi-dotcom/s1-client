@@ -77,6 +77,9 @@ bool IsMount(ITEM* pItem)
         || pItem->Type == ITEM_HORN_OF_DINORANT
         || GameLogic::Items::IsDarkLordPet(pItem)
         || pItem->Type == ITEM_HORN_OF_FENRIR
+        // [VEYLORA-CUSTOM START: Recognize custom mounts (Ghost Horse, Shining Tail) so unequipping calls DeleteMount]
+        || VeyloraModules::CustomItems::IsCustomMountItem(pItem->Type)
+        // [VEYLORA-CUSTOM END]
         )
     {
         return true;

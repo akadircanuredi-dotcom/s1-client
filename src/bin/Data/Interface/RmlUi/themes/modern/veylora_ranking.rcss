@@ -9,7 +9,7 @@ width: 480dp;
 	font-size: calc(9.5dp * var(--text-scale, 1));
 	color: token(text-primary);
 }
-.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent { display: none; }
+.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent, #window_shell_header, .modern-header-rail, #window_shell_footer { display: none; }
 #frame_fill {
 	position: absolute;
 	left: -8dp; top: 0; right: -8dp; bottom: -10dp;
@@ -67,9 +67,9 @@ width: 480dp;
 	background-color: rgba(10, 10, 14, 195); border-top: 1dp #6e5832;
 	text-align: center; pointer-events: none;
 }
-#sel_name { color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
-#sel_class { color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
-#sel_stats { color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#sel_name { display: block; color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
+#sel_class { display: block; color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#sel_stats { display: block; color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
 #rank_table_wrap {
 	position: absolute; left: 154dp; right: 0; top: 0; bottom: 0;
 	background-color: rgba(12, 14, 18, 200); border: 1dp #6e5832;

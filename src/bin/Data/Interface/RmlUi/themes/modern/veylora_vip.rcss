@@ -6,7 +6,7 @@ width: 390dp; height: 274dp;
 	font-size: calc(9.5dp * var(--text-scale, 1));
 	color: token(text-primary);
 }
-.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent { display: none; }
+.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent, #window_shell_header, .modern-header-rail, #window_shell_footer { display: none; }
 #frame_fill {
 	position: absolute; left: -8dp; top: 0; right: -8dp; bottom: -10dp;
 	background-color: rgba(15, 17, 22, 236); border: 2dp #8a6d3b; border-radius: 4dp;

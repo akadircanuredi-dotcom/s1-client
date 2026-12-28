@@ -41,9 +41,9 @@ width: 480dp;
 #photo_image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #photo_help { display: none; }
 #selected_card { position: absolute; left: 0; right: 0; bottom: 0; padding: 4dp 6dp; background-color: rgba(10, 10, 14, 195); border-top: 1dp #6e5832; text-align: center; pointer-events: none; }
-#sel_name { color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
-#sel_class { color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
-#sel_stats { color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#sel_name { display: block; color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
+#sel_class { display: block; color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#sel_stats { display: block; color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
 #rank_table_wrap { position: absolute; left: 154dp; right: 0; top: 0; bottom: 0; background-color: rgba(12, 14, 18, 200); border: 1dp #6e5832; }
 #rank_table_wrap.full { left: 0; }
 #rank_cols { height: 20dp; line-height: 20dp; padding: 0 6dp; background-color: #241d15; border-bottom: 1dp #8a6d3b; color: #f0cf80; font-weight: bold; display: flex; }
