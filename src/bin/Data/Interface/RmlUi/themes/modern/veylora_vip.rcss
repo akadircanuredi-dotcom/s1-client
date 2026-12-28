@@ -1,0 +1,76 @@
+/* [VEYLORA-CUSTOM] Modern theme styling for VeyloraModules::CVipInfoWindow. */
+#panel {
+	transform: none; width: 390dp; height: 266dp;
+	background-color: transparent; decorator: none; border-width: 0;
+	font-family: "token(font-body)";
+	font-size: calc(9.5dp * var(--text-scale, 1));
+	color: token(text-primary);
+}
+.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent { display: none; }
+#frame_fill {
+	position: absolute; left: -8dp; top: 0; right: -8dp; bottom: -10dp;
+	background-color: rgba(15, 17, 22, 236); border: 2dp #8a6d3b; border-radius: 4dp;
+}
+#drag_strip { position: absolute; left: 0; right: 48dp; top: 0; height: 24dp; pointer-events: auto; cursor: move; }
+.window-shell-content, .window-shell-content.has-title {
+	left: 8dp; right: 8dp; top: 6dp; bottom: 8dp;
+	padding: 0; display: block; pointer-events: none;
+	background-color: transparent; border-width: 0;
+}
+#window_controls { position: absolute; right: 0; top: 2dp; z-index: 10; pointer-events: auto; }
+#window_controls button {
+	display: inline-block; width: 18dp; height: 18dp; margin-left: 3dp;
+	background-color: #2b2218; border: 1dp #8a6d3b; color: #f0d7a0; cursor: pointer;
+}
+#window_controls button:hover { background-color: #5c1f1a; color: #fff; }
+#vip_header {
+	position: absolute; left: 0; right: 48dp; top: 2dp; height: 22dp;
+	border-bottom: 1dp #8a6d3b; pointer-events: none;
+}
+#vip_title { font-weight: bold; color: #e8c468; font-size: calc(11dp * var(--text-scale, 1)); }
+#vip_status_card {
+	position: absolute; left: 0; right: 0; top: 30dp; height: 48dp;
+	background-color: rgba(24, 28, 36, 215); border: 1dp #5c4b34; border-radius: 3dp;
+	padding: 6dp 10dp; pointer-events: auto;
+}
+#vip_status_card.silver { border-color: #9bb4cf; background-color: rgba(28, 38, 52, 220); }
+#vip_status_card.gold { border-color: #e8b948; background-color: rgba(48, 36, 16, 225); }
+#vip_badge_row { display: flex; align-items: center; gap: 8dp; margin-bottom: 4dp; }
+.vip-tier-pill {
+	padding: 1dp 6dp; border-radius: 2dp; font-weight: bold;
+	background-color: #3a3f4a; color: #d8dce4; border: 1dp #5d6473;
+}
+.vip-tier-pill.silver { background-color: #35506d; color: #e4f1ff; border-color: #9bb4cf; }
+.vip-tier-pill.gold { background-color: #705012; color: #ffe99e; border-color: #f0c451; }
+#vip_status_text { color: #d8dce4; font-weight: bold; }
+#vip_loading_dot { color: #ffd479; font-weight: bold; }
+#vip_time_row { display: flex; justify-content: space-between; align-items: center; }
+#vip_time_label { color: #aeb6c4; }
+#vip_time_value { color: #ffe49c; font-weight: bold; font-size: calc(10.5dp * var(--text-scale, 1)); }
+#vip_table {
+	position: absolute; left: 0; right: 0; top: 86dp; bottom: 50dp;
+	background-color: rgba(10, 12, 16, 195); border: 1dp #5c4b34; pointer-events: auto;
+}
+.vip-row {
+	display: flex; align-items: center; height: 22dp; padding: 0 6dp;
+	border-bottom: 1dp rgba(255, 255, 255, 14);
+}
+.vip-row.vip-head {
+	background-color: rgba(40, 32, 20, 210); border-bottom: 1dp #8a6d3b;
+	font-weight: bold; color: #e8c468;
+}
+.c-feat { flex: 1.5; color: #e0e4ec; }
+.c-tier { flex: 0.7; text-align: center; color: #b8c0cc; }
+.c-tier.silver-col { color: #b8d8f8; }
+.c-tier.gold-col { color: #f6d57a; }
+.c-tier.active { background-color: rgba(232, 185, 72, 42); color: #ffffff; font-weight: bold; border-radius: 2dp; }
+#vip_footer {
+	position: absolute; left: 0; right: 0; bottom: 0; height: 42dp;
+	text-align: center; pointer-events: auto;
+}
+#vip_note { color: #a9b2c2; font-size: calc(8.5dp * var(--text-scale, 1)); margin-bottom: 5dp; }
+#btn_close_ok {
+	width: 92dp; height: 20dp; background-color: #3a2b1c;
+	border: 1dp #8a6d3b; color: #ffe7b0; cursor: pointer; font-weight: bold;
+}
+#btn_close_ok:hover { background-color: #6b2419; color: #ffffff; }

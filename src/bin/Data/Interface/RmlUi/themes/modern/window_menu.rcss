@@ -10,10 +10,10 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking & Commands rows] */
-	top: 222px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking, Commands & VIP Info rows] */
+	top: 202px;
 	width: 112px;
-	height: 186px;
+	height: 206px;
 	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	background-color: token(surface-panel);

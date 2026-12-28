@@ -92,6 +92,7 @@
 #include "UI/Dialogs/JewelBankWindow.h"
 #include "VeyloraModules/CommandListWindow.h"
 #include "VeyloraModules/RankingWindow.h"
+#include "VeyloraModules/VipInfoWindow.h"
 // [VEYLORA-CUSTOM END]
 
 namespace mu::ui::window
@@ -202,9 +203,10 @@ private:
     CHelpWindow* m_pNewHelpWindow;
     CChatCommandWindow* m_pNewChatCommandWindow;
     CJewelBankWindow* m_pNewJewelBankWindow;
-    // [VEYLORA-CUSTOM START: Veylora modular Ranking & Command Guide windows]
+    // [VEYLORA-CUSTOM START: Veylora modular Ranking, Command Guide & VIP Info windows]
     VeyloraModules::CRankingWindow* m_pVeyloraRankingWindow;
     VeyloraModules::CCommandListWindow* m_pVeyloraCommandListWindow;
+    VeyloraModules::CVipInfoWindow* m_pVeyloraVipInfoWindow;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* m_pNewItemExplanationWindow;
     CSetItemExplanation* m_pNewSetItemExplanation;
@@ -294,9 +296,10 @@ public:
     CHelpWindow* GetUI_NewHelpWindow() const;
     CChatCommandWindow* GetUI_NewChatCommandWindow() const;
     CJewelBankWindow* GetUI_NewJewelBankWindow() const;
-    // [VEYLORA-CUSTOM START: Veylora modular Ranking & Command Guide getters]
+    // [VEYLORA-CUSTOM START: Veylora modular Ranking, Command Guide & VIP Info getters]
     VeyloraModules::CRankingWindow* GetUI_VeyloraRankingWindow() const;
     VeyloraModules::CCommandListWindow* GetUI_VeyloraCommandListWindow() const;
+    VeyloraModules::CVipInfoWindow* GetUI_VeyloraVipInfoWindow() const;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
     CSetItemExplanation* GetUI_NewSetItemExplanation() const;
@@ -390,6 +393,7 @@ public:
 #define g_pJewelBankWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewJewelBankWindow()
 #define g_pVeyloraRankingWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraRankingWindow()
 #define g_pVeyloraCommandListWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraCommandListWindow()
+#define g_pVeyloraVipInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraVipInfoWindow()
 // [VEYLORA-CUSTOM END]
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu mu::ui::window::CSystem::GetInstance()->GetUI_NewWindowMenu()

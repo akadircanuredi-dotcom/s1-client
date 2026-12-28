@@ -27,9 +27,10 @@ public:
         MENU_MOVE,
         MENU_MINIMAP,
         MENU_GENS,
-        // [VEYLORA-CUSTOM START: Add Ranking (F7) and Command Guide to U menu]
+        // [VEYLORA-CUSTOM START: Add Ranking (F7), Command Guide and VIP Info to U menu]
         MENU_RANKING,
         MENU_COMMANDS,
+        MENU_VIP,
         // [VEYLORA-CUSTOM END]
         MENU_MAX_INDEX,
     };

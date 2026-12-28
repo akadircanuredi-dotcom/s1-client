@@ -1,0 +1,67 @@
+<rml>
+<head>
+	<title>VIP Info</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="veylora_vip.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- [VEYLORA-CUSTOM] 6-language in-game VIP Status & Remaining Time window (VeyloraModules::CVipInfoWindow, U Menu). -->
+<body template="window_shell" data-model="veylora_vip">
+	<div id="frame_fill"></div>
+	<div id="drag_strip"></div>
+	<div id="window_controls">
+		<button id="btn_refresh" data-event-click="vip_refresh()">R</button>
+		<button id="btn_close_x" data-event-click="vip_close()">x</button>
+	</div>
+	<div id="vip_header">
+		<span id="vip_title">{{title}}</span>
+	</div>
+	<div id="vip_status_card" data-class-silver="is_silver" data-class-gold="is_gold">
+		<div id="vip_badge_row">
+			<span class="vip-tier-pill" data-class-free="is_free" data-class-silver="is_silver" data-class-gold="is_gold">{{tier_name}}</span>
+			<span id="vip_status_text">{{status_text}}</span>
+			<span id="vip_loading_dot" data-class-hidden="!loading">...</span>
+		</div>
+		<div id="vip_time_row">
+			<span id="vip_time_label">{{time_label}}:</span>
+			<span id="vip_time_value">{{time_value}}</span>
+		</div>
+	</div>
+	<div id="vip_table">
+		<div class="vip-row vip-head">
+			<span class="c-feat">{{col_feature}}</span>
+			<span class="c-tier" data-class-active="is_free">FREE</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">SILVER</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">GOLD</span>
+		</div>
+		<div class="vip-row">
+			<span class="c-feat">{{row_exp}}</span>
+			<span class="c-tier" data-class-active="is_free">+0%</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">+20%</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">+40%</span>
+		</div>
+		<div class="vip-row">
+			<span class="c-feat">{{row_chaos}}</span>
+			<span class="c-tier" data-class-active="is_free">+0%</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">+5%</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">+10%</span>
+		</div>
+		<div class="vip-row">
+			<span class="c-feat">{{row_ware}}</span>
+			<span class="c-tier" data-class-active="is_free">1-2</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">1-4</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">1-6</span>
+		</div>
+		<div class="vip-row">
+			<span class="c-feat">{{row_bank}}</span>
+			<span class="c-tier" data-class-active="is_free">1</span>
+			<span class="c-tier silver-col" data-class-active="is_silver">1-2</span>
+			<span class="c-tier gold-col" data-class-active="is_gold">1-3</span>
+		</div>
+	</div>
+	<div id="vip_footer">
+		<div id="vip_note">{{footer_note}}</div>
+		<button id="btn_close_ok" data-event-click="vip_close()">{{close_label}}</button>
+	</div>
+</body>
+</rml>

@@ -134,9 +134,10 @@ enum INTERFACE_LIST
     // [VEYLORA-CUSTOM START: Veylora modification]
     // CJewelBankWindow (UI/Dialogs/JewelBankWindow.h) -- Jewels Bank docked left of Inventory (J).
     INTERFACE_JEWEL_BANK,
-    // VeyloraModules::CRankingWindow (3D Ranking, U Menu / F7) and CCommandListWindow (U Menu).
+    // VeyloraModules::CRankingWindow (3D Ranking, U Menu / F7), CCommandListWindow (U Menu), CVipInfoWindow (U Menu).
     INTERFACE_VEYLORA_RANKING,
     INTERFACE_VEYLORA_COMMANDS,
+    INTERFACE_VEYLORA_VIP,
     // [VEYLORA-CUSTOM END]
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,

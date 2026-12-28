@@ -27,10 +27,11 @@ const wchar_t* const* const kMenuLabels[] = {
     &I18N::Game::SystemEsc, &I18N::Game::HelpF1, &I18N::Game::GuildG,
     &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB,
 };
-// [VEYLORA-CUSTOM START: Custom labels for MENU_RANKING and MENU_COMMANDS in U menu]
+// [VEYLORA-CUSTOM START: Custom labels for MENU_RANKING, MENU_COMMANDS, and MENU_VIP in U menu]
 const wchar_t* const kCustomMenuLabels[] = {
     L"Ranking (F7)",
     L"Commands",
+    L"VIP Info",
 };
 static_assert(std::size(kMenuLabels) + std::size(kCustomMenuLabels) == CWindowMenu::MENU_MAX_INDEX,
               "one label per menu row");
@@ -177,6 +178,10 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
     case MENU_COMMANDS:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_COMMANDS);
+        break;
+    case MENU_VIP:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_VIP);
         break;
     // [VEYLORA-CUSTOM END]
     default:

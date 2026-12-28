@@ -105,6 +105,7 @@
 #include "VeyloraModules/InvasionTrackerHud.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/CustomItems.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/RankingWindow.h" // [VEYLORA-CUSTOM]
+#include "VeyloraModules/VipInfoWindow.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
@@ -15379,7 +15380,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         // Received mu helper config from server
         ReceiveMuHelperConfigurationData(received_span);
         break;
-    // [VEYLORA-CUSTOM START: Handle VeyloraGuard 0xFA signature/nonce packets and 0xFA 0x11 Ranking]
+    // [VEYLORA-CUSTOM START: Handle VeyloraGuard 0xFA signature/nonce, 0xFA 0x11 Ranking, and 0xFA 0x13 VIP Info]
     case 0xFA:
         if (ReceiveBuffer[0] == 0xC2 && Size >= 8 && ReceiveBuffer[4] == 0x11)
         {
@@ -15388,6 +15389,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         else if (ReceiveBuffer[0] == 0xC2)
         {
             VeyloraGuard::OnServerSignaturePacket(ReceiveBuffer, Size);
+        }
+        else if (ReceiveBuffer[0] == 0xC1 && Size >= 16 && ReceiveBuffer[3] == 0x13)
+        {
+            VeyloraModules::OnVipInfoPacket(ReceiveBuffer, Size);
         }
         else
         {
