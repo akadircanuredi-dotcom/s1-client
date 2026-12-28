@@ -119,6 +119,7 @@
 					<div id="box_x_defend" class="mh-box mhc-group mhc-defend"><div class="b b-fill"></div>
 						<div class="mhc-content">
 							<div id="cb_auto_defend" class="mh-check"><div class="checkbox-box modern-checkbox-px" data-class-checked="checks.auto_defend" data-event-click="muhelper_toggle('auto_defend')"></div><span class="mh-text checkbox-label">{{labels.auto_defend}}</span></div>
+							<div id="cb_follow_party" class="mh-check"><div class="checkbox-box modern-checkbox-px" data-class-checked="checks.follow_party" data-event-click="muhelper_toggle('follow_party')"></div><span class="mh-text checkbox-label">{{labels.follow_party}}</span></div>
 						</div>
 					</div>
 					</div>

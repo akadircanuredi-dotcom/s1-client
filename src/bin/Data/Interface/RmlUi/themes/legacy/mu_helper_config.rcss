@@ -108,6 +108,7 @@
 #cb_auto_friend { left: 18px; top: 80px; }
 #cb_auto_guild  { left: 18px; top: 97px; }
 #cb_auto_defend { left: 18px; top: 125px; }
+#cb_follow_party { left: 18px; top: 142px; }
 
 /* --- Extension note (second and third tabs) ----------------------------------------------------- */
 #box_extension  { left: 12px; top: 340px; width: 165px; height: 46px; }
@@ -146,7 +147,7 @@
 #cb_potion .checkbox-label, #cb_auto_heal .checkbox-label, #cb_drain_life .checkbox-label { width: calc(37px * var(--root-scale)); }
 #cb_long_distance .checkbox-label, #cb_use_pet .checkbox-label, #cb_fallback .checkbox-label,
 #cb_buff_duration .checkbox-label, #cb_auto_friend .checkbox-label, #cb_auto_guild .checkbox-label,
-#cb_auto_defend .checkbox-label { width: calc(137px * var(--root-scale)); }
+#cb_auto_defend .checkbox-label, #cb_follow_party .checkbox-label { width: calc(137px * var(--root-scale)); }
 #cb_orig_position .checkbox-label, #cb_repair .checkbox-label { width: calc(76px * var(--root-scale)); }
 #distance_label, #cb_skill2_delay .checkbox-label, #cb_skill3_delay .checkbox-label { width: calc(30px * var(--root-scale)); }
 #distance_unit, #skill2_unit, #skill3_unit { width: calc(12px * var(--root-scale)); }

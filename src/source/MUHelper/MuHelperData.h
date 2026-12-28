@@ -107,6 +107,7 @@ typedef struct _PetAttackConfig
     bool bAutoAcceptFriend = false;
     bool bAutoAcceptGuild = false;
     bool bFallbackBasicAttack = true;
+    bool bFollowPartyMember = false;
 
     // The bytes of the saved data which this client does not use. A server
     // or another client may keep settings there, so they are saved back as

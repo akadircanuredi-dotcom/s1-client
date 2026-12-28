@@ -43,7 +43,7 @@ namespace mu::ui::window
         bool repair = false, pickAll = false, pickSelected = false;
         bool pickJewel = false, pickAncient = false, pickZen = false, pickExcellent = false, pickExtra = false;
         bool pickSocket = false;
-        bool autoFriend = false, autoGuild = false, autoDefend = false;
+        bool autoFriend = false, autoGuild = false, autoDefend = false, followParty = false;
 
         bool operator==(const MuHelperConfigChecks&) const = default;
     };
@@ -73,7 +73,7 @@ namespace mu::ui::window
         Rml::String usePet, party, autoHeal, drainLife, ravenCease, ravenAuto, ravenTogether;
         Rml::String repair, pickAll, pickSelected, pickJewel, pickAncient, pickZen, pickExcellent, pickExtra,
             pickSocket, pickSocketHint;
-        Rml::String autoFriend, autoGuild, autoDefend;
+        Rml::String autoFriend, autoGuild, autoDefend, followParty;
         Rml::String setting, add, remove, save, init, closeTip;
     };
 

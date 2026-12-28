@@ -1072,6 +1072,26 @@ int CMuHelper::SimulateBasicAttack(int iTarget)
 
 int CMuHelper::Regroup()
 {
+    // clang-format off
+    if (m_config.bFollowPartyMember && PartyNumber > 1 && g_pPartyManager != nullptr)
+    {
+        CHARACTER* pLeader = g_pPartyManager->GetPartyMemberChar(&Party[0]);
+        if (pLeader != nullptr && pLeader != Hero && pLeader->Object.Live)
+        {
+            const int iLeaderDist = ComputeDistanceFromTarget(pLeader);
+            if (iLeaderDist > 3 && iLeaderDist <= 20)
+            {
+                using GameLogic::Automation::MoveResult;
+                const MoveResult result = GameLogic::Automation::WalkTo(pLeader->PositionX, pLeader->PositionY);
+                if (result == MoveResult::Walking)
+                    return 0;
+            }
+            if (!m_config.bReturnToOriginalPosition)
+                return 1;
+        }
+    }
+    // clang-format on
+
     if (!m_config.bReturnToOriginalPosition)
     {
         return 1;

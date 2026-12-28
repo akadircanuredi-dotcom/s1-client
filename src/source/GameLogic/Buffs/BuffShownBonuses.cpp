@@ -12,7 +12,9 @@ ShownBuffBonuses GetShownBuffBonuses(const Buff& buffs)
 {
     ShownBuffBonuses bonuses;
     bonuses.damage = SumPowerUps(buffs, "greaterDamageBonus");
-    bonuses.defense = SumPowerUps(buffs, "defenseFinal") * ShownDefensePerFinalDefense;
+    // clang-format off
+    bonuses.defense = (SumPowerUps(buffs, "defenseFinal") + SumPowerUps(buffs, "greaterDefenseBonus")) * ShownDefensePerFinalDefense;
+    // clang-format on
     return bonuses;
 }
 
