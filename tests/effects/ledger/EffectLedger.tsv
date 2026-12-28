@@ -2586,7 +2586,7 @@ spawn	GameLogic/Events/w_CursedTemple.cpp	CursedTemple::UpdateObjectEffects	WD_4
 spawn	GameLogic/Events/w_CursedTemple.cpp	CursedTemple::UpdateObjectEffects	WD_45CURSEDTEMPLE_LV1|WD_45CURSEDTEMPLE_LV2|WD_45CURSEDTEMPLE_LV3|WD_45CURSEDTEMPLE_LV4|WD_45CURSEDTEMPLE_LV5|WD_45CURSEDTEMPLE_LV6/78	CreateParticleFpsChecked(BITMAP_SMOKE)	1	native
 spawn	GameLogic/Events/w_CursedTemple.cpp	CursedTemple::UpdateObjectEffects	WD_45CURSEDTEMPLE_LV1|WD_45CURSEDTEMPLE_LV2|WD_45CURSEDTEMPLE_LV3|WD_45CURSEDTEMPLE_LV4|WD_45CURSEDTEMPLE_LV5|WD_45CURSEDTEMPLE_LV6/78	CreateParticleFpsChecked(BITMAP_WATERFALL_3 + (Random::Rand() % 2))	1	native
 spawn	GameLogic/Events/w_CursedTemple.cpp	CursedTemple::UpdateObjectEffects	WD_45CURSEDTEMPLE_LV1|WD_45CURSEDTEMPLE_LV2|WD_45CURSEDTEMPLE_LV3|WD_45CURSEDTEMPLE_LV4|WD_45CURSEDTEMPLE_LV5|WD_45CURSEDTEMPLE_LV6/79	CreateParticle(BITMAP_CLOUD)	1	native
-spawn	GameLogic/Monsters/UnknownMonsters.cpp	ShowArrivalCircle	-	CreateEffect(MODEL_MAGIC_CIRCLE1)	1	native
+spawn	GameLogic/Monsters/UnknownMonsters.cpp	ShowArrivalCircle	-	CreateEffect(MODEL_MAGIC_CIRCLE1)	1	removed:standIn-not-enabled
 spawn	GameLogic/Monsters/UnknownMonsters.cpp	ShowGlow	-	CreateSprite(BITMAP_LIGHT)	1	native
 spawn	GameLogic/Monsters/UnknownMonsters.cpp	ShowMarks	-	CreateSprite(static_cast<int>(*texture))	1	native
 spawn	GameLogic/Pets/CSPetSystem.cpp	CSPetDarkSpirit::AttackEffect	PET_ATTACK	CreateEffect(MODEL_AIR_FORCE)	1	native
