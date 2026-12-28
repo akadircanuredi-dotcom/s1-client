@@ -12,6 +12,7 @@ ShownBuffBonuses GetShownBuffBonuses(const Buff& buffs)
 {
     ShownBuffBonuses bonuses;
     bonuses.damage = SumPowerUps(buffs, "greaterDamageBonus");
+    // [VEYLORA-CUSTOM: Include Greater Defense buff bonus in C-panel Defense]
     // clang-format off
     bonuses.defense = (SumPowerUps(buffs, "defenseFinal") + SumPowerUps(buffs, "greaterDefenseBonus")) * ShownDefensePerFinalDefense;
     // clang-format on

@@ -22,7 +22,7 @@
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/HUD/MiniMapLayout.h"
-#include "UI/HUD/VeyloraMiniMapSpots.h"
+#include "UI/HUD/VeyloraMiniMapSpots.h" // [VEYLORA-CUSTOM]
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -315,9 +315,11 @@ void mu::ui::window::CMiniMap::Release()
     }
 
     m_RmlView.Release();
+    // [VEYLORA-CUSTOM START: Release Veylora HUD modules]
     m_RadarMiniMap.Release();
     m_EventScheduleHud.Release();
     m_InvasionTrackerHud.Release();
+    // [VEYLORA-CUSTOM END]
 }
 
 void mu::ui::window::CMiniMap::SetBtnPos(int Num, float x, float y, float nx, float ny)
@@ -383,6 +385,7 @@ void mu::ui::window::CMiniMap::HandleNavigatorClick()
     NavigateToTile(tx, ty);
 }
 
+// [VEYLORA-CUSTOM: Shared tile navigation helper for RadarMiniMap]
 void mu::ui::window::CMiniMap::NavigateToTile(int tx, int ty)
 {
     if (Hero == nullptr || Hero->Dead > 0)
@@ -520,11 +523,13 @@ bool mu::ui::window::CMiniMap::Update()
 
     UpdateNavigator();
     SyncRmlModel();
+    // [VEYLORA-CUSTOM START: Update Veylora HUD modules (Radar, Event Timer, Boss Tracker)]
     m_RadarMiniMap.Update({IsVisible(), m_bSuccess, m_WorldName.c_str(), m_Mini_Map_Data, MAX_MINI_MAP_DATA,
                            m_navActive, m_navWorld, m_navTargetX, m_navTargetY, &m_navWaypoints, m_navWaypointIdx,
                            [this](int tx, int ty) { NavigateToTile(tx, ty); }, [this] { ClearNavigator(); }});
     m_EventScheduleHud.Update(IsVisible());
     m_InvasionTrackerHud.Update(IsVisible());
+    // [VEYLORA-CUSTOM END]
 
     if (m_PendingClose)
     {
@@ -631,7 +636,7 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
 
     auto marker = c.RegisterStruct<MiniMapMarkerEntry>();
     marker.RegisterMember("portal", &MiniMapMarkerEntry::portal);
-    marker.RegisterMember("spot", &MiniMapMarkerEntry::spot);
+    marker.RegisterMember("spot", &MiniMapMarkerEntry::spot); // [VEYLORA-CUSTOM: Red monster spot dot]
     marker.RegisterMember("size", &MiniMapMarkerEntry::size);
     marker.RegisterMember("transform", &MiniMapMarkerEntry::transform);
     c.RegisterArray<std::vector<MiniMapMarkerEntry>>();
@@ -857,6 +862,7 @@ void mu::ui::window::CMiniMap::SyncMap()
         markers.push_back({portal, size, MatrixText(UI::MiniMap::ElementToQuad(marker.quad, size, size)), false});
     }
 
+    // [VEYLORA-CUSTOM START: Append red monster spawn spot markers from VeyloraMiniMapSpots.h]
     // clang-format off
     constexpr float kSpotSize = 10.f;
     const int activeMap = static_cast<int>(gMapManager.WorldActive);
@@ -880,6 +886,7 @@ void mu::ui::window::CMiniMap::SyncMap()
     const bool same = model.markers.size() == markers.size() &&
                       std::equal(markers.begin(), markers.end(), model.markers.begin(), sameMarker);
     // clang-format on
+    // [VEYLORA-CUSTOM END]
     if (!same)
     {
         model.markers = std::move(markers);

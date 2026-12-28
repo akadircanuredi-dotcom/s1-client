@@ -615,6 +615,7 @@ bool CInventoryActionController::HandleInventoryRightClickActions(CInventoryCtrl
         }
     }
 
+    // [VEYLORA-CUSTOM: Disabled accidental right-click item drop]
     return false;
 }
 
@@ -924,7 +925,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if ((pItem->Type >= ITEM_RESET_FRUIT_STRENGTH && pItem->Type <= ITEM_RESET_FRUIT_ENERGY) ||
         (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD))
     {
-        int point[5] = {
+        int point[5] = { // [VEYLORA-CUSTOM: 32-bit safe stat fruit array]
             0,
         };
         point[0] = CharacterAttribute->Strength + CharacterAttribute->AddStrength;

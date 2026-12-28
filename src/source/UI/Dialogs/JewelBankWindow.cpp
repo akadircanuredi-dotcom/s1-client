@@ -525,6 +525,7 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     model.stepLabel = nextStepLabel;
     model.refreshLabel = "Sync";
     model.depositAllLabel = "Dep. All";
+    // [VEYLORA-CUSTOM: 3-page Jewel Bank sync & S1 filter]
     model.pageToggleLabel = m_page == 0 ? "Page 2 >" : (m_page == 1 ? "Page 3 >" : "< Page 1");
     model.autoDeposit = m_autoDeposit;
     model.autoDepositLabel = m_autoDeposit ? "Auto: ON" : "Auto: OFF";
@@ -544,6 +545,7 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
         {
             continue;
         }
+        // [VEYLORA-CUSTOM START: Hide non-S1 items from Jewel Bank]
         if (mu::kSeason1Mode)
         {
             const std::string_view key = def.key;
@@ -552,6 +554,7 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
                 continue;
             }
         }
+        // [VEYLORA-CUSTOM END]
         const int bal = m_balances[static_cast<size_t>(i)];
         nextRows.push_back({
             def.key,

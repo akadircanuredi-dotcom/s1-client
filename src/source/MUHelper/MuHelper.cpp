@@ -317,7 +317,7 @@ void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)
     }
 
     const int iDistance = ComputeDistanceFromTarget(pTarget);
-    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY}; // [VEYLORA-CUSTOM: Bug #31]
     const int iOriginDistance = ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY});
 
     if ((iDistance > m_iHuntingDistance || iOriginDistance > m_iHuntingDistance) &&
@@ -449,6 +449,7 @@ int CMuHelper::GetNearestTarget()
         }
 
         int iDistance = ComputeDistanceFromTarget(pTarget);
+        // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
         const POINT anchor =
             m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         if (iDistance <= iMinDistance &&
@@ -488,6 +489,7 @@ int CMuHelper::GetNearestAttackingTarget()
             continue;
         }
 
+        // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
         const POINT anchor =
             m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         if (ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) > m_iHuntingDistance)
@@ -541,7 +543,7 @@ bool CMuHelper::IsWithinHuntingRange(int iTargetId)
         return false;
     }
 
-    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
+    const POINT anchor = m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY}; // [VEYLORA-CUSTOM: Bug #31]
     return ComputeDistanceBetween(anchor, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
 }
 
@@ -1072,6 +1074,7 @@ int CMuHelper::SimulateBasicAttack(int iTarget)
 
 int CMuHelper::Regroup()
 {
+    // [VEYLORA-CUSTOM START: Follow Party Leader (Takumi parity) & return-to-origin handling]
     // clang-format off
     if (m_config.bFollowPartyMember && PartyNumber > 1 && g_pPartyManager != nullptr)
     {
@@ -1091,6 +1094,7 @@ int CMuHelper::Regroup()
         }
     }
     // clang-format on
+    // [VEYLORA-CUSTOM END]
 
     if (!m_config.bReturnToOriginalPosition)
     {
@@ -1217,6 +1221,7 @@ int CMuHelper::ObtainItem()
         }
         const int itemX = static_cast<int>(currentDrop.Object.Position[0] / TERRAIN_SCALE);
         const int itemY = static_cast<int>(currentDrop.Object.Position[1] / TERRAIN_SCALE);
+        // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
         const POINT anchor =
             m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         if (ComputeDistanceBetween(anchor, {itemX, itemY}) > m_iObtainingDistance)
@@ -1322,6 +1327,7 @@ int CMuHelper::SelectItemToObtain()
         int iItemX = (int)(Items[iItemId].Object.Position[0] / TERRAIN_SCALE);
         int iItemY = (int)(Items[iItemId].Object.Position[1] / TERRAIN_SCALE);
 
+        // [VEYLORA-CUSTOM: Bug #31 respect unchecked Original Position]
         const POINT anchor =
             m_config.bReturnToOriginalPosition ? m_posOriginal : POINT{Hero->PositionX, Hero->PositionY};
         int iDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, {iItemX, iItemY});

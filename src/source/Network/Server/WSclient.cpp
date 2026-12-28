@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
-#include "VeyloraGuard/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/UiExtension.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
@@ -102,7 +102,7 @@
 #include "UI/Inventory/ShopUpdates.h"
 #include "Guild/GuildUpdates.h"
 #include "UI/HUD/HudUpdates.h"
-#include "VeyloraModules/InvasionTrackerHud.h"
+#include "VeyloraModules/InvasionTrackerHud.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
@@ -460,7 +460,7 @@ BOOL CreateSocket(const wchar_t* IpAddr, unsigned short Port)
     g_ConsoleDebug->Write(MCD_NORMAL, L"[Connect to Server] ip address = %ls, port = %d", IpAddr, Port);
 
     s_connectAttempt = ConnectAttempt{IpAddr, Port};
-    VeyloraGuard::EnsureGuardKeyPushed();
+    VeyloraGuard::EnsureGuardKeyPushed(); // [VEYLORA-CUSTOM: Push VeyloraGuard session key before connect]
     SocketClient = new Connection(MU_C16(IpAddr), Port, IsGameServerPort(Port), &HandleIncomingPacket);
     // Only a connect that couldn't even start fails here; one the server refuses closes later (FinishFailedConnect).
     if (SocketClient->FailedToOpen())
@@ -476,7 +476,7 @@ BOOL CreateSocket(const wchar_t* IpAddr, unsigned short Port)
 
 std::unique_ptr<Connection> OpenConnectionForLater(const wchar_t* IpAddr, unsigned short Port)
 {
-    VeyloraGuard::EnsureGuardKeyPushed();
+    VeyloraGuard::EnsureGuardKeyPushed(); // [VEYLORA-CUSTOM: Push VeyloraGuard session key before connect]
     return std::make_unique<Connection>(MU_C16(IpAddr), Port, IsGameServerPort(Port), &HandleIncomingPacket,
                                         /*startReceiving=*/false);
 }
@@ -1893,7 +1893,7 @@ int CalcItemLength(std::span<const BYTE> ReceiveBuffer)
 
 BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
 {
-    ResetEquipmentItemLock();
+    ResetEquipmentItemLock(); // [VEYLORA-CUSTOM: Reset EquipmentItem lock on inventory sync]
     for (auto& i : CharacterMachine->Equipment)
     {
         i.Type = -1;
@@ -2242,11 +2242,13 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
         return;
     }
 
+    // [VEYLORA-CUSTOM START: Handle [INV_SYNC] boss/golden live tracker payload]
     if (wcsncmp(Text, L"[INV_SYNC]", 10) == 0)
     {
         VeyloraModules::HandleInvasionSyncNotice(Text);
         return;
     }
+    // [VEYLORA-CUSTOM END]
 
     // A system line also answers a refused item use. A filter hides the line, not that answer.
     if (Data->Result == 1 && CHARACTER_SCENE != SceneFlag)
@@ -6564,7 +6566,7 @@ void ReceiveTradeExit(const BYTE* ReceiveBuffer);
 
 BOOL ReceiveEquipmentItemExtended(std::span<const BYTE> ReceiveBuffer)
 {
-    ResetEquipmentItemLock();
+    ResetEquipmentItemLock(); // [VEYLORA-CUSTOM: Reset EquipmentItem lock on move response]
     auto Data = safe_cast<PHEADER_DEFAULT_SUBCODE_ITEM_EXTENDED>(ReceiveBuffer);
     if (Data == nullptr)
     {
@@ -15301,6 +15303,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         // Received mu helper config from server
         ReceiveMuHelperConfigurationData(received_span);
         break;
+    // [VEYLORA-CUSTOM START: Handle VeyloraGuard 0xFA signature/nonce packets]
     case 0xFA:
         if (ReceiveBuffer[0] == 0xC2)
         {
@@ -15311,6 +15314,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             VeyloraGuard::OnServerNoncePacket(ReceiveBuffer, Size);
         }
         break;
+    // [VEYLORA-CUSTOM END]
     default:
         break;
     }

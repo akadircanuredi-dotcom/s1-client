@@ -5,7 +5,7 @@
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
-#include "VeyloraGuard/VeyloraGuard.h"
+#include "VeyloraGuard/VeyloraGuard.h" // [VEYLORA-CUSTOM]
 #include "Core/Input/SyntheticInput.h"
 #include "Core/Platform/ErrorDialog.h"
 #include "Core/Platform/GameWindow.h"
@@ -2162,10 +2162,12 @@ static std::string RendererErrorMessage()
 // succeeds pushes how to undo it, so ShutdownClient undoes a failed startup and a normal quit the same way.
 bool StartClient(char* szCmdLine)
 {
+    // [VEYLORA-CUSTOM START: Require Veylora Launcher at startup]
     if (!VeyloraGuard::EnsureLaunchedViaLauncherEarly())
     {
         return false;
     }
+    // [VEYLORA-CUSTOM END]
 
     const std::string contentRoot = InitializeWorkingDirectoryAndLog();
     g_teardown.Push([] { mu::log::Shutdown(); });
@@ -2327,6 +2329,7 @@ bool StartClient(char* szCmdLine)
     const SDL_WindowFlags windowFlags =
         Core::Platform::BuildSDLWindowFlags(windowMode != WindowMode::Windowed, false) | SDL_WINDOW_HIDDEN;
 
+    // [VEYLORA-CUSTOM: Season 1 Classic window title]
     g_sdlWindow = SDL_CreateWindow("Veylora MU - Season 1 Classic | s1.veyloramu.com", static_cast<int>(WindowWidth),
                                    static_cast<int>(WindowHeight), windowFlags);
     if (!g_sdlWindow)

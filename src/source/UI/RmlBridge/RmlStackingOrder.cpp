@@ -105,14 +105,17 @@ constexpr DocumentPlacement Placements[] = {
     {"set_item_explanation.rml", 6.6f, MainScene},
     // CSlideWindow::GetLayerDepth() is 1.91 -- it sits under the windows, as the band did.
     {"slide_notice.rml", 1.91f, MainScene},
+    // [VEYLORA-CUSTOM START: Veylora HUD stacking layers behind windows]
     {"radar_minimap.rml", 1.1f, MainScene},
     {"event_schedule_hud.rml", 1.15f, MainScene},
     {"invasion_tracker_hud.rml", 1.16f, MainScene},
+    // [VEYLORA-CUSTOM END]
     {"mini_map.rml", 8.1f, MainScene},
     {"help_window.rml", 8.3f, MainScene},
     {"move_command.rml", 8.3f, MainScene},
     {"crywolf.rml", 10.0f, MainScene},
     // CInGameShop::GetLayerDepth(): the shop sits above crywolf and below kanturu_enter.
+    // [VEYLORA-CUSTOM: Raise X-Shop and buy dialogs above bottom HUD]
     {"in_game_shop.rml", 10.62f, MainScene},
     // The shop's own buy dialog, above the shop it opens from.
     {"igs_buy_package.rml", 10.64f, MainScene},

@@ -237,6 +237,7 @@ void CPartyListWindow::SyncRmlModel()
     if (!m_RmlView.Document())
         return;
 
+    // [VEYLORA-CUSTOM START: Hide party list while MU Helper window is open (Z)]
     bool helperOpen = false;
     if (g_pNewUISystem != nullptr)
     {
@@ -244,6 +245,7 @@ void CPartyListWindow::SyncRmlModel()
                      g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MUHELPER_EXT);
     }
     const bool visible = IsVisible() && PartyNumber > 0 && !helperOpen;
+    // [VEYLORA-CUSTOM END]
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
     if (!visible)
         return;
@@ -273,6 +275,7 @@ void CPartyListWindow::SyncCards()
         if (member.index >= 0 && member.index < MAX_CHARACTERS_CLIENT)
         {
             OBJECT* memberObject = &CharactersClient[member.index].Object;
+            // [VEYLORA-CUSTOM: Green Elf buff icon for both Greater Defense and Greater Damage]
             card.defenseBuff =
                 g_isCharacterBuff(memberObject, eBuff_Defense) || g_isCharacterBuff(memberObject, eBuff_Attack);
         }

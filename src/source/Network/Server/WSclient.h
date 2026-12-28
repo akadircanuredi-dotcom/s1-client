@@ -3681,8 +3681,8 @@ typedef struct
     BYTE bAutoAcceptFriend : 1;              // Index: 33 (bit 1)
     BYTE bAutoAcceptGuild : 1;               // Index: 33 (bit 2)
     BYTE bFallbackBasicAttack : 1;           // Index: 33 (bit 3)
-    BYTE bFollowPartyMember : 1;             // Index: 33 (bit 4)
-    BYTE : 3;                                // Unused bits of Index 33
+    BYTE bFollowPartyMember : 1;             // Index: 33 (bit 4) [VEYLORA-CUSTOM]
+    BYTE : 3;                                // Unused bits of Index 33 [VEYLORA-CUSTOM]
 
     BYTE PickSocketMinimum;                  // Index: 34 (0 = off, 1-5 = minimum socket count)
     BYTE _UnusedPadding[34];                 // Index: 35 (34 bytes remaining)

@@ -8,9 +8,11 @@
 #include "UI/HUD/MiniMapLayout.h"
 #include "UI/HUD/MiniMapRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+// [VEYLORA-CUSTOM START: Veylora HUD module headers]
 #include "VeyloraModules/EventScheduleHud.h"
 #include "VeyloraModules/InvasionTrackerHud.h"
 #include "VeyloraModules/RadarMiniMap.h"
+// [VEYLORA-CUSTOM END]
 
 #include <string>
 #include <utility>
@@ -62,7 +64,7 @@ private:
     void ClearNavigator();
     void AdjustZoom(float delta);
     void HandleNavigatorClick();
-    void NavigateToTile(int tx, int ty);
+    void NavigateToTile(int tx, int ty); // [VEYLORA-CUSTOM: Shared RadarMiniMap navigation]
 
     CManager* m_pNewUIMng;
     MINI_MAP m_Mini_Map_Data[MAX_MINI_MAP_DATA];
@@ -90,8 +92,10 @@ private:
     std::size_t m_navWaypointIdx = 0;
     // The screen the border tiles' matrices were built for (SyncScreen()).
     UI::MiniMap::Screen m_SideLinesScreen;
+    // [VEYLORA-CUSTOM START: Veylora HUD module instances]
     VeyloraModules::RadarMiniMap m_RadarMiniMap;
     VeyloraModules::EventScheduleHud m_EventScheduleHud;
     VeyloraModules::InvasionTrackerHud m_InvasionTrackerHud;
+    // [VEYLORA-CUSTOM END]
 };
 } // namespace mu::ui::window

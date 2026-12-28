@@ -1159,12 +1159,14 @@ bool SkillElf(CHARACTER* c, const ITEM* p)
             if (g_isCharacterBuff(o, eBuff_InfinityArrow))
                 iMana += CharacterMachine->InfinityArrowAdditionalMana;
 
+            // [VEYLORA-CUSTOM START: Drink Elf mana potion at <=35% or <=iMana+15 to prevent stall]
             // clang-format off
             const bool lowMana = CharacterAttribute->Mana <= (iMana + 15)
                 || (CharacterAttribute->ManaMax > 0
                     && (CharacterAttribute->Mana * 100 / CharacterAttribute->ManaMax) <= 35);
             // clang-format on
             if (lowMana)
+            // [VEYLORA-CUSTOM END]
             {
                 int Index = g_pMyInventory->FindManaItemIndex();
 

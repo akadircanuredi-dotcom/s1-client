@@ -688,10 +688,12 @@ void mu::ui::window::CChatInputBox::OpenningProcess()
 
 void mu::ui::window::CChatInputBox::ClosingProcess()
 {
+    // [VEYLORA-CUSTOM START: Keep chat log frame open in classic theme]
     if (UI::RmlBridge::GetActiveThemeName() != "classic")
     {
         m_pNewUIChatLogWnd->HideFrame();
     }
+    // [VEYLORA-CUSTOM END]
 
     m_bFocusPending = false;
     if (Rml::Element* field = GetField("chat_field")) field->Blur();

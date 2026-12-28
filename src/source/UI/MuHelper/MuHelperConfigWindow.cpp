@@ -307,7 +307,7 @@ void CMuHelperConfigWindow::OnToggle(const Rml::String& key)
         flip(c.bAutoAcceptGuild);
     else if (key == "auto_defend")
         flip(c.bUseSelfDefense);
-    else if (key == "follow_party")
+    else if (key == "follow_party") // [VEYLORA-CUSTOM]
         flip(c.bFollowPartyMember);
 }
 
@@ -622,7 +622,7 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     checks.RegisterMember("auto_friend", &MuHelperConfigChecks::autoFriend);
     checks.RegisterMember("auto_guild", &MuHelperConfigChecks::autoGuild);
     checks.RegisterMember("auto_defend", &MuHelperConfigChecks::autoDefend);
-    checks.RegisterMember("follow_party", &MuHelperConfigChecks::followParty);
+    checks.RegisterMember("follow_party", &MuHelperConfigChecks::followParty); // [VEYLORA-CUSTOM]
     c.Bind("checks", &model.checks);
 
     auto slots = c.RegisterStruct<MuHelperSlotIcons>();
@@ -688,7 +688,7 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     labels.RegisterMember("auto_friend", &MuHelperConfigLabels::autoFriend);
     labels.RegisterMember("auto_guild", &MuHelperConfigLabels::autoGuild);
     labels.RegisterMember("auto_defend", &MuHelperConfigLabels::autoDefend);
-    labels.RegisterMember("follow_party", &MuHelperConfigLabels::followParty);
+    labels.RegisterMember("follow_party", &MuHelperConfigLabels::followParty); // [VEYLORA-CUSTOM]
     labels.RegisterMember("setting", &MuHelperConfigLabels::setting);
     labels.RegisterMember("add", &MuHelperConfigLabels::add);
     labels.RegisterMember("remove", &MuHelperConfigLabels::remove);
@@ -790,7 +790,7 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     l.autoFriend = Narrow(I18N::Game::AutoAcceptFriend);
     l.autoGuild = Narrow(I18N::Game::AutoAcceptGuildMember);
     l.autoDefend = Narrow(I18N::Game::PVPCounterattack);
-    l.followParty = "Follow Party Leader";
+    l.followParty = "Follow Party Leader"; // [VEYLORA-CUSTOM]
     l.setting = Narrow(I18N::Game::Setting);
     l.add = Narrow(I18N::Game::Add);
     l.remove = Narrow(I18N::Game::Delete);
@@ -900,7 +900,7 @@ void CMuHelperConfigWindow::SyncRmlModel()
     checks.autoFriend = c.bAutoAcceptFriend;
     checks.autoGuild = c.bAutoAcceptGuild;
     checks.autoDefend = c.bUseSelfDefense;
-    checks.followParty = c.bFollowPartyMember;
+    checks.followParty = c.bFollowPartyMember; // [VEYLORA-CUSTOM]
     SyncField(m_RmlView.Binder(), &MuHelperConfigRmlModel::checks, "checks", checks);
 
     MuHelperSlotIcons slots;

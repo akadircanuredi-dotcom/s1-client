@@ -461,15 +461,15 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
     return true;
 }
 
-static std::chrono::steady_clock::time_point g_EquipmentItemLockSince{};
+static std::chrono::steady_clock::time_point g_EquipmentItemLockSince{}; // [VEYLORA-CUSTOM: Lock timeout]
 
 bool SendRequestEquipmentItem(STORAGE_TYPE iSrcType, int iSrcIndex, ITEM* pItem, STORAGE_TYPE iDstType, int iDstIndex)
 {
-    CheckEquipmentItemLockTimeout();
+    CheckEquipmentItemLockTimeout(); // [VEYLORA-CUSTOM: Prevent stuck EquipmentItem lock]
     if (EquipmentItem || NULL == pItem) return false;
 
     EquipmentItem = true;
-    g_EquipmentItemLockSince = std::chrono::steady_clock::now();
+    g_EquipmentItemLockSince = std::chrono::steady_clock::now(); // [VEYLORA-CUSTOM: Lock timeout start]
 
     BYTE splitType;
     if (pItem->option_380)
