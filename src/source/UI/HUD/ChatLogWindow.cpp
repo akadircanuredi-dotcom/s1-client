@@ -939,8 +939,10 @@ void mu::ui::window::CChatLogWindow::UpdatePointedLine()
         {
             const CMessageText* pMsg = (*pvecMsgs)[pointed];
             type_string whisperId = pMsg->GetID();
-            if (whisperId.empty() &&
+            // [VEYLORA-CUSTOM START: Parse real player name when OpenMU sends [POST] as sender ID]
+            if ((whisperId.empty() || whisperId == L"[POST]") &&
                 (pMsg->GetType() == TYPE_POST_MESSAGE || pMsg->GetType() == TYPE_POST_SELL_MESSAGE))
+            // [VEYLORA-CUSTOM END]
             {
                 const type_string& txt = pMsg->GetText();
                 size_t start = (txt.rfind(L"[POST] ", 0) == 0) ? 7 : 0;

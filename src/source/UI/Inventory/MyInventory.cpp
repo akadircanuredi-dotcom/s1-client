@@ -39,6 +39,10 @@ extern bool SelectFlag;
 #include "Character/CharacterManager.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
+// [VEYLORA-CUSTOM START: Custom mount spawn helpers]
+#include "Data/GameData/ItemData/ItemModelSlots.h"
+#include "VeyloraModules/CustomItems.h"
+// [VEYLORA-CUSTOM END]
 #include "Audio/DSPlaySound.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "UI/Scaling/UITransform.h"
@@ -707,6 +711,11 @@ bool CMyInventory::UpdateMouseEvent()
     if (true == InventoryProcess())
         return false;
 
+    // [VEYLORA-CUSTOM START: Consume clicks over the inventory panel before ground-drop/world dispatch]
+    if (WindowProcess())
+        return false;
+    // [VEYLORA-CUSTOM END]
+
     CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
     if (pPickedItem && IsPress(VK_LBUTTON)
         && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud()))
@@ -792,8 +801,8 @@ bool CMyInventory::UpdateMouseEvent()
         }
     }
 
-    if (WindowProcess())
-        return false;
+    // [VEYLORA-CUSTOM START: Moved WindowProcess() above ground-drop block]
+    // [VEYLORA-CUSTOM END]
 
     return true;
 }
@@ -1411,6 +1420,19 @@ void CMyInventory::CreatePetOrMount(ITEM* pItem)
     case ITEM_PET_SKELETON:
         ThePetProcess().CreatePet(pItem->Type, MODEL_PET_SKELETON, pHeroObject->Position, Hero);
         break;
+    // [VEYLORA-CUSTOM START: Spawn custom mounts (Ghost Horse, Shining Tail) when equipped]
+    default:
+        if (VeyloraModules::CustomItems::IsCustomMountItem(pItem->Type))
+        {
+            CreateMount(Data::Items::ToModelSlot(pItem->Type), pHeroObject->Position, pHeroObject);
+            if (!Hero->SafeZone)
+            {
+                CreateEffect(BITMAP_MAGIC + 1, pHeroObject->Position, pHeroObject->Angle, pHeroObject->Light, 1,
+                             pHeroObject);
+            }
+        }
+        break;
+    // [VEYLORA-CUSTOM END]
     }
 }
 
