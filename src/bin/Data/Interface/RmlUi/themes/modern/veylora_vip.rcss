@@ -1,6 +1,6 @@
 /* [VEYLORA-CUSTOM] Modern theme styling for VeyloraModules::CVipInfoWindow. */
 #panel {
-	transform: none; width: 390dp; height: 266dp;
+	transform: none; width: 390dp; height: 274dp;
 	background-color: transparent; decorator: none; border-width: 0;
 	font-family: "token(font-body)";
 	font-size: calc(9.5dp * var(--text-scale, 1));
@@ -31,6 +31,7 @@
 #vip_status_card {
 	position: absolute; left: 0; right: 0; top: 30dp; height: 48dp;
 	background-color: rgba(24, 28, 36, 215); border: 1dp #5c4b34; border-radius: 3dp;
+	box-sizing: border-box;
 	padding: 6dp 10dp; pointer-events: auto;
 }
 #vip_status_card.silver { border-color: #9bb4cf; background-color: rgba(28, 38, 52, 220); }

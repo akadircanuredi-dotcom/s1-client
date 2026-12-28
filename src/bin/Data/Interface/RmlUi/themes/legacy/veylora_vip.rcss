@@ -1,5 +1,5 @@
 /* [VEYLORA-CUSTOM] Legacy theme styling for VeyloraModules::CVipInfoWindow. */
-#panel { transform: none; width: 390dp; height: 266dp; background-color: transparent; decorator: none; border-width: 0; font-family: "token(font-body)"; font-size: calc(9.5dp * var(--text-scale, 1)); color: token(text-primary); }
+#panel { transform: none; width: 390dp; height: 274dp; background-color: transparent; decorator: none; border-width: 0; font-family: "token(font-body)"; font-size: calc(9.5dp * var(--text-scale, 1)); color: token(text-primary); }
 #frame_fill { position: absolute; left: -8dp; top: 0; right: -8dp; bottom: -10dp; background-color: rgba(15, 17, 22, 236); border: 2dp #8a6d3b; border-radius: 4dp; }
 #drag_strip { position: absolute; left: 0; right: 48dp; top: 0; height: 24dp; pointer-events: auto; cursor: move; }
 .window-shell-content, .window-shell-content.has-title { left: 8dp; right: 8dp; top: 6dp; bottom: 8dp; padding: 0; display: block; pointer-events: none; background-color: transparent; border-width: 0; }
@@ -7,7 +7,7 @@
 #window_controls button { display: inline-block; width: 18dp; height: 18dp; margin-left: 3dp; background-color: #2b2218; border: 1dp #8a6d3b; color: #f0d7a0; cursor: pointer; }
 #vip_header { position: absolute; left: 0; right: 48dp; top: 2dp; height: 22dp; border-bottom: 1dp #8a6d3b; pointer-events: none; }
 #vip_title { font-weight: bold; color: #e8c468; font-size: calc(11dp * var(--text-scale, 1)); }
-#vip_status_card { position: absolute; left: 0; right: 0; top: 30dp; height: 48dp; background-color: rgba(24, 28, 36, 215); border: 1dp #5c4b34; border-radius: 3dp; padding: 6dp 10dp; pointer-events: auto; }
+#vip_status_card { position: absolute; left: 0; right: 0; top: 30dp; height: 48dp; box-sizing: border-box; background-color: rgba(24, 28, 36, 215); border: 1dp #5c4b34; border-radius: 3dp; padding: 6dp 10dp; pointer-events: auto; }
 #vip_status_card.silver { border-color: #9bb4cf; background-color: rgba(28, 38, 52, 220); }
 #vip_status_card.gold { border-color: #e8b948; background-color: rgba(48, 36, 16, 225); }
 #vip_badge_row { display: flex; align-items: center; gap: 8dp; margin-bottom: 4dp; }
