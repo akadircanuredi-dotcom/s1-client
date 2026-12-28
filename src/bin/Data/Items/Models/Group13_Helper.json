@@ -5,36 +5,63 @@
     {
       "number": 0,
       "file": "Data/Player/Helper01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "fairy2"}
+      "effectValues": {
+        "glowMesh": "fairy2"
+      }
     },
     {
       "number": 1,
       "file": "Data/Player/Helper02.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       }
     },
     {
       "number": 2,
       "file": "Data/Player/Helper03.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       }
     },
     {
       "number": 3,
       "file": "Data/Player/Helper04.glb",
-      "textureFolders": ["Item", "Skill"],
+      "textureFolders": [
+        "Item",
+        "Skill"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [-90, -90, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          -90,
+          -90,
+          0
+        ]
       },
       "glow": {
         "level": 8
@@ -43,9 +70,16 @@
     {
       "number": 4,
       "file": "Data/Item/DarkHorseHorn.glb",
-      "textureFolders": ["Item", "Skill"],
+      "textureFolders": [
+        "Item",
+        "Skill"
+      ],
       "inventory": {
-        "rotation": [-90, -90, 0],
+        "rotation": [
+          -90,
+          -90,
+          0
+        ],
         "scale": 0.0015
       },
       "renderStyle": "darkHorse"
@@ -53,10 +87,20 @@
     {
       "number": 5,
       "file": "Data/Item/spiritbill.glb",
-      "textureFolders": ["Item", "Skill"],
+      "textureFolders": [
+        "Item",
+        "Skill"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [-90, -35, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          -90,
+          -35,
+          0
+        ],
         "scale": 0.005
       },
       "renderStyle": "darkRaven"
@@ -64,34 +108,53 @@
     {
       "number": 7,
       "file": "Data/Item/Covenant.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.9]
+        "anchor": [
+          0.5,
+          0.9
+        ]
       },
       "renderStyle": "contractSummon",
       "effect": "hiddenMeshByLevel",
-      "effectValues": {"hiddenMeshAtLevel0": "Cove_bow", "hiddenMeshAtLevel1": "Cove_spear"}
+      "effectValues": {
+        "hiddenMeshAtLevel0": "Cove_bow",
+        "hiddenMeshAtLevel1": "Cove_spear"
+      }
     },
     {
       "number": 8,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       }
     },
     {
       "number": 9,
       "file": "Data/Item/Ring02.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       }
     },
     {
       "number": 10,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7]
+        "anchor": [
+          0.5,
+          0.7
+        ]
       },
       "glow": {
         "level": 8
@@ -100,50 +163,89 @@
     {
       "number": 11,
       "file": "Data/Item/SummonBook.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.8]
+        "anchor": [
+          0.5,
+          0.8
+        ]
       },
       "renderStyle": "lifeStone",
       "effect": "hideOnePart",
-      "effectValues": {"hiddenMesh": "Cove_bow"}
+      "effectValues": {
+        "hiddenMesh": "Cove_bow"
+      }
     },
     {
       "number": 12,
       "file": "Data/Item/Necklace01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 13,
       "file": "Data/Item/Necklace02.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 14,
       "file": "Data/Item/Quest04.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.6, 1],
+        "anchor": [
+          0.6,
+          1
+        ],
         "scale": 0.003
       },
       "ground": {
-        "rotation": [0, 0, 45]
+        "rotation": [
+          0,
+          0,
+          45
+        ]
       }
     },
     {
       "number": 15,
       "file": "Data/Item/Quest05.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.6, 1],
+        "anchor": [
+          0.6,
+          1
+        ],
         "scale": 0.003
       },
       "renderStyle": "fruits"
@@ -151,26 +253,44 @@
     {
       "number": 16,
       "file": "Data/Item/EventBloodCastle00.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.9],
+        "anchor": [
+          0.5,
+          0.9
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [-45, -5, 18],
+        "rotation": [
+          -45,
+          -5,
+          18
+        ],
         "scale": 0.48
       }
     },
     {
       "number": 17,
       "file": "Data/Item/EventBloodCastle01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.9],
+        "anchor": [
+          0.5,
+          0.9
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [-45, -5, 18],
+        "rotation": [
+          -45,
+          -5,
+          18
+        ],
         "scale": 0.48
       },
       "renderStyle": "bloodBone"
@@ -178,14 +298,27 @@
     {
       "number": 18,
       "file": "Data/Item/EventBloodCastle02.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.75],
-        "rotation": [290, 0, 0],
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "rotation": [
+          290,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [165, -168, 198],
+        "rotation": [
+          165,
+          -168,
+          198
+        ],
         "scale": 0.48
       },
       "renderStyle": "invisibilityCloak"
@@ -193,106 +326,214 @@
     {
       "number": 21,
       "file": "Data/Item/firering.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 160, 20]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          160,
+          20
+        ]
       },
       "ground": {
-        "rotation": [0, 0, 20]
+        "rotation": [
+          0,
+          0,
+          20
+        ]
       }
     },
     {
       "number": 22,
       "file": "Data/Item/groundring.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 160, 20]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          160,
+          20
+        ]
       },
       "ground": {
-        "rotation": [0, 0, 20]
+        "rotation": [
+          0,
+          0,
+          20
+        ]
       }
     },
     {
       "number": 23,
       "file": "Data/Item/windring.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 160, 20]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          160,
+          20
+        ]
       },
       "ground": {
-        "rotation": [0, 0, 20]
+        "rotation": [
+          0,
+          0,
+          20
+        ]
       }
     },
     {
       "number": 24,
       "file": "Data/Item/manaring.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 160, 20]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          160,
+          20
+        ]
       },
       "ground": {
-        "rotation": [0, 0, 20]
+        "rotation": [
+          0,
+          0,
+          20
+        ]
       }
     },
     {
       "number": 25,
       "file": "Data/Item/icenecklace.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 26,
       "file": "Data/Item/windnecklace.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 27,
       "file": "Data/Item/waternecklace.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 28,
       "file": "Data/Item/agnecklace.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [360, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          360,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 29,
       "file": "Data/Item/EventChaosCastle.glb",
-      "textureFolders": ["NPC"],
+      "textureFolders": [
+        "NPC"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.5],
-        "rotation": [290, 0, 0]
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "rotation": [
+          290,
+          0,
+          0
+        ]
       }
     },
     {
       "number": 30,
       "model": "capeOfLord",
       "inventory": {
-        "anchor": [0.5, 0.5],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [-45, 0, 45],
+        "rotation": [
+          -45,
+          0,
+          45
+        ],
         "scale": 0.5
       },
       "cloth": true,
@@ -304,104 +545,217 @@
     {
       "number": 31,
       "file": "Data/Item/DarkHorseSoul.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.9],
-        "rotation": [-90, -90, 0]
+        "anchor": [
+          0.5,
+          0.9
+        ],
+        "rotation": [
+          -90,
+          -90,
+          0
+        ]
       },
       "renderStyle": "spirit"
     },
     {
       "number": 32,
       "file": "Data/Item/FR_1.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.5],
-        "offset": [0.01, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          0.01,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       }
     },
     {
       "number": 33,
       "file": "Data/Item/FR_2.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 45],
+        "rotation": [
+          0,
+          0,
+          45
+        ],
         "scale": 1.2
       }
     },
     {
       "number": 34,
       "file": "Data/Item/FR_3.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [90, 0, -45]
+        "rotation": [
+          90,
+          0,
+          -45
+        ]
       }
     },
     {
       "number": 35,
       "file": "Data/Item/FR_4.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90]
+        "rotation": [
+          0,
+          0,
+          90
+        ]
       }
     },
     {
       "number": 36,
       "file": "Data/Item/FR_5.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.05],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.05
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.007
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 1.3
       }
     },
     {
       "number": 37,
       "file": "Data/Item/FR_6.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.005
       },
       "ground": {
-        "rotation": [0, 0, 180]
+        "rotation": [
+          0,
+          0,
+          180
+        ]
       }
     },
     {
       "number": 38,
       "file": "Data/Item/kanneck2.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [-198, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          -198,
+          0,
+          0
+        ]
       },
       "glow": {
         "shineBelowPlus3": "harmony"
@@ -411,8 +765,15 @@
       "number": 39,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ]
       },
       "glow": {
         "level": 13
@@ -422,8 +783,15 @@
       "number": 40,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ]
       },
       "glow": {
         "level": 13
@@ -433,8 +801,15 @@
       "number": 41,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ]
       },
       "glow": {
         "level": 13
@@ -444,8 +819,15 @@
       "number": 42,
       "model": "transformationRing",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [270, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ]
       },
       "glow": {
         "level": 13
@@ -454,15 +836,31 @@
     {
       "number": 43,
       "file": "Data/Item/partCharge1/monmark01.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, -0.027],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          -0.027
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0021
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "glow": {
@@ -473,15 +871,31 @@
     {
       "number": 44,
       "file": "Data/Item/partCharge1/monmark02.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0021
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "glow": {
@@ -492,15 +906,31 @@
     {
       "number": 45,
       "file": "Data/Item/partCharge1/monmark03.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0021
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "glow": {
@@ -511,15 +941,31 @@
     {
       "number": 46,
       "file": "Data/Item/partCharge1/entrancegray.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "eventTicket"
@@ -527,15 +973,31 @@
     {
       "number": 47,
       "file": "Data/Item/partCharge1/entrancered.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "eventTicket"
@@ -543,15 +1005,31 @@
     {
       "number": 48,
       "file": "Data/Item/partCharge1/entrancebleu.glb",
-      "textureFolders": ["Item/partCharge1"],
+      "textureFolders": [
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "eventTicket"
@@ -559,15 +1037,31 @@
     {
       "number": 49,
       "file": "Data/Item/scrollpaper.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0013
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.3
       },
       "renderStyle": "oldScroll"
@@ -575,11 +1069,23 @@
     {
       "number": 50,
       "file": "Data/Item/oath.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.003
       },
       "ground": {
@@ -594,15 +1100,31 @@
     {
       "number": 51,
       "file": "Data/Item/songbl.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.003
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.45
       },
       "renderStyle": "scrollOfBlood"
@@ -610,11 +1132,23 @@
     {
       "number": 52,
       "file": "Data/Item/condolstone.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.045],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.045
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.005
       },
       "ground": {
@@ -628,11 +1162,23 @@
     {
       "number": 53,
       "file": "Data/Item/condolwing.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.04],
-        "rotation": [270, 120, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.04
+        ],
+        "rotation": [
+          270,
+          120,
+          0
+        ],
         "scale": 0.005
       },
       "ground": {
@@ -646,15 +1192,31 @@
     {
       "number": 54,
       "file": "Data/Item/partCharge2/resetfruit_power.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.7
       },
       "renderStyle": "textured"
@@ -662,15 +1224,31 @@
     {
       "number": 55,
       "file": "Data/Item/partCharge2/resetfruit_quick.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.7
       },
       "renderStyle": "textured"
@@ -678,15 +1256,31 @@
     {
       "number": 56,
       "file": "Data/Item/partCharge2/resetfruit_strenth.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.7
       },
       "renderStyle": "textured"
@@ -694,15 +1288,31 @@
     {
       "number": 57,
       "file": "Data/Item/partCharge2/resetfruit_energe.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.7
       },
       "renderStyle": "textured"
@@ -710,15 +1320,31 @@
     {
       "number": 58,
       "file": "Data/Item/partCharge2/resetfruit_command.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.004
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.7
       },
       "renderStyle": "textured"
@@ -726,15 +1352,31 @@
     {
       "number": 59,
       "file": "Data/Item/partCharge2/sealmove.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.02],
-        "rotation": [90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.02
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
         "scale": 0.0008
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.2
       },
       "renderStyle": "textured"
@@ -742,15 +1384,31 @@
     {
       "number": 60,
       "file": "Data/Item/partCharge2/indulgence.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.06],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.06
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.005
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 1.5
       },
       "renderStyle": "textured"
@@ -758,15 +1416,31 @@
     {
       "number": 61,
       "file": "Data/Item/partCharge2/entrancepurple.glb",
-      "textureFolders": ["Item/partCharge2"],
+      "textureFolders": [
+        "Item/partCharge2"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "eventTicket"
@@ -774,15 +1448,32 @@
     {
       "number": 62,
       "file": "Data/Item/partcharge4/curemark.glb",
-      "textureFolders": ["Item/partcharge4", "Item/partCharge1"],
+      "textureFolders": [
+        "Item/partcharge4",
+        "Item/partCharge1"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -790,15 +1481,31 @@
     {
       "number": 63,
       "file": "Data/Item/partcharge4/holinessmark.glb",
-      "textureFolders": ["Item/partcharge4"],
+      "textureFolders": [
+        "Item/partcharge4"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.082],
-        "rotation": [90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.082
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -806,14 +1513,26 @@
     {
       "number": 64,
       "file": "Data/Item/partcharge4/demon.glb",
-      "textureFolders": ["Item/partcharge4"],
+      "textureFolders": [
+        "Item/partcharge4"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.05],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.05
+        ],
         "scale": 0.0005
       },
       "ground": {
-        "rotation": [0, 0, 70],
+        "rotation": [
+          0,
+          0,
+          70
+        ],
         "scale": 0.21
       },
       "renderStyle": "textured"
@@ -821,14 +1540,26 @@
     {
       "number": 65,
       "file": "Data/Item/partcharge4/maria.glb",
-      "textureFolders": ["Item/partcharge4"],
+      "textureFolders": [
+        "Item/partcharge4"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
         "scale": 0.0016
       },
       "ground": {
-        "rotation": [0, 0, 70],
+        "rotation": [
+          0,
+          0,
+          70
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -836,15 +1567,31 @@
     {
       "number": 66,
       "file": "Data/Item/xmas/santa_village.glb",
-      "textureFolders": ["Item/xmas"],
+      "textureFolders": [
+        "Item/xmas"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.05],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.05
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "invitationToSantaVillage"
@@ -852,33 +1599,69 @@
     {
       "number": 67,
       "file": "Data/Item/xmas/xmas_deer.glb",
-      "textureFolders": ["Item/xmas"],
+      "textureFolders": [
+        "Item/xmas"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.05],
-        "rotation": [270, 40, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.05
+        ],
+        "rotation": [
+          270,
+          40,
+          0
+        ],
         "scale": 0.0015
       }
     },
     {
       "number": 68,
       "file": "Data/Item/xmas/xmasring.glb",
-      "textureFolders": ["Item/xmas"],
+      "textureFolders": [
+        "Item/xmas"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.02, -0.02],
-        "rotation": [300, 10, 20],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.02,
+          -0.02
+        ],
+        "rotation": [
+          300,
+          10,
+          20
+        ],
         "scale": 0.0026
       }
     },
     {
       "number": 69,
       "file": "Data/Item/PartCharge5/ressurection.glb",
-      "textureFolders": ["Item/PartCharge5"],
+      "textureFolders": [
+        "Item/PartCharge5"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, -0.05],
-        "rotation": [270, -30, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          -0.05
+        ],
+        "rotation": [
+          270,
+          -30,
+          0
+        ],
         "scale": 0.0023
       },
       "renderStyle": "talismanOfResurrection"
@@ -886,11 +1669,23 @@
     {
       "number": 70,
       "file": "Data/Item/PartCharge5/potalcharm.glb",
-      "textureFolders": ["Item/PartCharge5"],
+      "textureFolders": [
+        "Item/PartCharge5"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.04, 0],
-        "rotation": [270, 0, 70],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.04,
+          0
+        ],
+        "rotation": [
+          270,
+          0,
+          70
+        ],
         "scale": 0.0018
       },
       "renderStyle": "talismanOfMobility"
@@ -898,11 +1693,23 @@
     {
       "number": 71,
       "file": "Data/Item/gamble_scyderx01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.07],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.07
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       },
       "renderStyle": "gambleItem"
@@ -910,11 +1717,23 @@
     {
       "number": 72,
       "file": "Data/Item/gamble_wand01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.07],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.07
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       },
       "renderStyle": "gambleItem"
@@ -922,11 +1741,23 @@
     {
       "number": 73,
       "file": "Data/Item/gamble_bowx01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.07],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.07
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       },
       "renderStyle": "gambleItem"
@@ -934,11 +1765,23 @@
     {
       "number": 74,
       "file": "Data/Item/gamble_safterx01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.07],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.07
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       },
       "renderStyle": "gambleItem"
@@ -946,11 +1789,23 @@
     {
       "number": 75,
       "file": "Data/Item/gamble_stickx01.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.07],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.07
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0019
       },
       "renderStyle": "gambleItem"
@@ -958,33 +1813,70 @@
     {
       "number": 76,
       "file": "Data/Item/PandaPetRing.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0026
       }
     },
     {
       "number": 80,
       "file": "Data/Item/PandaPet.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.05],
-        "rotation": [270, 40, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.05
+        ],
+        "rotation": [
+          270,
+          40,
+          0
+        ],
         "scale": 0.002
       }
     },
     {
       "number": 81,
       "file": "Data/Item/PartCharge6/suhocham01.glb",
-      "textureFolders": ["Item/PartCharge6", "Effect"],
+      "textureFolders": [
+        "Item/PartCharge6",
+        "Effect"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0.035],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0.035
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.0012
       },
       "renderStyle": "talismanOfGuardian"
@@ -992,11 +1884,23 @@
     {
       "number": 82,
       "file": "Data/Item/PartCharge6/imteam_protect.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0.035],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0.035
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.0012
       },
       "renderStyle": "talismanOfItemProtection"
@@ -1004,15 +1908,31 @@
     {
       "number": 83,
       "file": "Data/Item/PartCharge6/amulet_satan.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1020,15 +1940,31 @@
     {
       "number": 84,
       "file": "Data/Item/PartCharge6/amulet_sky.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1036,15 +1972,31 @@
     {
       "number": 85,
       "file": "Data/Item/PartCharge6/amulet_elf.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1052,15 +2004,31 @@
     {
       "number": 86,
       "file": "Data/Item/PartCharge6/amulet_disaster.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1068,15 +2036,31 @@
     {
       "number": 87,
       "file": "Data/Item/PartCharge6/amulet_cloak.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1084,15 +2068,31 @@
     {
       "number": 88,
       "file": "Data/Item/PartCharge6/amulet_dragon.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1100,15 +2100,31 @@
     {
       "number": 89,
       "file": "Data/Item/PartCharge6/amulet_soul.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1116,15 +2132,31 @@
     {
       "number": 90,
       "file": "Data/Item/PartCharge6/amulet_spirit.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1132,15 +2164,31 @@
     {
       "number": 91,
       "file": "Data/Item/PartCharge6/amulet_despair.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1148,15 +2196,31 @@
     {
       "number": 92,
       "file": "Data/Item/PartCharge6/amulet_dark.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.03],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.03
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "renderStyle": "textured"
@@ -1164,15 +2228,31 @@
     {
       "number": 93,
       "file": "Data/Item/PartCharge6/MasterSealA.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [0, 0, 90],
+        "rotation": [
+          0,
+          0,
+          90
+        ],
         "scale": 0.5
       },
       "glow": {
@@ -1183,11 +2263,23 @@
     {
       "number": 94,
       "file": "Data/Item/PartCharge6/MasterSealB.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0],
-        "rotation": [-90, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0
+        ],
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
         "scale": 0.0021
       },
       "glow": {
@@ -1199,42 +2291,86 @@
       "number": 97,
       "model": "characterCard",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.002, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.002,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0028
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "characterCard",
-      "renderStyleValues": {"glowTexture": "Item/Ingameshop/kacama_R.jpg"}
+      "renderStyleValues": {
+        "glowTexture": "Item/Ingameshop/kacama_R.jpg"
+      }
     },
     {
       "number": 98,
       "model": "characterCard",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.002, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.002,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0028
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "characterCard",
-      "renderStyleValues": {"glowTexture": "Item/Ingameshop/kacada_R.jpg"}
+      "renderStyleValues": {
+        "glowTexture": "Item/Ingameshop/kacada_R.jpg"
+      }
     },
     {
       "number": 103,
       "file": "Data/Item/partcharge7/EXPscroll.glb",
-      "textureFolders": ["Item/partcharge7"],
+      "textureFolders": [
+        "Item/partcharge7"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, 0.01],
-        "rotation": [0, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          0.01
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       },
       "ground": {
         "scale": 1
@@ -1243,14 +2379,30 @@
     {
       "number": 104,
       "file": "Data/Item/partcharge7/injang_AG.glb",
-      "textureFolders": ["Item/partcharge7"],
+      "textureFolders": [
+        "Item/partcharge7"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.03],
-        "rotation": [270, 0, 0]
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ]
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "boostAura"
@@ -1258,15 +2410,31 @@
     {
       "number": 105,
       "file": "Data/Item/partcharge7/injang_SD.glb",
-      "textureFolders": ["Item/partcharge7"],
+      "textureFolders": [
+        "Item/partcharge7"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.002
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "boostAura"
@@ -1274,25 +2442,50 @@
     {
       "number": 106,
       "file": "Data/Item/partcharge7/pet_unicorn.glb",
-      "textureFolders": ["Item/partcharge7"],
+      "textureFolders": [
+        "Item/partcharge7"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.05],
-        "rotation": [255, 45, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.05
+        ],
+        "rotation": [
+          255,
+          45,
+          0
+        ],
         "scale": 0.0015
       }
     },
     {
       "number": 107,
       "file": "Data/Item/partcharge7/FatalRing.glb",
-      "textureFolders": ["Item/partcharge7"],
+      "textureFolders": [
+        "Item/partcharge7"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "rotation": [90, 225, 45],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "rotation": [
+          90,
+          225,
+          45
+        ],
         "scale": 0.0034
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1300,15 +2493,31 @@
     {
       "number": 109,
       "file": "Data/Item/Ingameshop/PeriodRingBlue.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.025, -0.035],
-        "rotation": [270, 25, 25],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.025,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          25,
+          25
+        ],
         "scale": 0.0045
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1316,15 +2525,31 @@
     {
       "number": 110,
       "file": "Data/Item/Ingameshop/PeriodRingRed.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.025, -0.035],
-        "rotation": [270, 25, 25],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.025,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          25,
+          25
+        ],
         "scale": 0.0045
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1332,15 +2557,31 @@
     {
       "number": 111,
       "file": "Data/Item/Ingameshop/PeriodRingYellow.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.025, -0.035],
-        "rotation": [270, 25, 25],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.025,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          25,
+          25
+        ],
         "scale": 0.0045
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1348,15 +2589,31 @@
     {
       "number": 112,
       "file": "Data/Item/Ingameshop/PeriodRingViolet.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.025, -0.035],
-        "rotation": [270, 25, 25],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.025,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          25,
+          25
+        ],
         "scale": 0.0045
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1364,15 +2621,31 @@
     {
       "number": 113,
       "file": "Data/Item/Ingameshop/necklace_red.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1380,15 +2653,31 @@
     {
       "number": 114,
       "file": "Data/Item/Ingameshop/necklace_blue.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1396,15 +2685,31 @@
     {
       "number": 115,
       "file": "Data/Item/Ingameshop/necklace_green.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, 0],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          0
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [270, 0, -45],
+        "rotation": [
+          270,
+          0,
+          -45
+        ],
         "scale": 1
       },
       "renderStyle": "chromeMesh1"
@@ -1412,15 +2717,31 @@
     {
       "number": 116,
       "file": "Data/Item/monmark02.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.005, -0.03],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.005,
+          -0.03
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0021
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "glow": {
@@ -1431,15 +2752,31 @@
     {
       "number": 121,
       "file": "Data/Item/Ingameshop/entrancegreen.glb",
-      "textureFolders": ["Item/Ingameshop"],
+      "textureFolders": [
+        "Item/Ingameshop"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "eventTicket"
@@ -1447,11 +2784,23 @@
     {
       "number": 122,
       "file": "Data/Item/SkeletonRing.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.01, -0.035],
-        "rotation": [290, -20, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.01,
+          -0.035
+        ],
+        "rotation": [
+          290,
+          -20,
+          0
+        ],
         "scale": 0.0033
       },
       "renderStyle": "skeletonTransformationRing"
@@ -1459,41 +2808,85 @@
     {
       "number": 123,
       "file": "Data/Item/skeletonpet.glb",
-      "textureFolders": ["Item"],
+      "textureFolders": [
+        "Item"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.05],
-        "rotation": [270, 40, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.05
+        ],
+        "rotation": [
+          270,
+          40,
+          0
+        ],
         "scale": 0.0009
       },
       "ground": {
-        "rotation": [30, 0, -45],
+        "rotation": [
+          30,
+          0,
+          -45
+        ],
         "scale": 0.4
       }
     },
     {
       "number": 124,
       "file": "Data/Item/PartCharge6/ChannelCard.glb",
-      "textureFolders": ["Item/PartCharge6"],
+      "textureFolders": [
+        "Item/PartCharge6"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, -0.04],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          -0.04
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0018
       }
     },
     {
       "number": 125,
       "file": "Data/Item/partCharge8/DoppelCard.glb",
-      "textureFolders": ["Item/partCharge8"],
+      "textureFolders": [
+        "Item/partCharge8"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.007, -0.035],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.007,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0013
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "openAccessTicketToDoppelganger"
@@ -1501,15 +2894,31 @@
     {
       "number": 126,
       "file": "Data/Item/partCharge8/BarcaCard.glb",
-      "textureFolders": ["Item/partCharge8"],
+      "textureFolders": [
+        "Item/partCharge8"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.007, -0.035],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.007,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0013
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "openAccessTicketToVarka"
@@ -1517,15 +2926,31 @@
     {
       "number": 127,
       "file": "Data/Item/partCharge8/Barca7Card.glb",
-      "textureFolders": ["Item/partCharge8"],
+      "textureFolders": [
+        "Item/partCharge8"
+      ],
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0.007, -0.035],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0.007,
+          -0.035
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.0013
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.5
       },
       "renderStyle": "openAccessTicketToVarka7"
@@ -1534,13 +2959,27 @@
       "number": 135,
       "model": "luckyTicketGreen",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1548,13 +2987,27 @@
       "number": 136,
       "model": "luckyTicketGreen",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1562,13 +3015,27 @@
       "number": 137,
       "model": "luckyTicketGreen",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1576,13 +3043,27 @@
       "number": 138,
       "model": "luckyTicketGreen",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1590,13 +3071,27 @@
       "number": 139,
       "model": "luckyTicketGreen",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1604,13 +3099,27 @@
       "number": 140,
       "model": "luckyTicketRed",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1618,13 +3127,27 @@
       "number": 141,
       "model": "luckyTicketRed",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1632,13 +3155,27 @@
       "number": 142,
       "model": "luckyTicketRed",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1646,13 +3183,27 @@
       "number": 143,
       "model": "luckyTicketRed",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
       }
     },
@@ -1660,14 +3211,70 @@
       "number": 144,
       "model": "luckyTicketRed",
       "inventory": {
-        "anchor": [0.5, 0.7],
-        "offset": [0, 0.02],
-        "rotation": [270, 0, 0],
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "offset": [
+          0,
+          0.02
+        ],
+        "rotation": [
+          270,
+          0,
+          0
+        ],
         "scale": 0.001
       },
       "ground": {
-        "rotation": [90, 0, -45],
+        "rotation": [
+          90,
+          0,
+          -45
+        ],
         "scale": 0.2
+      }
+    },
+    {
+      "number": 200,
+      "file": "Data/Item/GhostHorse.glb",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "scale": 0.005
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          180
+        ]
+      }
+    },
+    {
+      "number": 201,
+      "file": "Data/Item/ShiningTail.glb",
+      "textureFolders": [
+        "Item"
+      ],
+      "inventory": {
+        "anchor": [
+          0.5,
+          0.7
+        ],
+        "scale": 0.005
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          180
+        ]
       }
     }
   ]

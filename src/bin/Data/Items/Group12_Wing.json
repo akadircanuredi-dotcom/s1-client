@@ -5283,6 +5283,879 @@
         "summoner": 3,
         "rageFighter": 2
       }
+    },
+    {
+      "number": 414,
+      "name": {
+        "en": "Wings of Elysium"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 415,
+      "name": {
+        "en": "Wings of Flame God"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 416,
+      "name": {
+        "en": "Wing of Celestial Body"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 417,
+      "name": {
+        "en": "Wings of Annihilation"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 418,
+      "name": {
+        "en": "Cloak of Dominator"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 419,
+      "name": {
+        "en": "Wings of Other World"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 420,
+      "name": {
+        "en": "Cloak of Judgment"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 421,
+      "name": {
+        "en": "Cloak of Isolation"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
+    },
+    {
+      "number": 422,
+      "name": {
+        "en": "Wings of Power"
+      },
+      "tags": [
+        "valuable"
+      ],
+      "options": [
+        "thirdTierWing",
+        "luck",
+        "wingOfStorm"
+      ],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {
+            "percent": "table:wingDamageIncrease3rd"
+          }
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {
+            "percent": "table:wingDamageAbsorb3rd"
+          }
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ],
+          "levels": [
+            0,
+            0
+          ]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": [
+                "level>=7"
+              ],
+              "color": "yellow"
+            },
+            {
+              "when": [
+                "hasOptions"
+              ],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 255,
+      "defense": 65,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "darkWizard": 3,
+        "darkKnight": 3,
+        "fairyElf": 3,
+        "magicGladiator": 2,
+        "darkLord": 2,
+        "summoner": 3,
+        "rageFighter": 2
+      }
     }
   ]
 }

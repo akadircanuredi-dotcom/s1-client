@@ -45,7 +45,9 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -96,7 +98,9 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -129,11 +133,16 @@
         "pl": "Róg Unirii",
         "pt": "Chifre de Uniria"
       },
-      "tags": ["mount", "hornMount"],
+      "tags": [
+        "mount",
+        "hornMount"
+      ],
       "description": [
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -166,7 +175,12 @@
         "pl": "Róg Dinoranta",
         "pt": "Chifre de Dinorant"
       },
-      "tags": ["mount", "hornMount", "flying", "valuable"],
+      "tags": [
+        "mount",
+        "hornMount",
+        "flying",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -202,7 +216,9 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -256,11 +272,18 @@
           "gen": "Темного коня"
         }
       },
-      "tags": ["mount", "flying", "darkLordPet", "valuable"],
+      "tags": [
+        "mount",
+        "flying",
+        "darkLordPet",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -328,11 +351,16 @@
           "gen": "Темного ворона"
         }
       },
-      "tags": ["darkLordPet", "valuable"],
+      "tags": [
+        "darkLordPet",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "tooltipLayout": "noDurabilityLine",
@@ -384,25 +412,41 @@
         {
           "text": "@archer",
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": "@spearman",
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
       "nameLines": [
         {
           "text": "@archer",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": "@spearman",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "tooltipLayout": "noDurabilityLine",
       "width": 1,
       "height": 1,
@@ -427,7 +471,10 @@
         "pl": "Pierścień Lodu",
         "pt": "Anel de gelo"
       },
-      "options": ["jewelryHealthRecovery", "excellentDefense"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -460,7 +507,10 @@
         "pl": "Pierścień Trucizny",
         "pt": "Anel do veneno"
       },
-      "options": ["jewelryHealthRecovery", "excellentDefense"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -493,7 +543,9 @@
         "pl": "Pierścień Przemiany",
         "pt": "Anel de Transformação"
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": {
@@ -531,8 +583,13 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:2"},
-          "levels": [0, 0]
+          "values": {
+            "monster": "monsterName:2"
+          },
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -548,8 +605,13 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:7"},
-          "levels": [1, 1]
+          "values": {
+            "monster": "monsterName:7"
+          },
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -565,8 +627,13 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:14"},
-          "levels": [2, 2]
+          "values": {
+            "monster": "monsterName:14"
+          },
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -582,8 +649,13 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:8"},
-          "levels": [3, 3]
+          "values": {
+            "monster": "monsterName:8"
+          },
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "text": {
@@ -599,8 +671,13 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:9"},
-          "levels": [4, 4]
+          "values": {
+            "monster": "monsterName:9"
+          },
+          "levels": [
+            4,
+            4
+          ]
         },
         {
           "text": {
@@ -616,18 +693,46 @@
             "uk": "{monster} Перстень трансформації",
             "zh-TW": "{monster} 變身戒指"
           },
-          "values": {"monster": "monsterName:41"},
-          "levels": [5, 5]
+          "values": {
+            "monster": "monsterName:41"
+          },
+          "levels": [
+            5,
+            5
+          ]
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
       "slot": "ring",
       "durability": 200,
       "repairable": false,
-      "requirementsByLevel": {"level": [20, 20, 20, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50]},
+      "requirementsByLevel": {
+        "level": [
+          20,
+          20,
+          20,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50,
+          50
+        ]
+      },
       "classRequirements": {
         "darkWizard": 1,
         "darkKnight": 1,
@@ -651,25 +756,41 @@
         {
           "text": "@scrollOfGuardian",
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": "@placeLifeStone",
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
       "nameLines": [
         {
           "text": "@scrollOfGuardian",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": "@placeLifeStone",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "tooltipLayout": "noDurabilityLine",
       "width": 1,
       "height": 1,
@@ -694,7 +815,10 @@
         "pl": "Wisior Błyskawic",
         "pt": "Pingente da luz"
       },
-      "options": ["jewelryHealthRecovery", "excellentWizardryAttack"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentWizardryAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -727,7 +851,10 @@
         "pl": "Wisior Ognia",
         "pt": "Pingente do fogo"
       },
-      "options": ["jewelryHealthRecovery", "excellentPhysicalAttack"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentPhysicalAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -760,7 +887,9 @@
         "pl": "Pióro Locha",
         "pt": "Pena de Loch"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -776,7 +905,10 @@
             "uk": "Використовується для покращення крил",
             "zh-TW": "用於升級翅膀"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -792,7 +924,10 @@
             "uk": "Використовується для поєднання накидки лорда та плаща воїна",
             "zh-TW": "用於組合領主斗篷和戰士斗篷"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
       "nameLines": [
@@ -801,7 +936,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -818,15 +956,32 @@
             "zh-TW": "君主的紋章"
           },
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "eventItem", "levels": [1, 1]}, {"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "eventItem",
+          "levels": [
+            1,
+            1
+          ]
+        },
+        {
+          "style": "jewel"
+        }
+      ],
       "tooltipLayoutChanges": {
-        "hide": ["requiredLevel", "lackingLevel"]
+        "hide": [
+          "requiredLevel",
+          "lackingLevel"
+        ]
       },
       "width": 1,
       "height": 2,
@@ -856,7 +1011,9 @@
         "pt": "Fruta",
         "zh-CN": "果实"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -873,7 +1030,10 @@
             "zh-CN": "{stat} 增加 1～3 点属性",
             "zh-TW": "{stat} 增加1~3點屬性點"
           },
-          "levels": [0, 4]
+          "levels": [
+            0,
+            4
+          ]
         },
         {
           "text": {
@@ -890,7 +1050,10 @@
             "zh-CN": "{stat} 可减少 1～9 点属性",
             "zh-TW": "{stat} 可減少屬性1~9點"
           },
-          "levels": [0, 4]
+          "levels": [
+            0,
+            4
+          ]
         },
         {
           "text": {
@@ -908,7 +1071,10 @@
             "zh-TW": "它可以在移除物品的情況下使用。"
           },
           "color": "darkRed",
-          "levels": [0, 4]
+          "levels": [
+            0,
+            4
+          ]
         },
         {
           "text": {
@@ -928,11 +1094,16 @@
           "color": "darkRed",
           "colors": [
             {
-              "when": ["class:darkLord"],
+              "when": [
+                "class:darkLord"
+              ],
               "color": "white"
             }
           ],
-          "levels": [4, 4]
+          "levels": [
+            4,
+            4
+          ]
         }
       ],
       "levelValues": {
@@ -1015,13 +1186,20 @@
             "en": "{stat} {name}"
           },
           "color": "yellow",
-          "levels": [0, 4]
+          "levels": [
+            0,
+            4
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false,
@@ -1044,7 +1222,9 @@
         "pl": "Zwój Archanioła",
         "pt": "Pergaminho do arcanjo"
       },
-      "tags": ["bloodCastleTicketPart"],
+      "tags": [
+        "bloodCastleTicketPart"
+      ],
       "description": [
         {
           "text": "@invisibilityCloakIngredient"
@@ -1079,7 +1259,9 @@
         "pl": "Krwawa Kość",
         "pt": "Osso de sangue"
       },
-      "tags": ["bloodCastleTicketPart"],
+      "tags": [
+        "bloodCastleTicketPart"
+      ],
       "description": [
         {
           "text": "@invisibilityCloakIngredient"
@@ -1164,7 +1346,9 @@
         "pl": "Absolutna Broń Archanioła",
         "pt": "Arma absoluta do arcanjo"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -1202,7 +1386,10 @@
             "uk": "Пошкодження магії: 107 ~ 110",
             "zh-TW": "魔法傷害: 107 ~ 110"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1218,7 +1405,10 @@
             "uk": "Пошкодження однією рукою: 110 ~ 120",
             "zh-TW": "單手傷害: 110 ~ 120"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1234,7 +1424,10 @@
             "uk": "Пошкодження двома руками: 120 ~ 140",
             "zh-TW": "雙手傷害: 120 ~ 140"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1250,7 +1443,10 @@
             "uk": "Швидкість атаки: 20",
             "zh-TW": "攻擊速度：20"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1266,7 +1462,10 @@
             "uk": "Швидкість атаки: 35",
             "zh-TW": "攻擊速度：35"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1282,7 +1481,10 @@
             "uk": "Швидкість атаки: 35",
             "zh-TW": "攻擊速度：35"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1298,7 +1500,10 @@
             "uk": "Вимоги до міцності: 132",
             "zh-TW": "強度要求：132"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1314,7 +1519,10 @@
             "uk": "Вимоги до міцності: 381",
             "zh-TW": "強度要求：381"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1330,7 +1538,10 @@
             "uk": "Вимоги до міцності: 140",
             "zh-TW": "強度要求：140"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1346,7 +1557,10 @@
             "uk": "Вимоги до спритності: 32",
             "zh-TW": "敏捷性需求：32"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1362,7 +1576,10 @@
             "uk": "Вимоги до спритності: 149",
             "zh-TW": "敏捷性需求：149"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1378,7 +1595,10 @@
             "uk": "Вимоги до спритності: 350",
             "zh-TW": "敏捷性需求：350"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": ""
@@ -1431,7 +1651,10 @@
           },
           "color": "blue",
           "bold": true,
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1448,7 +1671,10 @@
             "zh-TW": "增加魔法傷害+level/20"
           },
           "color": "blue",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1465,7 +1691,10 @@
             "zh-TW": "增加魔法傷害+2%"
           },
           "color": "blue",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1481,14 +1710,22 @@
             "uk": "Навички Cyclone Cutting (Мана:{mana})",
             "zh-TW": "旋風切割技能（法力：{mana}）"
           },
-          "values": {"mana": "skillMana:22"},
+          "values": {
+            "mana": "skillMana:22"
+          },
           "color": "blue",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": "@increaseDamageLevel20",
           "color": "blue",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1505,7 +1742,10 @@
             "zh-TW": "增加傷害+2%"
           },
           "color": "blue",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1521,14 +1761,22 @@
             "uk": "Навичка «Потрійний постріл» (мана:{mana})",
             "zh-TW": "三重射擊技能（法力：{mana}）"
           },
-          "values": {"mana": "skillMana:24"},
+          "values": {
+            "mana": "skillMana:24"
+          },
           "color": "blue",
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": "@increaseDamageLevel20",
           "color": "blue",
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1545,7 +1793,10 @@
             "zh-TW": "增加傷害+2%"
           },
           "color": "blue",
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1616,7 +1867,10 @@
             "zh-TW": "大天使的絕對法杖"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1633,7 +1887,10 @@
             "zh-TW": "絕對大天使之劍"
           },
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1650,7 +1907,10 @@
             "zh-TW": "大天使的絕對弩"
           },
           "color": "yellow",
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "color": "yellow"
@@ -1687,9 +1947,15 @@
       "description": [
         {
           "text": "@cannotRepair",
-          "when": ["level!=1", "level!=2"],
+          "when": [
+            "level!=1",
+            "level!=2"
+          ],
           "color": "red",
-          "levels": [0, 3]
+          "levels": [
+            0,
+            3
+          ]
         },
         {
           "text": {
@@ -1705,7 +1971,10 @@
             "uk": "Можна викинути після рівня 40",
             "zh-TW": "等級 40 後可掉落"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1721,26 +1990,42 @@
             "uk": "Можна викинути після рівня 80",
             "zh-TW": "等級 80 後可掉落"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": "@cannotStoreInVault",
           "color": "red",
-          "levels": [1, 2]
+          "levels": [
+            1,
+            2
+          ]
         },
         {
           "text": "@cannotBeTraded",
           "color": "red",
-          "levels": [1, 2]
+          "levels": [
+            1,
+            2
+          ]
         },
         {
           "text": "@cannotBeSold",
           "color": "red",
-          "levels": [1, 2]
+          "levels": [
+            1,
+            2
+          ]
         },
         {
           "text": "@durability",
-          "when": ["!timed", "level!=1", "level!=2"]
+          "when": [
+            "!timed",
+            "level!=1",
+            "level!=2"
+          ]
         }
       ],
       "nameLines": [
@@ -1749,7 +2034,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1766,7 +2054,10 @@
             "zh-TW": "戰士之戒"
           },
           "color": "yellow",
-          "levels": [1, 2]
+          "levels": [
+            1,
+            2
+          ]
         },
         {
           "text": {
@@ -1783,13 +2074,24 @@
             "zh-TW": "榮耀之戒"
           },
           "color": "yellow",
-          "levels": [3, 3]
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "eventItem", "levels": [0, 3]}],
+      "groundLabels": [
+        {
+          "style": "eventItem",
+          "levels": [
+            0,
+            3
+          ]
+        }
+      ],
       "tooltipLayout": "noDurabilityLine",
       "width": 1,
       "height": 1,
@@ -1819,7 +2121,10 @@
         "pl": "Pierścień Ognia",
         "pt": "Anel do fogo"
       },
-      "options": ["jewelryHealthRecovery", "excellentDefense"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -1852,7 +2157,10 @@
         "pl": "Pierścień Ziemi",
         "pt": "Anel da terra"
       },
-      "options": ["jewelryHealthRecovery", "excellentDefense"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -1885,7 +2193,10 @@
         "pl": "Pierścień Wiatru",
         "pt": "Anel do vento"
       },
-      "options": ["jewelryHealthRecovery", "excellentDefense"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -1918,7 +2229,10 @@
         "pl": "Pierścień Magii",
         "pt": "Anel da magia"
       },
-      "options": ["ringOfMagicMana", "excellentDefense"],
+      "options": [
+        "ringOfMagicMana",
+        "excellentDefense"
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -1948,7 +2262,10 @@
         "pl": "Wisior Lodu",
         "pt": "Pingente do gelo"
       },
-      "options": ["jewelryHealthRecovery", "excellentWizardryAttack"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentWizardryAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -1981,7 +2298,10 @@
         "pl": "Wisior Wiatru",
         "pt": "Pingente do vento"
       },
-      "options": ["jewelryHealthRecovery", "excellentPhysicalAttack"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentPhysicalAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -2014,7 +2334,10 @@
         "pl": "Wisior Wody",
         "pt": "Pingente da água"
       },
-      "options": ["jewelryHealthRecovery", "excellentWizardryAttack"],
+      "options": [
+        "jewelryHealthRecovery",
+        "excellentWizardryAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -2047,7 +2370,10 @@
         "pl": "Wisior Zdolności",
         "pt": "Pingente da habilidade"
       },
-      "options": ["pendantOfAbilityAg", "excellentPhysicalAttack"],
+      "options": [
+        "pendantOfAbilityAg",
+        "excellentPhysicalAttack"
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -2099,16 +2425,27 @@
         "pl": "Peleryna Lorda",
         "pt": "Capa do Lorde"
       },
-      "tags": ["cape", "valuable"],
-      "options": ["capeOfLord", "luck", "capeOfLordOption"],
+      "tags": [
+        "cape",
+        "valuable"
+      ],
+      "options": [
+        "capeOfLord",
+        "luck",
+        "capeOfLordOption"
+      ],
       "description": [
         {
           "text": "@damageIncrease",
-          "values": {"percent": "table:capeDamageIncrease"}
+          "values": {
+            "percent": "table:capeDamageIncrease"
+          }
         },
         {
           "text": "@damageAbsorb",
-          "values": {"percent": "table:capeOfLordDamageAbsorb"}
+          "values": {
+            "percent": "table:capeOfLordDamageAbsorb"
+          }
         }
       ],
       "nameLines": [
@@ -2119,15 +2456,22 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ],
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -2136,11 +2480,15 @@
           "color": "white",
           "colors": [
             {
-              "when": ["level>=7"],
+              "when": [
+                "level>=7"
+              ],
               "color": "yellow"
             },
             {
-              "when": ["hasOptions"],
+              "when": [
+                "hasOptions"
+              ],
               "color": "blue"
             }
           ]
@@ -2170,7 +2518,9 @@
         "pl": "Duch",
         "pt": "Espírito"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -2186,7 +2536,10 @@
             "uk": "Використовується у воскресінні Dark Horse",
             "zh-TW": "用於黑馬復活"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -2202,7 +2555,10 @@
             "uk": "Використовується у воскресінні Dark Raven",
             "zh-TW": "用於暗鴉復活"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
       "nameLines": [
@@ -2220,7 +2576,10 @@
             "uk": "{name} (Темна конячка)",
             "zh-TW": "{name} (黑馬)"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -2236,10 +2595,17 @@
             "uk": "{name} (Темний ворон)",
             "zh-TW": "{name} (暗鴉)"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "classRequirements": {
@@ -2363,7 +2729,9 @@
         "pl": "Pazur Bestii",
         "pt": "Garra da besta"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -2409,7 +2777,9 @@
         "pl": "Fragment Rogu",
         "pt": "Fragmento de chifre"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": "@brokenHornCanBeMadeUsingTheClawOfBeastAndFragmentOfHorn",
@@ -2449,7 +2819,9 @@
         "pl": "Złamany Róg",
         "pt": "Chifre quebrado"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -2500,11 +2872,18 @@
         "pl": "Róg Fenrira",
         "pt": "Chifre de Fenrir"
       },
-      "tags": ["mount", "hornMount", "flying", "valuable"],
+      "tags": [
+        "mount",
+        "hornMount",
+        "flying",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
       "nameLines": [
@@ -2522,7 +2901,9 @@
             "uk": "{name} +Знищити",
             "zh-TW": "{name} +摧毀"
           },
-          "when": ["excellentFlags=1"],
+          "when": [
+            "excellentFlags=1"
+          ],
           "color": "blue"
         },
         {
@@ -2539,7 +2920,9 @@
             "uk": "{name} +Захистити",
             "zh-TW": "{name} +保護"
           },
-          "when": ["excellentFlags=2"],
+          "when": [
+            "excellentFlags=2"
+          ],
           "color": "blue"
         },
         {
@@ -2556,7 +2939,9 @@
             "uk": "{name} +Ілюзія",
             "zh-TW": "{name} +幻象"
           },
-          "when": ["excellentFlags=4"],
+          "when": [
+            "excellentFlags=4"
+          ],
           "color": "blue"
         },
         {
@@ -2659,7 +3044,9 @@
         "pl": "Elitarny Pierścień Przemiany w Szkieleta",
         "pt": "Anel Esqueleto Transf. Acel."
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": {
@@ -2737,7 +3124,9 @@
         "pl": "Pierścień Jack O'Lantern",
         "pt": "Anel do Jack Olantern"
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": "@unableToEquipWithADifferentTransformationRing",
@@ -2775,7 +3164,9 @@
         "pl": "Świąteczny Pierścień Przemiany",
         "pt": "Anel do Natal de Transf."
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": {
@@ -2872,7 +3263,9 @@
         "pl": "Pierścień GM",
         "pt": "Anel de GM"
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": {
@@ -3037,7 +3430,9 @@
         "pl": "Pieczęć Wzniesienia",
         "pt": "Selo da ascensão"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@increasesExperience",
@@ -3056,7 +3451,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3086,7 +3485,9 @@
         "pl": "Pieczęć Bogactwa",
         "pt": "Selo da riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@increasesExperienceAndDrops",
@@ -3105,7 +3506,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3135,7 +3540,9 @@
         "pl": "Pieczęć Wytrwałości",
         "pt": "Selo do sustento"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3162,7 +3569,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3192,7 +3603,9 @@
         "pl": "Bilet do Devil Square",
         "pt": "Bilhete da Praça do Diabo"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3221,7 +3634,11 @@
           "text": "@usableTimes"
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3250,7 +3667,9 @@
         "pl": "Bilet do Blood Castle",
         "pt": "Bilhete do Castelo de Sangue"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3279,7 +3698,11 @@
           "text": "@usableTimes"
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3308,7 +3731,9 @@
         "pl": "Bilet do Kalimy",
         "pt": "Bilhete de Kalima"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3337,7 +3762,11 @@
           "text": "@usableTimes"
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3384,7 +3813,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false,
@@ -3425,7 +3858,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false,
@@ -3466,7 +3903,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 2,
       "height": 2,
       "durability": 1,
@@ -3490,7 +3931,9 @@
         "pl": "Płomień Kondora",
         "pt": "Chama do Condor"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": "@thirdWingIngredient"
@@ -3522,7 +3965,9 @@
         "pl": "Pióro Kondora",
         "pt": "Pena do Condor"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": "@thirdWingIngredient"
@@ -3554,8 +3999,14 @@
         "pl": "Owoc resetu Siły",
         "pt": "Reiniciar força da fruta"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "resetFruit"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "resetFruit"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3584,8 +4035,14 @@
         "pl": "Owoc resetu Zwinności",
         "pt": "Reiniciar rapidez da fruta"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "resetFruit"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "resetFruit"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3614,8 +4071,14 @@
         "pl": "Owoc resetu Witalności",
         "pt": "Reiniciar saúde da Fruta"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "resetFruit"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "resetFruit"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3644,8 +4107,14 @@
         "pl": "Owoc resetu Energii",
         "pt": "Reiniciar energia da fruta"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "resetFruit"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "resetFruit"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3674,8 +4143,14 @@
         "pl": "Owoc resetu Dowodzenia",
         "pt": "Reiniciar controle da fruta"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "resetFruit"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "resetFruit"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3704,7 +4179,9 @@
         "pl": "Pieczęć Mobilności",
         "pt": "Selo da mobilidade"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3723,7 +4200,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3751,7 +4232,9 @@
         "pl": "Odpust",
         "pt": "Indulgência"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3770,7 +4253,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3798,7 +4285,9 @@
         "pl": "Bilet do Illusion Temple",
         "pt": "Bilhete do Templo da Ilusão"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3827,7 +4316,11 @@
           "text": "@usableTimes"
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -3856,7 +4349,9 @@
         "pl": "Pieczęć Uzdrowienia",
         "pt": "Selo da cura"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3911,7 +4406,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3939,7 +4438,9 @@
         "pl": "Pieczęć Boskości",
         "pt": "Selo da divindade"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3990,7 +4491,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4018,7 +4523,11 @@
         "pl": "Demon",
         "pt": "Demônio"
       },
-      "tags": ["guardianPet", "cashShop", "valuable"],
+      "tags": [
+        "guardianPet",
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4042,10 +4551,16 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -4081,7 +4596,11 @@
         "pl": "Duch Strażnika",
         "pt": "Espír. Guardião"
       },
-      "tags": ["guardianPet", "cashShop", "valuable"],
+      "tags": [
+        "guardianPet",
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4117,10 +4636,16 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -4180,10 +4705,16 @@
           "after": "options"
         }
       ],
-      "groundLabels": [{"style": "santaInvitation"}],
+      "groundLabels": [
+        {
+          "style": "santaInvitation"
+        }
+      ],
       "tooltipLayout": "noDurabilityLine",
       "tooltipLayoutChanges": {
-        "hide": ["blankAfterOptions"]
+        "hide": [
+          "blankAfterOptions"
+        ]
       },
       "width": 1,
       "height": 1,
@@ -4215,10 +4746,16 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -4249,7 +4786,9 @@
         "pl": "Pierścień Przemiany w Bałwana",
         "pt": "Anel Transf. Homem da Neve"
       },
-      "tags": ["transformationRing"],
+      "tags": [
+        "transformationRing"
+      ],
       "description": [
         {
           "text": "@unableToEquipWithADifferentTransformationRing",
@@ -4257,7 +4796,11 @@
           "after": "options"
         }
       ],
-      "groundLabels": [{"style": "transformationRing"}],
+      "groundLabels": [
+        {
+          "style": "transformationRing"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4288,7 +4831,9 @@
         "pl": "Talizman Wskrzeszenia",
         "pt": "Talismã da ressurreição"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4316,7 +4861,9 @@
         "pl": "Talizman Mobilności",
         "pt": "Talismã da mobilidade"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -4348,7 +4895,9 @@
             "uk": "Зберігає розташування клацанням правою кнопкою миші.",
             "zh-TW": "點選滑鼠右鍵儲存位置。"
           },
-          "when": ["durability=2"],
+          "when": [
+            "durability=2"
+          ],
           "color": "blue"
         },
         {
@@ -4365,7 +4914,9 @@
             "uk": "Повернення до збереженого місця клацанням.",
             "zh-TW": "單擊即可返回已儲存的位置。"
           },
-          "when": ["durability=1"],
+          "when": [
+            "durability=1"
+          ],
           "color": "blue"
         }
       ],
@@ -4397,7 +4948,9 @@
         "pl": "Miecz/Buława/Włócznia",
         "pt": "Espada/Maça/Lança"
       },
-      "tags": ["gambleItem"],
+      "tags": [
+        "gambleItem"
+      ],
       "description": [
         {
           "text": "@itemSkillLuckOptionWillBeRandomlyAdded"
@@ -4429,7 +4982,9 @@
         "pl": "Kostur",
         "pt": "Bastão"
       },
-      "tags": ["gambleItem"],
+      "tags": [
+        "gambleItem"
+      ],
       "description": [
         {
           "text": "@itemSkillLuckOptionWillBeRandomlyAdded"
@@ -4461,7 +5016,9 @@
         "pl": "Łuk/Kusza",
         "pt": "Arco/Besta"
       },
-      "tags": ["gambleItem"],
+      "tags": [
+        "gambleItem"
+      ],
       "description": [
         {
           "text": "@itemSkillLuckOptionWillBeRandomlyAdded"
@@ -4493,7 +5050,9 @@
         "pl": "Berło",
         "pt": "Cetro"
       },
-      "tags": ["gambleItem"],
+      "tags": [
+        "gambleItem"
+      ],
       "description": [
         {
           "text": "@itemSkillLuckOptionWillBeRandomlyAdded"
@@ -4525,7 +5084,9 @@
         "pl": "Różdżka",
         "pt": "Cajado"
       },
-      "tags": ["gambleItem"],
+      "tags": [
+        "gambleItem"
+      ],
       "description": [
         {
           "text": "@itemSkillLuckOptionWillBeRandomlyAdded"
@@ -4557,7 +5118,11 @@
         "pl": "Pierścień Pandy",
         "pt": "Anel do Panda"
       },
-      "tags": ["pandaOrSkeleton", "transformationRing", "valuable"],
+      "tags": [
+        "pandaOrSkeleton",
+        "transformationRing",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4620,7 +5185,11 @@
           "after": "options"
         }
       ],
-      "groundLabels": [{"style": "transformationRing"}],
+      "groundLabels": [
+        {
+          "style": "transformationRing"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4656,7 +5225,10 @@
         "pl": "Zwierzak Panda",
         "pt": "Animal de estimação Panda"
       },
-      "tags": ["pandaOrSkeleton", "valuable"],
+      "tags": [
+        "pandaOrSkeleton",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@autoCollectsZen",
@@ -4684,10 +5256,16 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -4723,7 +5301,9 @@
         "pl": "Talizman Strażnika",
         "pt": "Talismã do Guardião"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -4801,7 +5381,9 @@
         "pl": "Talizman Ochrony Przedmiotu",
         "pt": "Talismã de Proteção de Item"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -4889,10 +5471,16 @@
         },
         {
           "text": "@talismanOfWingsOfSatan",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4928,10 +5516,16 @@
         },
         {
           "text": "@talismanOfWingsOfHeaven",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -4967,10 +5561,16 @@
         },
         {
           "text": "@talismanOfWingsOfElf",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5006,10 +5606,16 @@
         },
         {
           "text": "@talismanOfWingOfCurse",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5045,10 +5651,16 @@
         },
         {
           "text": "@talismanOfCapeOfEmperor",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5084,10 +5696,16 @@
         },
         {
           "text": "@talismanOfWingsOfDragon",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5123,10 +5741,16 @@
         },
         {
           "text": "@talismanOfWingsOfSoul",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5162,10 +5786,16 @@
         },
         {
           "text": "@talismanOfWingsOfSpirits",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5201,10 +5831,16 @@
         },
         {
           "text": "@talismanOfWingOfDespair",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5240,10 +5876,16 @@
         },
         {
           "text": "@talismanOfWingsOfDarkness",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "talismanOfWings"}],
+      "groundLabels": [
+        {
+          "style": "talismanOfWings"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5269,7 +5911,9 @@
         "pl": "Mistrzowska Pieczęć Wzniesienia",
         "pt": "Selo Mestre da Ascensão"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@increasesExperience",
@@ -5281,10 +5925,16 @@
         },
         {
           "text": "@attackRateAndDefenseRateIncrease",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5313,7 +5963,9 @@
         "pl": "Mistrzowska Pieczęć Bogactwa",
         "pt": "Selo Mestre da Riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@increasesExperienceAndDrops",
@@ -5395,7 +6047,11 @@
         "pl": "Karta postaci: Magic Gladiator",
         "pt": "Carta de Personagem - Gladiador Mágico"
       },
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "tradable": false,
       "droppable": false,
       "personalShopSellable": false
@@ -5409,7 +6065,11 @@
         "pl": "Karta postaci: Dark Lord",
         "pt": "Carta de Personagem - Lorde Sombrio"
       },
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "tradable": false,
       "droppable": false,
       "personalShopSellable": false
@@ -5423,7 +6083,11 @@
         "pl": "Klucz miejsca na postać",
         "pt": "Fenda de Chave de Personagem"
       },
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "slot": "mainHand",
       "tradable": false,
       "droppable": false,
@@ -5438,7 +6102,9 @@
         "pl": "Zwój doświadczenia grupy",
         "pt": "Pergaminho de EXP de grupo"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -5483,7 +6149,9 @@
         "pl": "Aura zwiększenia max AG",
         "pt": "Aura de aumento de AG máx"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -5528,7 +6196,9 @@
         "pl": "Aura zwiększenia max SD",
         "pt": "Aura de aumento de SD máx"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -5573,7 +6243,9 @@
         "pl": "Zwierzak Jednorożec",
         "pt": "Unic. Est."
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@autoCollectsZen",
@@ -5601,10 +6273,16 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -5640,7 +6318,9 @@
         "pl": "Zabójczy Pierścień Czarodzieja",
         "pt": "Anel do Mago Letal"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@cannotRepair",
@@ -5684,7 +6364,11 @@
         "pl": "Szafirowy pierścień",
         "pt": "Anel de safira"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5705,7 +6389,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -5734,7 +6422,11 @@
         "pl": "Rubinowy pierścień",
         "pt": "Anel de rubi"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5755,7 +6447,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -5784,7 +6480,11 @@
         "pl": "Topazowy pierścień",
         "pt": "Anel de topázio"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5805,7 +6505,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -5834,7 +6538,11 @@
         "pl": "Ametystowy pierścień",
         "pt": "Anel de ametista"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5855,7 +6563,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -5884,7 +6596,11 @@
         "pl": "Rubinowy naszyjnik",
         "pt": "Colar de rubi"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5905,7 +6621,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -5934,7 +6654,11 @@
         "pl": "Szmaragdowy naszyjnik",
         "pt": "Colar de esmeralda"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5955,7 +6679,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -5984,7 +6712,11 @@
         "pl": "Szafirowy naszyjnik",
         "pt": "Colar de safira"
       },
-      "tags": ["cashShop", "gemJewelry", "valuable"],
+      "tags": [
+        "cashShop",
+        "gemJewelry",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3"
@@ -5993,7 +6725,11 @@
           "text": "@increasesAcquisitionRateOfManaAfterHuntingMonstersMana8"
         }
       ],
-      "groundLabels": [{"style": "eventJewelry"}],
+      "groundLabels": [
+        {
+          "style": "eventJewelry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "pendant",
@@ -6022,7 +6758,9 @@
         "pl": "Pieczęć Bogactwa",
         "pt": "Selo da riqueza"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6041,7 +6779,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "seal"}],
+      "groundLabels": [
+        {
+          "style": "seal"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6153,7 +6895,9 @@
         "pl": "Bilet wolnego wstępu do Chaos Castle",
         "pt": "Bilhete Ac. Livre Cast. Caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6178,14 +6922,22 @@
         },
         {
           "text": "@durability",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         },
         {
           "text": "@usableTimes",
-          "when": ["timed"]
+          "when": [
+            "timed"
+          ]
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -6214,7 +6966,11 @@
         "pl": "Pierścień Przemiany w Szkieleta",
         "pt": "Anel Transf. de Esqueleto"
       },
-      "tags": ["pandaOrSkeleton", "transformationRing", "valuable"],
+      "tags": [
+        "pandaOrSkeleton",
+        "transformationRing",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -6298,7 +7054,11 @@
           "after": "options"
         }
       ],
-      "groundLabels": [{"style": "transformationRing"}],
+      "groundLabels": [
+        {
+          "style": "transformationRing"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -6334,7 +7094,10 @@
         "pl": "Zwierzak Szkielet",
         "pt": "Mascote esqueleto"
       },
-      "tags": ["pandaOrSkeleton", "valuable"],
+      "tags": [
+        "pandaOrSkeleton",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@collectsSurroundingZen",
@@ -6378,7 +7141,9 @@
         },
         {
           "text": "@life",
-          "when": ["!timed"]
+          "when": [
+            "!timed"
+          ]
         },
         {
           "text": {
@@ -6415,10 +7180,16 @@
           "after": "options"
         }
       ],
-      "groundLabels": [{"style": "pet"}],
+      "groundLabels": [
+        {
+          "style": "pet"
+        }
+      ],
       "tooltipLayout": "noDurabilityLine",
       "tooltipLayoutChanges": {
-        "hide": ["blankAfterOptions"]
+        "hide": [
+          "blankAfterOptions"
+        ]
       },
       "width": 1,
       "height": 1,
@@ -6454,7 +7225,9 @@
         "pl": "Bilet wstępu na płatny kanał",
         "pt": "Bilhete Ac. a Canal Pago"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6515,7 +7288,9 @@
         "pl": "Bilet wolnego wstępu do Doppelganger",
         "pt": "Bilhete Ac. Livre Doppeganger"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6540,7 +7315,11 @@
           "text": "@usableTimes"
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -6569,7 +7348,9 @@
         "pl": "Bilet wolnego wstępu do Varka",
         "pt": "Bilhete Ac. Livre Varka"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6609,7 +7390,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -6638,7 +7423,9 @@
         "pl": "Bilet wolnego wstępu do Varka (mapa 7)",
         "pt": "Bil. Ac. Livre Mapa 7 Varka"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -6678,7 +7465,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "ticket"}],
+      "groundLabels": [
+        {
+          "style": "ticket"
+        }
+      ],
       "tooltipLayout": "noClassOrDurabilityLines",
       "width": 1,
       "height": 1,
@@ -6707,7 +7498,11 @@
         "pl": "Figurka jastrzębia",
         "pt": "Estatueta de falcão"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6731,7 +7526,11 @@
         "pl": "Figurka kozy",
         "pt": "Estatueta de bode"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6755,7 +7554,11 @@
         "pl": "Dębowy amulet",
         "pt": "Amuleto de carvalho"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6779,7 +7582,11 @@
         "pl": "Klonowy amulet",
         "pt": "Amuleto de bordo"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6803,7 +7610,11 @@
         "pl": "Złoty dębowy amulet",
         "pt": "Amuleto de carvalho dourado"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 2,
       "slot": "ring",
@@ -6827,7 +7638,11 @@
         "pl": "Złoty klonowy amulet",
         "pt": "Amuleto de bordo dourado"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 2,
       "slot": "ring",
@@ -6851,7 +7666,11 @@
         "pl": "Zużyta podkowa",
         "pt": "Ferradura gasta"
       },
-      "groundLabels": [{"style": "charm"}],
+      "groundLabels": [
+        {
+          "style": "charm"
+        }
+      ],
       "width": 1,
       "height": 1,
       "slot": "ring",
@@ -6875,7 +7694,9 @@
         "pl": "Bilet szczęścia I na zbroję",
         "pt": "1º Bilhete de Armadura da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -6917,7 +7738,9 @@
         "pl": "Bilet szczęścia I na spodnie",
         "pt": "1º Bilhete de Calças da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -6959,7 +7782,9 @@
         "pl": "Bilet szczęścia I na hełm",
         "pt": "1º Bilhete de Elmo da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7001,7 +7826,9 @@
         "pl": "Bilet szczęścia I na rękawice",
         "pt": "1º Bilhete de Luvas da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7043,7 +7870,9 @@
         "pl": "Bilet szczęścia I na buty",
         "pt": "1º Bilhete de Botas da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7085,7 +7914,9 @@
         "pl": "Bilet szczęścia II na zbroję",
         "pt": "2º Bilhete de Armadura da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7127,7 +7958,9 @@
         "pl": "Bilet szczęścia II na spodnie",
         "pt": "2º Bilhete de Calças da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7169,7 +8002,9 @@
         "pl": "Bilet szczęścia II na hełm",
         "pt": "2º Bilhete de Elmo da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7211,7 +8046,9 @@
         "pl": "Bilet szczęścia II na rękawice",
         "pt": "2º Bilhete de Luvas da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7253,7 +8090,9 @@
         "pl": "Bilet szczęścia II na buty",
         "pt": "2º Bilhete de Botas da Sorte"
       },
-      "tags": ["luckyItemTicket"],
+      "tags": [
+        "luckyItemTicket"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
@@ -7283,6 +8122,218 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 200,
+      "name": {
+        "en": "Ghost Horse"
+      },
+      "tags": [
+        "mount",
+        "hornMount",
+        "flying",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": "@life",
+          "when": [
+            "!timed"
+          ]
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name} +Destroy",
+            "de": "{name} +Zerstören",
+            "es": "{name} +Destruir",
+            "id": "{name} +Hancurkan",
+            "ja": "{name} +破壊",
+            "pl": "{name} +Zniszcz",
+            "pt": "{name} +Destruir",
+            "ru": "{name} +Уничтожить",
+            "tl": "{name} + Wasakin",
+            "uk": "{name} +Знищити",
+            "zh-TW": "{name} +摧毀"
+          },
+          "when": [
+            "excellentFlags=1"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name} +Protect",
+            "de": "{name} +Schützen",
+            "es": "{name} +Proteger",
+            "id": "{name} + Lindungi",
+            "ja": "{name} +守護",
+            "pl": "{name} +Chroń",
+            "pt": "{name} +Proteger",
+            "ru": "{name} +Защитить",
+            "tl": "{name} +Protektahan",
+            "uk": "{name} +Захистити",
+            "zh-TW": "{name} +保護"
+          },
+          "when": [
+            "excellentFlags=2"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name} +Illusion",
+            "de": "{name} +Illusion",
+            "es": "{name} +Ilusión",
+            "id": "{name} +Ilusi",
+            "ja": "{name} +幻影",
+            "pl": "{name} +Iluzja",
+            "pt": "{name} +Ilusão",
+            "ru": "{name} +Иллюзия",
+            "tl": "{name} +Ilusyon",
+            "uk": "{name} +Ілюзія",
+            "zh-TW": "{name} +幻象"
+          },
+          "when": [
+            "excellentFlags=4"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "blue"
+        }
+      ],
+      "tooltipLayout": "noClassOrDurabilityLines",
+      "width": 2,
+      "height": 2,
+      "slot": "pet",
+      "statProfile": "default",
+      "level": 300,
+      "durability": 255,
+      "excellentRaisesLevel": false,
+      "repairable": false,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "darkWizard": 2,
+        "darkKnight": 2,
+        "fairyElf": 2,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 2,
+        "rageFighter": 1
+      }
+    },
+    {
+      "number": 201,
+      "name": {
+        "en": "Shining Tail"
+      },
+      "tags": [
+        "mount",
+        "hornMount",
+        "flying",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": "@life",
+          "when": [
+            "!timed"
+          ]
+        }
+      ],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name} +Destroy",
+            "de": "{name} +Zerstören",
+            "es": "{name} +Destruir",
+            "id": "{name} +Hancurkan",
+            "ja": "{name} +破壊",
+            "pl": "{name} +Zniszcz",
+            "pt": "{name} +Destruir",
+            "ru": "{name} +Уничтожить",
+            "tl": "{name} + Wasakin",
+            "uk": "{name} +Знищити",
+            "zh-TW": "{name} +摧毀"
+          },
+          "when": [
+            "excellentFlags=1"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name} +Protect",
+            "de": "{name} +Schützen",
+            "es": "{name} +Proteger",
+            "id": "{name} + Lindungi",
+            "ja": "{name} +守護",
+            "pl": "{name} +Chroń",
+            "pt": "{name} +Proteger",
+            "ru": "{name} +Защитить",
+            "tl": "{name} +Protektahan",
+            "uk": "{name} +Захистити",
+            "zh-TW": "{name} +保護"
+          },
+          "when": [
+            "excellentFlags=2"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name} +Illusion",
+            "de": "{name} +Illusion",
+            "es": "{name} +Ilusión",
+            "id": "{name} +Ilusi",
+            "ja": "{name} +幻影",
+            "pl": "{name} +Iluzja",
+            "pt": "{name} +Ilusão",
+            "ru": "{name} +Иллюзия",
+            "tl": "{name} +Ilusyon",
+            "uk": "{name} +Ілюзія",
+            "zh-TW": "{name} +幻象"
+          },
+          "when": [
+            "excellentFlags=4"
+          ],
+          "color": "blue"
+        },
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "blue"
+        }
+      ],
+      "tooltipLayout": "noClassOrDurabilityLines",
+      "width": 2,
+      "height": 2,
+      "slot": "pet",
+      "statProfile": "default",
+      "level": 300,
+      "durability": 255,
+      "excellentRaisesLevel": false,
+      "repairable": false,
+      "requirements": {
+        "level": 300
+      },
+      "classRequirements": {
+        "darkWizard": 2,
+        "darkKnight": 2,
+        "fairyElf": 2,
+        "magicGladiator": 1,
+        "darkLord": 1,
+        "summoner": 2,
         "rageFighter": 1
       }
     }
