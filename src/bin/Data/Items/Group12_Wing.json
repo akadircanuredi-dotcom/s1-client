@@ -5372,13 +5372,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "darkWizard": 3
       }
     },
     {
@@ -5469,13 +5463,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "darkKnight": 3
       }
     },
     {
@@ -5566,13 +5554,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "fairyElf": 3
       }
     },
     {
@@ -5663,13 +5645,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "magicGladiator": 2
       }
     },
     {
@@ -5760,13 +5736,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "darkLord": 2
       }
     },
     {
@@ -5857,13 +5827,7 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
-        "rageFighter": 2
+        "summoner": 3
       }
     },
     {
@@ -5954,12 +5918,6 @@
         "level": 400
       },
       "classRequirements": {
-        "darkWizard": 3,
-        "darkKnight": 3,
-        "fairyElf": 3,
-        "magicGladiator": 2,
-        "darkLord": 2,
-        "summoner": 3,
         "rageFighter": 2
       }
     },

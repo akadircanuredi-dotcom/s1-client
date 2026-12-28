@@ -3825,7 +3825,10 @@ void ReceiveAction(const BYTE* ReceiveBuffer, int Size)
     // OpenMU sends 0 for an animation without a target; local characters can use key 0 too.
     iTargetIndex = iTargetKey != NoActionTargetKey ? FindCharacterIndex(iTargetKey) : MAX_CHARACTERS_CLIENT;
 
-    if (!c->SafeZone && c->Helper.Type == MODEL_DARK_HORSE_ITEM)
+    // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for riding action]
+    if (!c->SafeZone && (c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+                         VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)))
+    // [VEYLORA-CUSTOM END]
     {
         // on a Dark Horse, don't show
 
@@ -4668,7 +4671,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     case AT_SKILL_FORCE:
     case AT_SKILL_FORCE_WAVE:
     case AT_SKILL_FORCE_WAVE_STR:
-        if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if (((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_STRIKE);
         }
@@ -4686,7 +4693,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     case AT_SKILL_FIREBURST:
     case AT_SKILL_FIREBURST_STR:
     case AT_SKILL_FIREBURST_MASTERY:
-        if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if (((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_STRIKE);
         }
@@ -4865,7 +4876,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_SPACE_SPLIT:
-        if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if (((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_STRIKE);
         }
@@ -4885,7 +4900,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         g_CharacterRegisterBuff(to, eBuff_AddSkill);
 
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -4907,7 +4926,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_STUN:
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -4931,7 +4954,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_REMOVAL_STUN:
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -4960,7 +4987,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_INVISIBLE:
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -4992,7 +5023,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_REMOVAL_INVISIBLE:
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -5018,7 +5053,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
 
     case AT_SKILL_MANA:
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -5055,7 +5094,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
             UnRegisterBuff(eBuff_AddCriticalDamage, to);
             UnRegisterBuff(eBuff_AddMana, to);
         }
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -5098,7 +5141,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         g_CharacterRegisterBuff(to, eBuff_AddCriticalDamage);
 
-        if (sc->Helper.Type == MODEL_DARK_HORSE_ITEM && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if ((sc->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_ATTACK_MAGIC);
         }
@@ -5113,7 +5160,11 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->AttackTime = 1;
         break;
     case AT_SKILL_PARTY_TELEPORT:
-        if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) && !sc->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        if (((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+             VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type)) &&
+            !sc->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_TELEPORT);
         }
@@ -5194,7 +5245,10 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         {
             SetAction(so, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
         }
-        else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA) && (sc->Helper.Type <= MODEL_DARK_HORSE_ITEM))
+        // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+                 VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type))
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(so, PLAYER_ATTACK_RIDE_STRIKE);
         }
@@ -5322,7 +5376,10 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
             {
                 SetAction(&sc->Object, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
             }
-            else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA) && (sc->Helper.Type <= MODEL_DARK_HORSE_ITEM))
+            // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+                 VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type))
+        // [VEYLORA-CUSTOM END]
             {
                 SetAction(&sc->Object, PLAYER_ATTACK_RIDE_STRIKE);
             }
@@ -5596,7 +5653,10 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
                 {
                     SetAction(so, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
                 }
-                else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA) && (sc->Helper.Type <= MODEL_DARK_HORSE_ITEM))
+                // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+                 VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type))
+        // [VEYLORA-CUSTOM END]
                 {
                     SetAction(so, PLAYER_ATTACK_RIDE_STRIKE);
                 }
@@ -5684,7 +5744,10 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
                 {
                     SetAction(&sc->Object, PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE);
                 }
-                else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA) && (sc->Helper.Type <= MODEL_DARK_HORSE_ITEM))
+                // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for mounted skill actions]
+        else if ((sc->Helper.Type >= MODEL_HORN_OF_UNIRIA && sc->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+                 VeyloraModules::CustomItems::IsCustomMountModel(sc->Helper.Type))
+        // [VEYLORA-CUSTOM END]
                 {
                     SetAction(&sc->Object, PLAYER_ATTACK_RIDE_STRIKE);
                 }

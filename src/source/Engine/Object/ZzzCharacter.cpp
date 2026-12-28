@@ -4916,7 +4916,11 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             VectorCopy(ap, pObj->Position);
             pObj->Angle[2] = BkO;
 
-            if ((c->Helper.Type >= MODEL_HORN_OF_UNIRIA && c->Helper.Type <= MODEL_DARK_HORSE_ITEM) && !c->SafeZone)
+            // [VEYLORA-CUSTOM START: Treat custom mounts like Dark Horse for Dark Scream riding pose]
+            if (((c->Helper.Type >= MODEL_HORN_OF_UNIRIA && c->Helper.Type <= MODEL_DARK_HORSE_ITEM) ||
+                 VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)) &&
+                !c->SafeZone)
+            // [VEYLORA-CUSTOM END]
             {
                 SetAction(o, PLAYER_ATTACK_RIDE_STRIKE);
             }
@@ -7718,6 +7722,10 @@ LinkedPartShadow LinkedPartShadowOf(int type, const OBJECT& o)
     case MODEL_LITTLE_WARRIORS_CLOAK: // Little Warrior's Cloak
         return LinkedPartShadow::Cloth;
     default:
+        // [VEYLORA-CUSTOM START: Cast body shadow for custom wings]
+        if (VeyloraModules::CustomItems::IsCustomWingModel(type))
+            return LinkedPartShadow::Body;
+        // [VEYLORA-CUSTOM END]
         return o.m_pCloth ? LinkedPartShadow::Cloth : LinkedPartShadow::None;
     }
 }
