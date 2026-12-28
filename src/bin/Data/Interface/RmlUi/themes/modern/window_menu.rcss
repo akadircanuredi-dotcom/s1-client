@@ -10,9 +10,11 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	top: 284px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking & Commands rows] */
+	top: 222px;
 	width: 112px;
-	height: 146px;
+	height: 186px;
+	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	background-color: token(surface-panel);
 	border: 1px token(border-frame);

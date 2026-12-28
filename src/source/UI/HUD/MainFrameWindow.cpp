@@ -166,6 +166,10 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("party_tooltip", &model.partyTooltip);
     c.Bind("guild_tooltip", &model.guildTooltip);
     c.Bind("command_tooltip", &model.commandTooltip);
+    // [VEYLORA-CUSTOM START: Quest (T) button bindings for modern Look-3 bottom bar]
+    c.Bind("quest_open", &model.questOpen);
+    c.Bind("quest_tooltip", &model.questTooltip);
+    // [VEYLORA-CUSTOM END]
     c.Bind("coord_x", &model.coordX);
     c.Bind("coord_y", &model.coordY);
 
@@ -329,6 +333,10 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickGuild(); });
     c.BindEventCallback("mainframe_command_click",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCommand(); });
+    // [VEYLORA-CUSTOM START: Quest (T) button click callback]
+    c.BindEventCallback("mainframe_quest_click",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickQuest(); });
+    // [VEYLORA-CUSTOM END]
 }
 
 void mu::ui::window::CMainFrameWindow::OnRmlReloaded()
@@ -476,6 +484,14 @@ bool mu::ui::window::CMainFrameWindow::Update()
         if (g_pNewUIHotKey->CanToggleWindowByButton())
             g_pNewUIHotKey->ToggleCommandWindow();
     }
+    // [VEYLORA-CUSTOM START: Quest (T) button click handler]
+    if (m_bRmlQuestClicked)
+    {
+        m_bRmlQuestClicked = false;
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MYQUEST);
+        PlayBuffer(SOUND_CLICK01);
+    }
+    // [VEYLORA-CUSTOM END]
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     if (m_bRmlCShopClicked)
     {
@@ -728,6 +744,15 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
              g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GUILDINFO));
     syncBool(&MainFrameRmlModel::commandOpen, "command_open",
              g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_COMMAND));
+    // [VEYLORA-CUSTOM START: Quest (T) button state and localized tooltip]
+    {
+        wchar_t questTip[64] = {0};
+        mu_swprintf(questTip, L"%ls(T)", I18N::Game::Quest);
+        syncWide(&MainFrameRmlModel::questTooltip, "quest_tooltip", questTip);
+    }
+    syncBool(&MainFrameRmlModel::questOpen, "quest_open",
+             g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYQUEST));
+    // [VEYLORA-CUSTOM END]
     if (Hero != nullptr && (Hero->PositionX != m_iCoordHeroX || Hero->PositionY != m_iCoordHeroY))
     {
         m_iCoordHeroX = Hero->PositionX;

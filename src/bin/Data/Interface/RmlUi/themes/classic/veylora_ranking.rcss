@@ -1,0 +1,67 @@
+/* [VEYLORA-CUSTOM] Classic theme styling for VeyloraModules::CRankingWindow. */
+#panel {
+	transform: none;
+	width: 540dp;
+	height: 330dp;
+	background-color: transparent;
+	decorator: none;
+	border-width: 0;
+	font-family: "token(font-body)";
+	font-size: calc(9.5dp * var(--text-scale, 1));
+	color: token(text-primary);
+}
+#frame_fill {
+	position: absolute;
+	left: -8dp; top: 0; right: -8dp; bottom: -10dp;
+	background-color: rgba(15, 17, 22, 232);
+	border: 2dp #8a6d3b;
+	border-radius: 4dp;
+}
+#drag_strip { position: absolute; left: 0; right: 0; top: 0; height: 28dp; pointer-events: auto; }
+.window-shell-content, .window-shell-content.has-title {
+	left: 8dp; right: 8dp; top: 6dp; bottom: 8dp;
+	padding: 0; display: block; pointer-events: none;
+	background-color: transparent; border-width: 0;
+}
+#window_controls { position: absolute; right: 4dp; top: 4dp; z-index: 10; pointer-events: auto; }
+#window_controls button {
+	display: inline-block; width: 18dp; height: 18dp; margin-left: 3dp;
+	background-color: #2b2218; border: 1dp #8a6d3b; color: #f0d7a0;
+	cursor: pointer; text-align: center; line-height: 16dp;
+}
+#window_controls button:hover { background-color: #5c1f1a; color: #ffffff; }
+#rank_header {
+	position: absolute; left: 0; right: 46dp; top: 2dp; height: 22dp;
+	display: flex; align-items: center; gap: 6dp; pointer-events: auto;
+}
+#rank_title { font-weight: bold; color: #e8c468; font-size: calc(11dp * var(--text-scale, 1)); }
+.nav-btn { width: 20dp; height: 18dp; background-color: #261e16; border: 1dp #8a6d3b; color: #f0d7a0; cursor: pointer; }
+#rank_tabs { position: absolute; left: 0; right: 0; top: 28dp; height: 22dp; display: flex; gap: 3dp; pointer-events: auto; }
+.tab-btn { flex: 1; height: 20dp; background-color: #1f1b18; border: 1dp #5c4b34; color: #cbbba0; cursor: pointer; font-size: calc(8.5dp * var(--text-scale, 1)); }
+.tab-btn.active { background-color: #6b2419; border-color: #d4aa48; color: #ffe9b8; font-weight: bold; }
+#rank_body { position: absolute; left: 0; right: 0; top: 54dp; bottom: 0; pointer-events: auto; }
+#photo_slot { position: absolute; left: 0; top: 0; bottom: 0; width: 170dp; background-color: rgba(8, 10, 14, 210); border: 1dp #6e5832; cursor: move; overflow: hidden; }
+#photo_slot.hidden { display: none; }
+#photo_image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#photo_help { display: none; }
+#selected_card { position: absolute; left: 0; right: 0; bottom: 0; padding: 4dp 6dp; background-color: rgba(10, 10, 14, 195); border-top: 1dp #6e5832; text-align: center; pointer-events: none; }
+#sel_name { color: #ffe094; font-weight: bold; font-size: calc(10dp * var(--text-scale, 1)); }
+#sel_class { color: #c7d0df; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#sel_stats { color: #9de2a0; font-size: calc(8.5dp * var(--text-scale, 1)); }
+#rank_table_wrap { position: absolute; left: 178dp; right: 0; top: 0; bottom: 0; background-color: rgba(12, 14, 18, 200); border: 1dp #6e5832; }
+#rank_table_wrap.full { left: 0; }
+#rank_cols { height: 20dp; line-height: 20dp; padding: 0 6dp; background-color: #241d15; border-bottom: 1dp #8a6d3b; color: #f0cf80; font-weight: bold; display: flex; }
+#rank_rows { position: absolute; left: 0; right: 0; top: 20dp; bottom: 0; overflow: hidden scroll; }
+.rank-row { height: 18dp; line-height: 18dp; padding: 0 6dp; display: flex; border-bottom: 1dp rgba(255, 255, 255, 16); cursor: pointer; }
+.rank-row:hover { background-color: rgba(160, 125, 58, 55); }
+.rank-row.selected { background-color: rgba(190, 140, 50, 85); color: #ffffff; font-weight: bold; }
+.c-rank { width: 24dp; color: #d8c088; }
+.c-name { flex: 1.4; overflow: hidden; white-space: nowrap; }
+.c-class { flex: 1.1; overflow: hidden; white-space: nowrap; color: #b9c4d6; }
+.c-score { width: 56dp; text-align: right; color: #ffe094; }
+.c-sub { width: 48dp; text-align: right; color: #a7d1e8; }
+.vip-badge { display: inline-block; width: 12dp; height: 12dp; line-height: 12dp; margin-right: 3dp; text-align: center; border-radius: 2dp; font-size: 7.5dp; font-weight: bold; }
+.vip-badge.vip-1 { background-color: #6b7280; color: #f8fafc; }
+.vip-badge.vip-2 { background-color: #b45309; color: #fef3c7; }
+.vip-badge.hidden, .rank-status.hidden { display: none; }
+.rank-status { padding: 18dp; text-align: center; color: #b8a88c; }

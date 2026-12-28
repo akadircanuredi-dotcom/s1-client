@@ -1,0 +1,60 @@
+<rml>
+<head>
+	<title>Ranking</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="veylora_ranking.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- [VEYLORA-CUSTOM] In-game 3D Character Ranking window (VeyloraModules::CRankingWindow, U Menu / F7). -->
+<body template="window_shell" data-model="veylora_ranking">
+	<div id="frame_fill"></div>
+	<div id="drag_strip"></div>
+	<div id="window_controls">
+		<button id="btn_refresh" data-event-click="ranking_refresh()">R</button>
+		<button id="btn_close_x" data-event-click="ranking_close()">x</button>
+	</div>
+	<div id="rank_header">
+		<button class="nav-btn" data-event-click="ranking_prev()">&lt;</button>
+		<span id="rank_title">{{title}} — {{category_name}}</span>
+		<button class="nav-btn" data-event-click="ranking_next()">&gt;</button>
+	</div>
+	<div id="rank_tabs">
+		<button class="tab-btn" data-for="tab : tabs" data-class-active="tab.active" data-event-click="ranking_category(tab.index)">{{tab.label}}</button>
+	</div>
+	<div id="rank_body">
+		<div id="photo_slot" data-class-hidden="is_guild_view">
+			<img id="photo_image"/>
+			<div id="photo_help"></div>
+			<div id="selected_card">
+				<div id="sel_name">{{selected_name}}</div>
+				<div id="sel_class">{{selected_class}}</div>
+				<div id="sel_stats">{{col_score}}: {{selected_score}}</div>
+			</div>
+		</div>
+		<div id="rank_table_wrap" data-class-full="is_guild_view">
+			<div id="rank_cols">
+				<span class="c-rank">#</span>
+				<span class="c-name">Name</span>
+				<span class="c-class">Class</span>
+				<span class="c-score">{{col_score}}</span>
+				<span class="c-sub">{{col_sub}}</span>
+			</div>
+			<div id="rank_rows" class="scroll-pane">
+				<div class="rank-status" data-class-hidden="!loading">Loading...</div>
+				<div class="rank-status" data-class-hidden="!empty">No entries yet.</div>
+				<div class="rank-row" data-for="row : rows" data-class-selected="row.selected" data-event-click="ranking_select(row.index)">
+					<span class="c-rank">{{row.rank_text}}</span>
+					<span class="c-name">
+						<span class="vip-badge vip-1" data-class-hidden="row.vip != 1">S</span>
+						<span class="vip-badge vip-2" data-class-hidden="row.vip != 2">G</span>
+						{{row.name}}
+					</span>
+					<span class="c-class">{{row.class_name}}</span>
+					<span class="c-score">{{row.score_text}}</span>
+					<span class="c-sub">{{row.sub_text}}</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

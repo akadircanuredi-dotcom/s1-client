@@ -100,6 +100,12 @@ namespace mu::ui::window
         {
             m_bRmlCommandClicked = true;
         }
+        // [VEYLORA-CUSTOM START: Quest (T) button callback for modern Look-3 bottom bar]
+        void RmlClickQuest()
+        {
+            m_bRmlQuestClicked = true;
+        }
+        // [VEYLORA-CUSTOM END]
 
     private:
         void SyncRmlModel();
@@ -166,6 +172,10 @@ namespace mu::ui::window
             // coordinates.
             bool partyOpen = false, guildOpen = false, commandOpen = false;
             Rml::String partyTooltip, guildTooltip, commandTooltip;
+            // [VEYLORA-CUSTOM START: Quest (T) button state/tooltip for modern Look-3 bottom bar]
+            bool questOpen = false;
+            Rml::String questTooltip;
+            // [VEYLORA-CUSTOM END]
             Rml::String coordX, coordY;
 
             // Alert-blink dots: bound boolean + CSS dot, computed each frame from the same state
@@ -227,6 +237,9 @@ namespace mu::ui::window
         bool m_bRmlPartyClicked = false;
         bool m_bRmlGuildClicked = false;
         bool m_bRmlCommandClicked = false;
+        // [VEYLORA-CUSTOM START: Quest (T) button click flag]
+        bool m_bRmlQuestClicked = false;
+        // [VEYLORA-CUSTOM END]
 
         // The tile coordX/coordY were formatted for, so they're formatted only when the hero moves.
         int m_iCoordHeroX = -1;

@@ -4,7 +4,8 @@
 
 /* The modern theme's flat backing, and the readout variant this theme doesn't use. */
 #gauge_fill_left, #gauge_fill_right, #item_band_fill, #skill_band_fill, #gauge_frame,
-.gauge-num.value-full {
+.gauge-num.value-full,
+#btn_quest /* [VEYLORA-CUSTOM] */ {
 	display: none;
 }
 

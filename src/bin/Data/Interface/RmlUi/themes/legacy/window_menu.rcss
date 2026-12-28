@@ -22,18 +22,20 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	top: 284px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking & Commands rows] */
+	top: 244px;
 	width: 112px;
-	height: 146px;
+	height: 186px;
+	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	pointer-events: auto;
 }
 
-#back { position: absolute; left: 0; top: 0; width: 112px; height: 145px; decorator: image(wmenu-back); }
+#back { position: absolute; left: 0; top: 0; width: 112px; height: 185px; decorator: image(wmenu-back); } /* [VEYLORA-CUSTOM] */
 #frame_up { position: absolute; left: 0; top: 0; width: 112px; height: 45px; decorator: image(wmenu-up); }
 .frame-middle { position: absolute; left: 0; width: 112px; height: 15px; decorator: image(wmenu-middle); }
 /* Drawn at REFERENCE_HEIGHT - 50 - 45, over the last middle tile. */
-#frame_down { position: absolute; left: 0; top: 101px; width: 112px; height: 45px; decorator: image(wmenu-down); }
+#frame_down { position: absolute; left: 0; top: 141px; width: 112px; height: 45px; decorator: image(wmenu-down); } /* [VEYLORA-CUSTOM] */
 .line { position: absolute; left: 15px; width: 82px; height: 2px; decorator: image(wmenu-line); }
 
 /* Rows start 20 below the top, 20 tall each, the full 112 wide -- the original's hover boxes. */

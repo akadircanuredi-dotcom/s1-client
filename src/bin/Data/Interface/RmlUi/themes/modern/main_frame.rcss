@@ -1,320 +1,274 @@
-/* Modern theme for main_frame.rml: flat background-color/border shapes instead of the original
-   art. The corner buttons are in main_frame_top.rml, so #buttons is hidden here.
+/* [VEYLORA-CUSTOM START: Modern theme bottom HUD bar replaced with Takumi Look-3 Dragon-Orb bar] */
+/* Only the bottom HUD bar is changed; every other window in the modern theme remains untouched. */
 
-   .slot-frame (shared border/radius) and .slot-fill (translucent dark backing) give every
-   slot-like element one consistent look. #item_slots/#skill_slots take .slot-frame only: the
-   strip's own segments (#item_band_fill, #skill_band_fill) already back them. */
+@spritesheet look3-bar-sheet     { src: hud/hud_bar.tga;       look3-bar: 0px 0px 934px 106px; }
+@spritesheet look3-orb-bg-sheet  { src: hud/hud_orb_bg.tga;    look3-orb-bg: 0px 0px 96px 96px; }
+@spritesheet look3-orb-red-sheet { src: hud/hud_orb_red.tga;   look3-orb-red: 0px 0px 128px 128px; }
+@spritesheet look3-orb-grn-sheet { src: hud/hud_orb_green.tga; look3-orb-green: 0px 0px 128px 128px; }
+@spritesheet look3-orb-blu-sheet { src: hud/hud_orb_blue.tga;  look3-orb-blue: 0px 0px 128px 128px; }
+@spritesheet look3-sd-sheet      { src: hud/hud_sd.jpg;        look3-sd: 0px 0px 122px 16px; }
+@spritesheet look3-ag-sheet      { src: hud/hud_ag.jpg;        look3-ag: 0px 0px 122px 16px; }
 
-/* The original art, the bottom button row, and the readout variant this theme doesn't use. */
-.frame-art, .exp-frame, #buttons, .gauge-num.value-current {
+@spritesheet look3-btn-char-sheet {
+	src: hud/hud_btn_1.tga;
+	look3-btn-char-n: 0px 0px 35px 38px;
+	look3-btn-char-h: 0px 38px 35px 38px;
+	look3-btn-char-p: 0px 76px 35px 38px;
+}
+@spritesheet look3-btn-inv-sheet {
+	src: hud/hud_btn_2.tga;
+	look3-btn-inv-n: 0px 0px 35px 38px;
+	look3-btn-inv-h: 0px 38px 35px 38px;
+	look3-btn-inv-p: 0px 76px 35px 38px;
+}
+@spritesheet look3-btn-friend-sheet {
+	src: hud/hud_btn_3.tga;
+	look3-btn-friend-n: 0px 0px 35px 38px;
+	look3-btn-friend-h: 0px 38px 35px 38px;
+	look3-btn-friend-p: 0px 76px 35px 38px;
+}
+@spritesheet look3-btn-menu-sheet {
+	src: hud/hud_btn_4.tga;
+	look3-btn-menu-n: 0px 0px 35px 38px;
+	look3-btn-menu-h: 0px 38px 35px 38px;
+	look3-btn-menu-p: 0px 76px 35px 38px;
+}
+@spritesheet look3-btn-shop-sheet {
+	src: hud/hud_btn_5.tga;
+	look3-btn-shop-n: 0px 0px 35px 38px;
+	look3-btn-shop-h: 0px 38px 35px 38px;
+	look3-btn-shop-p: 0px 76px 35px 38px;
+}
+@spritesheet look3-btn-quest-sheet {
+	src: hud/hud_btn_6.tga;
+	look3-btn-quest-n: 0px 0px 35px 38px;
+	look3-btn-quest-h: 0px 38px 35px 38px;
+	look3-btn-quest-p: 0px 76px 35px 38px;
+}
+
+/* Hide unused S6 flat chrome, classic extra buttons, and duplicate text labels. */
+#gauge_fill_left, #gauge_fill_right, #item_band_fill, #skill_band_fill, #gauge_frame,
+#dragon_left, #dragon_right, #frame_middle, #frame_right,
+#btn_party, #btn_guild, #btn_command, #coords,
+.exp-frame, .btn-icon-label, .gauge-num.value-full, .gauge-fill-horizontal {
 	display: none;
 }
 
-/* Every .hud-part places itself (main_frame.rml). This theme docks them all at the bottom centre
-   where the original drew them: margin-left is the part's x in the original's 640x480 frame
-   minus 320, bottom is 480 minus its lower edge. Move a part by changing its rule alone; its
-   contents are laid out from its own corner. */
-/* The root measures the strip plus EXP; popups may overflow above it. */
-#hud_layout { position: absolute; left: 50%; bottom: 0; margin-left: -320dp;
-    width: 640dp; height: 51dp; overflow: visible; pointer-events: none; }
-#hud_layout.workspace-placed { margin-left: 0; bottom: auto; transform-origin: left top; }
-.hud-part {
+#hud_layout {
 	position: absolute;
 	left: 50%;
-	font-family: "token(font-body)";
-	font-size: calc(9dp * var(--text-scale, 1));
+	bottom: 0;
+	margin-left: -320dp;
+	width: 640dp;
+	height: 73dp;
+	overflow: visible;
+	pointer-events: none;
 }
-/* HP/SD stack far left, MP/AG stack far right, potions and skills centred between. */
-#hud_strip    { margin-left: -320dp; bottom: 10dp; width: 640dp; height: 41dp; }
-#gauges_left  { margin-left: -312dp; bottom: 17dp; width: 124dp; height: 26dp; }
-#gauges_right { margin-left: 190dp;  bottom: 17dp; width: 122dp; height: 26dp; }
-#exp          { margin-left: -320dp; bottom: 4dp;  width: 640dp; height: 6dp; }
-#item_slots   { margin-left: -174dp; bottom: 11dp; width: 146dp; height: 38dp; }
-#skill_slots  { margin-left: -20dp;  bottom: 10dp; width: 194dp; height: 41dp; }
-#skill_list   { margin-left: 143dp;  bottom: 52dp; width: 32dp;  height: 38dp; }
-/* The strip and EXP take the pointer so clicks on the HUD don't reach the world. */
-#hud_strip { pointer-events: auto; }
+#hud_layout.workspace-placed { margin-left: 0; bottom: auto; transform-origin: left top; }
 
-.slot-frame {
-	border: 1dp token(border-frame);
-	border-radius: token(radius-sm)dp;
-}
-.slot-fill {
-	background-color: rgba(10, 10, 10, 150);
-}
-
-/* HP/SD left column, MP/AG right column. pointer-events:auto is required -- these would
-   otherwise inherit body's `none` (base.rcss's pointer-events trap) and their hints could
-   never show. */
-.gauge-slot {
+.hud-part {
 	position: absolute;
-	pointer-events: auto;
+	left: 0;
+	font-family: "token(font-body)";
+	font-size: calc(8dp * var(--text-scale, 1));
 }
-#bar_hp { left: 0dp; top: 0dp;  width: 124dp; height: 16dp; }
-#bar_sd { left: 0dp; top: 18dp; width: 124dp; height: 8dp;  }
-#bar_mp { left: 0dp; top: 0dp;  width: 122dp; height: 16dp; }
-#bar_ag { left: 0dp; top: 18dp; width: 122dp; height: 8dp;  }
 
-/* One continuous top edge spanning the full row instead of three separately-outlined pieces --
-   no fill of its own: RmlUi paints after the still-legacy potion/skill icons in the middle, so a
-   background here would hide them. #gauge_fill_left/right carry the actual fill, restricted to
-   the icon-free zones. */
-#gauge_frame {
+/* Base bar container (takes clicks so they don't pass through to the world). */
+#hud_strip {
+	left: 0dp;
+	bottom: 0dp;
+	width: 640dp;
+	height: 73dp;
+	pointer-events: auto;
+	z-index: 2;
+}
+#frame_left {
 	position: absolute;
 	left: 0dp;
 	top: 0dp;
 	width: 640dp;
-	height: 41dp;
-	border-top: 1dp token(border-frame);
+	height: 73dp;
+	decorator: image(look3-bar);
 	pointer-events: none;
 }
 
-/* The strip's backing, four segments end to end under #gauge_frame's border: the gauge zones at
-   each end, the item and skill bands between. Rounded only on the strip's outer corners. */
-#gauge_fill_left {
-	position: absolute;
-	left: 0dp;
-	top: 0dp;
-	width: 140dp;
-	height: 41dp;
-	background-color: rgba(10, 10, 10, 150);
-	border-radius: 3dp 0 0 3dp;
-	pointer-events: none;
-}
-#gauge_fill_right {
-	position: absolute;
-	left: 502dp;
-	top: 0dp;
-	width: 138dp;
-	height: 41dp;
-	background-color: rgba(10, 10, 10, 150);
-	border-radius: 0 3dp 3dp 0;
-	pointer-events: none;
-}
-/* The item band backs #item_slots, the skill band #skill_slots (292-502 pads the skill icons'
-   300-494 by 8px a side, as the item band pads the potions), so the segments meet flush. Keep them
-   in step with those parts' rules above. */
-#item_band_fill, #skill_band_fill { position: absolute; top: 0dp; }
-#item_band_fill  { left: 140dp; width: 152dp; height: 41dp; }
-#skill_band_fill { left: 292dp; width: 210dp; height: 41dp; }
-/* The original RenderCenterFrame() quad, RenderColorQuadARGB(222, kHudTop, 160, 40, 0x40FFFFFF),
-   shown while the hotkey row is on its upper set; one pixel lower so it leaves the strip's top
-   border alone. */
-#skill_list_highlight { position: absolute; left: 0dp; top: 1dp; width: 160dp; height: 39dp; background-color: rgba(255, 255, 255, 64); pointer-events: none; }
+/* Liquid HP/Mana orbs behind the frame rim + horizontal SD/AG bars. */
+#gauges_left  { left: 0dp; top: 0dp; width: 640dp; height: 73dp; z-index: 1; }
+#gauges_right { left: 0dp; top: 0dp; width: 640dp; height: 73dp; z-index: 1; }
+.gauge-slot { position: absolute; pointer-events: auto; }
 
-.gauge-fill-vertical { display: none; }
-.gauge-fill-horizontal {
-	position: absolute;
-	left: 0;
-	top: 0;
-	height: 100%;
-	border-radius: 3dp;
+#bar_hp {
+	left: 108dp; top: 3dp; width: 68dp; height: 65dp;
+	border-radius: 34dp; overflow: hidden;
+	decorator: image(look3-orb-bg);
 }
-/* background-color is the reliable base color; a live-resized gradient decorator alone has
-   rendered solid white once, so it's layered on top as an enhancement, not relied on alone. */
-.gauge-fill-hp { background-color: token(resource-hp); decorator: linear-gradient(to bottom, #d94a3a, token(resource-hp) 45%, #4a0a05); }
-.gauge-fill-hp.poisoned { background-color: #4caf50; decorator: linear-gradient(to bottom, #a0eab0, #4caf50 45%, #2e6e35); }
-.gauge-fill-mp { background-color: token(resource-mp); decorator: linear-gradient(to bottom, #5588c8, token(resource-mp) 45%, #0f2450); }
-.gauge-fill-ag { background-color: token(resource-ag); decorator: linear-gradient(to bottom, #a97bb6, token(resource-ag) 45%, #2e1736); }
-.gauge-fill-sd { background-color: token(resource-sd); decorator: linear-gradient(to bottom, #e8c073, token(resource-sd) 45%, #6c4c1a); }
+#bar_mp {
+	left: 465dp; top: 3dp; width: 68dp; height: 65dp;
+	border-radius: 34dp; overflow: hidden;
+	decorator: image(look3-orb-bg);
+}
+#bar_sd {
+	left: 178dp; top: 19dp; width: 68dp; height: 9dp;
+	z-index: 4;
+}
+#bar_ag {
+	left: 396dp; top: 19dp; width: 68dp; height: 9dp;
+	z-index: 4;
+}
 
-.gauge-num {
+.gauge-fill-vertical { position: absolute; left: 0; bottom: 0; width: 100%; }
+.gauge-fill-hp { decorator: image(look3-orb-red cover left bottom); }
+.gauge-fill-hp.poisoned { decorator: image(look3-orb-grn cover left bottom); }
+.gauge-fill-mp { decorator: image(look3-orb-blu cover left bottom); }
+
+/* SD and AG fill horizontally in the Look-3 bar. */
+#bar_sd .gauge-fill-vertical, #bar_ag .gauge-fill-vertical { display: none; }
+#bar_sd .gauge-fill-horizontal, #bar_ag .gauge-fill-horizontal {
+	display: block; position: absolute; left: 0; top: 0; height: 100%;
+}
+.gauge-fill-sd { decorator: image(look3-sd cover left top); }
+.gauge-fill-ag { decorator: image(look3-ag cover right top); }
+
+.gauge-num.value-current {
 	position: absolute;
 	left: 0;
 	top: 50%;
 	transform: translateY(-50%);
 	width: 100%;
+	z-index: 5;
 	text-align: center;
 	color: #ffffff;
 	font-weight: bold;
-	font-family: "token(font-body)";
 	font-effect: outline(1px #000000);
 	white-space: nowrap;
 	pointer-events: none;
 }
-#bar_ag .gauge-num, #bar_sd .gauge-num { font-size: calc(7dp * var(--text-scale, 1)); }
-
-/* left = original anchor (bar center) minus half the fixed 160px width, replacing
-   translateX(-50%) -- see the comment above for why. */
-
-/* EXP across the whole strip. pointer-events:auto is required so its hint can show. */
-#exp { pointer-events: auto; }
-#exp_track {
-	position: absolute;
-	left: 2dp;
-	right: 1dp;
-	top: 0;
-	bottom: 0;
-}
-#exp_fill {
-	position: absolute;
-	left: 0;
-	top: 0;
-	height: 100%;
-	background-color: #d6a83c;
-	border-top: 1dp rgba(255, 255, 255, 120);
-}
-#exp_digit {
-	position: absolute;
-	right: 4dp;
-	top: 50%;
-	transform: translateY(-50%);
-	color: #ffffff;
-	font-weight: bold;
-	font-effect: outline(1px #000000);
-	font-family: "token(font-body)";
+#bar_sd .gauge-num.value-current, #bar_ag .gauge-num.value-current {
 	font-size: calc(7dp * var(--text-scale, 1));
-	pointer-events: none;
 }
 
-/* Item-hotkey (potion) and skill-icon slots, with no border or fill of their own: the strip's
-   bands back them. */
-
-#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3,
-#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3, #skill_slot_4,
-#current_skill_slot {
+/* 6 round buttons: Left (X Shop, C Char, I Inv), Right (T Quest, F Friends, U Menu). */
+#buttons {
+	left: 0dp; top: 0dp; width: 640dp; height: 73dp;
+	z-index: 5; pointer-events: none;
+}
+.frame-btn {
+	position: absolute;
+	top: 39dp;
+	width: 24dp;
+	height: 26dp;
+	pointer-events: auto;
+	cursor: pointer;
 	border: none;
+	background-color: transparent;
+}
+#btn_cshop   { left: 41dp;  decorator: image(look3-btn-shop-n); }
+#btn_cshop:hover   { decorator: image(look3-btn-shop-h); }
+#btn_cshop.open    { decorator: image(look3-btn-shop-p); }
+
+#btn_chainfo { left: 65dp;  decorator: image(look3-btn-char-n); }
+#btn_chainfo:hover { decorator: image(look3-btn-char-h); }
+#btn_chainfo.open  { decorator: image(look3-btn-char-p); }
+
+#btn_myinven { left: 89dp;  decorator: image(look3-btn-inv-n); }
+#btn_myinven:hover { decorator: image(look3-btn-inv-h); }
+#btn_myinven.open  { decorator: image(look3-btn-inv-p); }
+
+#btn_quest   { left: 525dp; decorator: image(look3-btn-quest-n); }
+#btn_quest:hover   { decorator: image(look3-btn-quest-h); }
+#btn_quest.open    { decorator: image(look3-btn-quest-p); }
+
+#btn_friend  { left: 549dp; decorator: image(look3-btn-friend-n); }
+#btn_friend:hover  { decorator: image(look3-btn-friend-h); }
+#btn_friend.open   { decorator: image(look3-btn-friend-p); }
+
+#btn_window  { left: 573dp; decorator: image(look3-btn-menu-n); }
+#btn_window:hover  { decorator: image(look3-btn-menu-h); }
+#btn_window.open   { decorator: image(look3-btn-menu-p); }
+
+.alert-dot {
+	position: absolute; top: 1dp; right: 1dp; width: 6dp; height: 6dp;
+	border-radius: 3dp; background-color: token(semantic-warning);
+	border: 1dp rgba(0, 0, 0, 180); pointer-events: none;
 }
 
-/* Real hover/click targets -- opt back into pointer-events (inherited `none` from body,
-   base.rcss's pointer-events trap). */
-#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3,
-#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3, #skill_slot_4,
-#current_skill_slot {
-	pointer-events: auto;
-	cursor: pointer;
+/* Bottom EXP track. */
+#exp { left: 61dp; bottom: 2dp; width: 516dp; height: 4dp; z-index: 5; pointer-events: auto; }
+#exp_track { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0, 0, 0, 120); border: none; }
+#exp_fill { position: absolute; left: 0; top: 0; height: 100%; background-color: #d6a83c; }
+#exp_digit {
+	position: absolute; right: 2dp; top: -1dp;
+	color: #fff3c4; font-weight: bold; font-size: calc(6.5dp * var(--text-scale, 1));
+	font-effect: outline(1px #000000); pointer-events: none;
 }
 
-/* Same width/height/top as #skill_slot_0..4 (32x38, top:431px), matching the shared background
-   band; left offsets use their own pitch. The frame is padded around the icon, which keeps the
-   original's 20x20 at the spot it always had inside it -- drawn at whatever size it is shown, so
-   this theme can move or resize it here alone. */
-#item_slot_0 { position: absolute; left: 0dp;   top: 0dp; width: 32dp; height: 38dp; }
-#item_slot_1 { position: absolute; left: 38dp;  top: 0dp; width: 32dp; height: 38dp; }
-#item_slot_2 { position: absolute; left: 76dp;  top: 0dp; width: 32dp; height: 38dp; }
-#item_slot_3 { position: absolute; left: 114dp; top: 0dp; width: 32dp; height: 38dp; }
-.item-icon { position: absolute; left: 4dp; top: 12dp; width: 20dp; height: 20dp; pointer-events: none; }
+/* Q / W / E / R potion slots aligned to Look-3 bar boxes. */
+#item_slots { left: 175dp; top: 32dp; width: 108dp; height: 30dp; z-index: 5; }
+#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3 {
+	position: absolute; top: 0dp; width: 25dp; height: 30dp;
+	border: none; pointer-events: auto; cursor: pointer;
+}
+#item_slot_0 { left: 0dp; }
+#item_slot_1 { left: 26dp; }
+#item_slot_2 { left: 52dp; }
+#item_slot_3 { left: 78dp; }
+.item-icon { position: absolute; left: 2dp; top: 6dp; width: 20dp; height: 20dp; pointer-events: none; }
 
-/* Upper-left corner of the slot box. */
 .slot-hotkey-label {
-	position: absolute;
-	left: 2dp;
-	top: 2dp;
-	color: #ffffff;
-	font-weight: bold;
-	font-family: "token(font-body)";
-	font-effect: outline(1px #000000);
-	font-size: calc(8dp * var(--text-scale, 1));
-	line-height: 8dp;
-	white-space: nowrap;
-	pointer-events: none;
+	position: absolute; left: 2dp; top: 1dp;
+	color: #ffffff; font-weight: bold; font-effect: outline(1px #000000);
+	font-size: calc(7dp * var(--text-scale, 1)); pointer-events: none;
 }
-
-/* Stack count for a bound potion -- bottom-right corner. Empty string (0 or unbound) renders
-   nothing. */
 .item-stack-label {
-	position: absolute;
-	right: 2dp;
-	bottom: 2dp;
-	color: #ffffff;
-	font-weight: bold;
-	font-family: "token(font-body)";
-	font-effect: outline(1px #000000);
-	font-size: calc(8dp * var(--text-scale, 1));
-	line-height: 8dp;
-	white-space: nowrap;
-	pointer-events: none;
+	position: absolute; right: 1dp; bottom: 1dp;
+	color: #ffffff; font-weight: bold; font-effect: outline(1px #000000);
+	font-size: calc(7dp * var(--text-scale, 1)); pointer-events: none;
 }
 
-/* Same upper-left placement as .slot-hotkey-label -- kept as a separate class since legacy needs
-   independent control over this one vs. the potion Q/W/E/R labels. */
-.skill-hotkey-label {
-	position: absolute;
-	left: 2dp;
-	top: 2dp;
-	color: #ffffff;
-	font-weight: bold;
-	font-family: "token(font-body)";
-	font-effect: outline(1px #000000);
-	font-size: calc(8dp * var(--text-scale, 1));
-	line-height: 8dp;
-	white-space: nowrap;
-	pointer-events: none;
+/* Gold-framed S current skill slot + 1..5 skill hotkey slots aligned to Look-3 bar. */
+#skill_slots { left: 282dp; top: 32dp; width: 178dp; height: 30dp; z-index: 5; }
+#skill_list_highlight {
+	position: absolute; left: 26dp; top: 0dp; width: 125dp; height: 30dp;
+	background-color: rgba(255, 255, 255, 48); pointer-events: none;
 }
+#current_skill_slot,
+#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3, #skill_slot_4 {
+	position: absolute; top: 0dp; width: 25dp; height: 30dp;
+	border: none; pointer-events: auto; cursor: pointer;
+}
+#current_skill_slot { left: 0dp; }
+#skill_slot_0 { left: 26dp; }
+#skill_slot_1 { left: 51dp; }
+#skill_slot_2 { left: 76dp; }
+#skill_slot_3 { left: 101dp; }
+#skill_slot_4 { left: 126dp; }
 
-/* Skill slots are contiguous (pitch == width, no gap). border-radius only matters for the
-   .selected highlight -- square off touching inner edges so only the strip's outer corners
-   round. Only this file places them: C++ reads the hovered slot's box back for the hint anchor. */
-#skill_slot_0 { position: absolute; left: 0dp;   top: 2dp; width: 32dp; height: 38dp; }
-#skill_slot_1 { position: absolute; left: 32dp;  top: 2dp; width: 32dp; height: 38dp; }
-#skill_slot_2 { position: absolute; left: 64dp;  top: 2dp; width: 32dp; height: 38dp; }
-#skill_slot_3 { position: absolute; left: 96dp;  top: 2dp; width: 32dp; height: 38dp; }
-#skill_slot_4 { position: absolute; left: 128dp; top: 2dp; width: 32dp; height: 38dp; }
-#skill_slot_0 { border-radius: 3dp 0 0 3dp; }
-#skill_slot_1, #skill_slot_2, #skill_slot_3 { border-radius: 0; }
-#skill_slot_4 { border-radius: 0 3dp 3dp 0; }
-/* Same hover-highlight look for either slot family -- one rule, not duplicated per group. */
 #item_slots .selected, #skill_slots .selected {
-	border: 1dp token(accent-gold-hover);
-	background-color: rgba(180, 138, 50, 25); /* border-selected's rgb @ 25 alpha */
+	border: 1dp #ffd479;
+	background-color: rgba(180, 138, 50, 40);
 }
-/* The current-skill frame, padded 4px around its 20x28 icon. */
-#current_skill_slot { position: absolute; left: 166dp; top: 4dp; width: 28dp; height: 36dp; }
-
-/* A 20x28 skill icon centred in its slot (32x38 row/grid boxes, the 28x36 current-skill frame);
-   the sprite comes from C++ (data-style-decorator). Absolute children sit inside the border, so
-   bordered boxes (grid cells, a selected slot) inset by one pixel less. */
+.skill-hotkey-label {
+	position: absolute; left: 2dp; top: 1dp;
+	color: #ffffff; font-weight: bold; font-effect: outline(1px #000000);
+	font-size: calc(7dp * var(--text-scale, 1)); pointer-events: none;
+}
 .skill-icon {
-	position: absolute;
-	left: 6dp;
-	top: 6dp;
-	width: 20dp;
-	height: 28dp;
-	pointer-events: none;
-}
-#skill_slots .selected .skill-icon, .skill-cell .skill-icon { left: 5dp; top: 5dp; }
-#current_skill_slot .skill-icon { left: 4dp; top: 4dp; }
-
-/* Expanded grid + pet-command row, from #skill_list's corner (the first cell's box). Containers stay
-   non-interactive; only .skill-cell opts back in. */
-#skill_grid, #pet_skill_row {
-	position: absolute;
-	left: 0;
-	top: 0;
+	position: absolute; left: 3dp; top: 2dp; width: 19dp; height: 26dp;
 	pointer-events: none;
 }
 
-/* Permanent border, same look as .slot-frame -- the grid's box outline (legacy uses the
-   original's IMAGE_SKILLBOX sprite instead). */
+/* Expanded skill grid popup positioned cleanly above the Look-3 bar. */
+#skill_list { left: 282dp; bottom: 75dp; width: 32dp; height: 38dp; z-index: 6; }
+#skill_grid, #pet_skill_row { position: absolute; left: 0; top: 0; pointer-events: none; }
 .skill-cell {
-	position: absolute;
-	width: 32dp;
-	height: 38dp;
-	pointer-events: auto;
-	cursor: pointer;
-	border: 1dp token(border-frame);
-	border-radius: token(radius-sm)dp;
+	position: absolute; width: 32dp; height: 38dp; pointer-events: auto; cursor: pointer;
+	background-color: rgba(10, 12, 16, 210); border: 1dp #8a6d3b; border-radius: 3dp;
 }
-.skill-cell.selected {
-	border: 1dp token(accent-gold-hover);
-	background-color: rgba(180, 138, 50, 25); /* border-selected's rgb @ 25 alpha */
-}
-
-/* Bottom-anchored translucent wipe -- shrinks from the top down as cooldown counts down.
-   Height is bound per-instance (data-style-height, main_frame.rml). */
+.skill-cell.selected { border: 1dp #ffd479; background-color: rgba(180, 138, 50, 55); }
 .cooldown-wipe {
-	position: absolute;
-	left: 0;
-	bottom: 0;
-	width: 100%;
-	background-color: rgba(255, 128, 128, 128);
-	pointer-events: none;
+	position: absolute; left: 0; bottom: 0; width: 100%;
+	background-color: rgba(255, 128, 128, 128); pointer-events: none;
 }
-
-/* The pet's four commands, in the row the original drew them in. */
-/* The original's zig-zag around the first cell, by each cell's place in the list (--i): the first
-   fourteen alternate right and left of it, the next four continue left, and the rest form a second
-   row above, heading right. */
 #skill_grid .skill-cell { top: 0dp; }
 #skill_grid .skill-cell:nth-child(2n+1):nth-child(-n+13) { left: calc(var(--i, 0) * 16dp); }
 #skill_grid .skill-cell:nth-child(2n):nth-child(-n+14) { left: calc(var(--i, 0) * -16dp - 16dp); }
@@ -325,3 +279,4 @@
 #pet_skill_row .skill-cell:nth-child(2) { left: 0dp; }
 #pet_skill_row .skill-cell:nth-child(3) { left: 32dp; }
 #pet_skill_row .skill-cell:nth-child(4) { left: 64dp; }
+/* [VEYLORA-CUSTOM END] */

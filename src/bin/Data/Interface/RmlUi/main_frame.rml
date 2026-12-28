@@ -85,6 +85,11 @@
 			<span class="btn-icon-label">FRIEND</span>
 			<div class="alert-dot" data-class-hidden="!friend_alert"></div>
 		</div>
+		<!-- [VEYLORA-CUSTOM START: Quest (T) button for modern Look-3 bottom bar] -->
+		<div id="btn_quest" class="frame-btn slot-frame slot-fill" data-class-open="quest_open" data-event-click="mainframe_quest_click" data-attr-data-hint="quest_tooltip">
+			<span class="btn-icon-label">QUEST</span>
+		</div>
+		<!-- [VEYLORA-CUSTOM END] -->
 		<div id="btn_window" class="frame-btn slot-frame slot-fill" data-class-open="window_open" data-event-click="mainframe_window_click" data-attr-data-hint="window_tooltip">
 			<span class="btn-icon-label">MENU</span>
 		</div>

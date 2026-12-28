@@ -1,0 +1,32 @@
+<rml>
+<head>
+	<title>Commands</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="veylora_commands.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- [VEYLORA-CUSTOM] 6-language in-game command & hotkey guide (VeyloraModules::CCommandListWindow, U Menu). -->
+<body template="window_shell" data-model="veylora_commands">
+	<div id="frame_fill"></div>
+	<div id="drag_strip"></div>
+	<div id="cmd_header">
+		<span id="cmd_title">{{title}}</span>
+		<button id="btn_close_x" data-event-click="commands_close()">x</button>
+	</div>
+	<div id="cmd_scroll" class="scroll-pane">
+		<div class="cmd-section">{{section_commands}}</div>
+		<div class="cmd-row" data-for="entry : commands">
+			<span class="cmd-key">{{entry.command}}</span>
+			<span class="cmd-desc">{{entry.description}}</span>
+		</div>
+		<div class="cmd-section">{{section_hotkeys}}</div>
+		<div class="cmd-row" data-for="hk : hotkeys">
+			<span class="cmd-key hk">{{hk.command}}</span>
+			<span class="cmd-desc">{{hk.description}}</span>
+		</div>
+	</div>
+	<div id="cmd_footer">
+		<button id="btn_close_ok" data-event-click="commands_close()">{{close_label}}</button>
+	</div>
+</body>
+</rml>

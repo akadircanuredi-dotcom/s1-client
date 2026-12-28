@@ -3,6 +3,8 @@
 <!-- rml-contract-optional-callback: skill_assign_click: the digit buttons are for a pointer without a right button; a mouse has Ctrl and a digit -->
 <!-- rml-contract-optional-callback: skill_set_flip: the bar shows both hotkey sets through the keyboard; the button is for a HUD with room for one row -->
 <!-- rml-contract-optional-callback: item_hotkey_click: a mouse uses a slot's item with the right button -->
+<!-- [VEYLORA-CUSTOM] -->
+<!-- rml-contract-optional-callback: mainframe_quest_click: only the modern Look-3 bottom bar shows the Quest button; the T key opens it -->
 	<!-- bound-geometry: the health/mana/SD/AG gauges, the experience bar and every cooldown wipe are
 	     fractions -->
 <head>

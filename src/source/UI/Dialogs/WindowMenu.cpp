@@ -27,7 +27,14 @@ const wchar_t* const* const kMenuLabels[] = {
     &I18N::Game::SystemEsc, &I18N::Game::HelpF1, &I18N::Game::GuildG,
     &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB,
 };
-static_assert(std::size(kMenuLabels) == CWindowMenu::MENU_MAX_INDEX, "one label per menu row");
+// [VEYLORA-CUSTOM START: Custom labels for MENU_RANKING and MENU_COMMANDS in U menu]
+const wchar_t* const kCustomMenuLabels[] = {
+    L"Ranking (F7)",
+    L"Commands",
+};
+static_assert(std::size(kMenuLabels) + std::size(kCustomMenuLabels) == CWindowMenu::MENU_MAX_INDEX,
+              "one label per menu row");
+// [VEYLORA-CUSTOM END]
 
 template <typename Model>
 void SyncFloat(RmlModelBinder<Model>& binder, float Model::* field, const char* name, float value)
@@ -162,6 +169,16 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
         }
         break;
+    // [VEYLORA-CUSTOM START: Open 3D Ranking and Command Guide from U menu]
+    case MENU_RANKING:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_RANKING);
+        break;
+    case MENU_COMMANDS:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_COMMANDS);
+        break;
+    // [VEYLORA-CUSTOM END]
     default:
         break;
     }
@@ -186,7 +203,14 @@ void mu::ui::window::CWindowMenu::BindRmlModel(Rml::DataModelConstructor& c, Win
 
     model.rows.clear();
     for (int i = 0; i < MENU_MAX_INDEX; ++i)
-        model.rows.push_back({StringUtils::WideToNarrow(*kMenuLabels[i]), i});
+    {
+        // [VEYLORA-CUSTOM START: Append custom Ranking & Commands rows]
+        if (i < static_cast<int>(std::size(kMenuLabels)))
+            model.rows.push_back({StringUtils::WideToNarrow(*kMenuLabels[i]), i});
+        else
+            model.rows.push_back({StringUtils::WideToNarrow(kCustomMenuLabels[i - std::size(kMenuLabels)]), i});
+        // [VEYLORA-CUSTOM END]
+    }
 }
 
 void mu::ui::window::CWindowMenu::BuildRmlUi()

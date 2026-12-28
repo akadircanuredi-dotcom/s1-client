@@ -271,6 +271,14 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
+    // [VEYLORA-CUSTOM START: Bind F7 to 3D Player Ranking window]
+    else if (mu::ui::window::IsPress(VK_F7))
+    {
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_RANKING);
+        PlayBuffer(SOUND_CLICK01);
+        return false;
+    }
+    // [VEYLORA-CUSTOM END]
     else if (gMapManager.InChaosCastle() == false &&
              Core::Input::IsActionPressed(Core::Input::KeyAction::CommandWindow))
     {

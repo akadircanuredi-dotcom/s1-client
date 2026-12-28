@@ -73,6 +73,10 @@ constexpr DocumentPlacement Placements[] = {
     {"blood_castle_enter.rml", 4.1f, MainScene},
     {"my_inventory.rml", 4.2f, MainScene},
     {"jewel_bank.rml", 4.2f, MainScene},
+    // [VEYLORA-CUSTOM START: Veylora modular Ranking & Command Guide windows]
+    {"veylora_ranking.rml", 4.3f, MainScene},
+    {"veylora_commands.rml", 4.3f, MainScene},
+    // [VEYLORA-CUSTOM END]
     {"gens_ranking.rml", 4.2f, MainScene},
     {"lucky_coin_exchange.rml", 4.2f, MainScene},
     {"lucky_coin_registration.rml", 4.2f, MainScene},
