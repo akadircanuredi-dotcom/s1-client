@@ -141,8 +141,6 @@ void InvasionTrackerHud::BindModel(Rml::DataModelConstructor& c, InvasionTracker
 {
     c.Bind("expanded", &model.expanded);
     c.Bind("any_alive", &model.anyAlive);
-    // rml-contract-unused: left: anchored via RCSS right/bottom
-    // rml-contract-unused: top: anchored via RCSS right/bottom
     c.Bind("left", &model.left);
     c.Bind("top", &model.top);
     c.Bind("pill_text", &model.pillText);
@@ -247,6 +245,13 @@ void InvasionTrackerHud::Update(bool fullMiniMapVisible)
         m_dragActive = false;
         m_dragMoved = false;
         return;
+    }
+
+    if (!m_posInitialized && WindowWidth > 0 && WindowHeight > 0)
+    {
+        m_posInitialized = true;
+        m_posX = std::max(0.f, static_cast<float>(WindowWidth) - kPillWidth - 16.f);
+        m_posY = std::max(0.f, static_cast<float>(WindowHeight) - 148.f);
     }
 
     const float boxW = m_expanded ? kPanelWidth : kPillWidth;

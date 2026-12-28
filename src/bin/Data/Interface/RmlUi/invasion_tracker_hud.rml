@@ -6,7 +6,7 @@
 	<link type="text/rcss" href="invasion_tracker_hud.rcss"/>
 </head>
 <body data-model="invasion_tracker_hud">
-	<div class="inv-root">
+	<div class="inv-root" data-style-left="left + 'px'" data-style-top="top + 'px'">
 		<div class="inv-pill" data-class-hidden="expanded" data-class-alive="any_alive" data-event-mousedown="inv_tracker_pill_mousedown">
 			<span class="inv-pill-text">{{pill_text}}</span>
 		</div>

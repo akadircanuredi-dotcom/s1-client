@@ -272,25 +272,26 @@
 }
 
 /* Expanded skill grid popup positioned cleanly above the Look-3 bar. */
-#skill_list { left: 282dp; bottom: 75dp; width: 32dp; height: 38dp; z-index: 6; }
+#skill_list { left: 308dp; bottom: 75dp; width: 24dp; height: 28dp; z-index: 6; }
 #skill_grid, #pet_skill_row { position: absolute; left: 0; top: 0; pointer-events: none; }
 .skill-cell {
-	position: absolute; width: 32dp; height: 38dp; pointer-events: auto; cursor: pointer;
+	position: absolute; width: 24dp; height: 28dp; pointer-events: auto; cursor: pointer;
 	background-color: rgba(10, 12, 16, 210); border: 1dp #8a6d3b; border-radius: 3dp;
 }
+.skill-cell .skill-icon { left: 2dp; top: 2dp; width: 20dp; height: 24dp; }
 .skill-cell.selected { border: 1dp #ffd479; background-color: rgba(180, 138, 50, 55); }
 .cooldown-wipe {
 	position: absolute; left: 0; bottom: 0; width: 100%;
 	background-color: rgba(255, 128, 128, 128); pointer-events: none;
 }
 #skill_grid .skill-cell { top: 0dp; }
-#skill_grid .skill-cell:nth-child(2n+1):nth-child(-n+13) { left: calc(var(--i, 0) * 16dp); }
-#skill_grid .skill-cell:nth-child(2n):nth-child(-n+14) { left: calc(var(--i, 0) * -16dp - 16dp); }
-#skill_grid .skill-cell:nth-child(n+15):nth-child(-n+18) { left: calc(192dp - var(--i, 0) * 32dp); }
-#skill_grid .skill-cell:nth-child(n+19) { left: calc(var(--i, 0) * 32dp - 928dp); top: -38dp; }
-#pet_skill_row .skill-cell { top: -38dp; }
-#pet_skill_row .skill-cell:nth-child(1) { left: -32dp; }
+#skill_grid .skill-cell:nth-child(2n+1):nth-child(-n+13) { left: calc(var(--i, 0) * 12dp); }
+#skill_grid .skill-cell:nth-child(2n):nth-child(-n+14) { left: calc(var(--i, 0) * -12dp - 12dp); }
+#skill_grid .skill-cell:nth-child(n+15):nth-child(-n+18) { left: calc(144dp - var(--i, 0) * 24dp); }
+#skill_grid .skill-cell:nth-child(n+19) { left: calc(var(--i, 0) * 24dp - 696dp); top: -28dp; }
+#pet_skill_row .skill-cell { top: -28dp; }
+#pet_skill_row .skill-cell:nth-child(1) { left: -24dp; }
 #pet_skill_row .skill-cell:nth-child(2) { left: 0dp; }
-#pet_skill_row .skill-cell:nth-child(3) { left: 32dp; }
-#pet_skill_row .skill-cell:nth-child(4) { left: 64dp; }
+#pet_skill_row .skill-cell:nth-child(3) { left: 24dp; }
+#pet_skill_row .skill-cell:nth-child(4) { left: 48dp; }
 /* [VEYLORA-CUSTOM END] */

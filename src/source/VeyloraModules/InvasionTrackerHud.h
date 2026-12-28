@@ -47,6 +47,7 @@ private:
     Impl* m_impl = nullptr;
 
     bool m_expanded = false;
+    bool m_posInitialized = false;
     unsigned long long m_lastRevision = 0;
     float m_posX = 12.f;
     float m_posY = 60.f;

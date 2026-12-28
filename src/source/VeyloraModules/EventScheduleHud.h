@@ -54,6 +54,7 @@ private:
     Impl* m_impl = nullptr;
 
     bool m_expanded = false;
+    bool m_posInitialized = false;
     bool m_scheduleLoaded = false;
     int m_utcOffsetMin = 0;
     std::vector<EventScheduleDef> m_schedule;
