@@ -2596,7 +2596,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing414"
     },
     {
       "number": 415,
@@ -2617,7 +2618,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing415"
     },
     {
       "number": 416,
@@ -2638,7 +2640,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing416"
     },
     {
       "number": 417,
@@ -2659,7 +2662,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing417"
     },
     {
       "number": 418,
@@ -2680,7 +2684,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing418"
     },
     {
       "number": 419,
@@ -2701,7 +2706,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing419"
     },
     {
       "number": 420,
@@ -2722,7 +2728,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing420"
     },
     {
       "number": 421,
@@ -2743,7 +2750,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing421"
     },
     {
       "number": 422,
@@ -2764,7 +2772,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "veyloraWing422"
     }
   ]
 }

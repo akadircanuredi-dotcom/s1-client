@@ -11,9 +11,6 @@
 }
 #buttons_top.workspace-placed { position: absolute; transform-origin: left top; }
 #buttons_top {
-	/* [VEYLORA-CUSTOM START: Bottom Look-3 bar hosts all 6 round buttons; hide top duplicate row] */
-	display: none;
-	/* [VEYLORA-CUSTOM END] */
 	position: relative;
 	width: 256dp;
 	/* The map name bar's height (mu_helper_bar.rcss), so the two top bars match. */

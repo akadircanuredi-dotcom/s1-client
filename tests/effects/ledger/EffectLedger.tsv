@@ -2993,6 +2993,7 @@ spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_DARK_HORS
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_DINORANT	CreateEffect(BITMAP_MAGIC + 1)	1	native
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_FENRIR	CreateEffect(BITMAP_MAGIC + 1)	1	native
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_UNIRIA	CreateEffect(BITMAP_MAGIC + 1)	1	native
+spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	default	CreateEffect(BITMAP_MAGIC + 1)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_BLOODY_WITCH_QUEEN	CreateEffect(BITMAP_JOINT_FORCE)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_DEATH_TREE	CreateEffect(MODEL_TREE_ATTACK)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_HELL_MAINE	CreateEffect(MODEL_STORM)	1	native
