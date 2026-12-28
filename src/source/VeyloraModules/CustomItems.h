@@ -1,0 +1,29 @@
+#pragma once
+
+#include "Core/Globals/_enum.h"
+#include "Data/GameData/ItemData/ItemModelSlots.h"
+
+namespace VeyloraModules::CustomItems
+{
+inline constexpr int CustomWingLv25First = ITEM_WING + 262;
+inline constexpr int CustomWingLv25Last = ITEM_WING + 267;
+inline constexpr int CustomWingLv4First = ITEM_WING + 414;
+inline constexpr int CustomWingLv4Last = ITEM_WING + 421;
+inline constexpr int CustomWingPower = ITEM_WING + 422;
+
+inline constexpr int CustomMountGhostHorse = ITEM_HELPER + 200;
+inline constexpr int CustomMountShiningTail = ITEM_HELPER + 201;
+
+bool IsCustomWingItem(int itemType);
+bool IsCustomWingModel(int modelType);
+bool IsCustomMountItem(int itemType);
+bool IsCustomMountModel(int modelType);
+
+// Decodes custom wing viewport code from Equipment[16] bits 1..4 (values 1..15).
+// Returns the MODEL_ITEM + itemType slot, or -1 if no custom wing is encoded.
+int DecodeViewportWing(const BYTE* equipment);
+
+// Decodes custom mount viewport code from Equipment[15] bits 2..4 (values 1..2).
+// Returns the MODEL_ITEM + itemType slot, or -1 if no custom mount is encoded.
+int DecodeViewportMount(const BYTE* equipment);
+} // namespace VeyloraModules::CustomItems

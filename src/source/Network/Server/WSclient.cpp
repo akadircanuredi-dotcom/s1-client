@@ -103,6 +103,7 @@
 #include "Guild/GuildUpdates.h"
 #include "UI/HUD/HudUpdates.h"
 #include "VeyloraModules/InvasionTrackerHud.h" // [VEYLORA-CUSTOM]
+#include "VeyloraModules/CustomItems.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
@@ -2860,6 +2861,14 @@ void ReceiveChangePlayer(std::span<const BYTE> ReceiveBuffer)
             case ITEM_PET_SKELETON:
                 ThePetProcess().CreatePet(Type, c->Helper.Type, o->Position, c);
                 break;
+            // [VEYLORA-CUSTOM START: Spawn custom mounts (13-200, 13-201) immediately on equip]
+            default:
+                if (VeyloraModules::CustomItems::IsCustomMountItem(Type))
+                {
+                    CreateMount(Data::Items::ToModelSlot(Type), o->Position, o);
+                }
+                break;
+            // [VEYLORA-CUSTOM END]
             }
         }
         break;

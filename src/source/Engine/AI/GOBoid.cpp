@@ -35,6 +35,10 @@
 #include "Engine/Object/EnhancedMovement.h"
 #include "Engine/Object/Movement/FrameTime.h"
 #include "Render/Renderer/MuRenderer.h"
+// [VEYLORA-CUSTOM START: Custom mount helpers]
+#include <algorithm>
+#include "VeyloraModules/CustomItems.h"
+// [VEYLORA-CUSTOM END]
 
 int EnableEvent = 0;
 
@@ -140,6 +144,14 @@ bool CreateMountSub(int Type, vec3_t Position, OBJECT* Owner, OBJECT* o, int Sub
                    Owner->Position[1] + (float)(Random::Rand() % 128 - 64), Owner->Position[2], o->Position);
             o->Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]) + (float)(Random::Rand() % 100);
             break;
+        // [VEYLORA-CUSTOM START: Custom mount default scale]
+        default:
+            if (VeyloraModules::CustomItems::IsCustomMountModel(o->Type))
+            {
+                o->Scale = 1.f;
+            }
+            break;
+        // [VEYLORA-CUSTOM END]
         }
 
         return FALSE;
@@ -219,8 +231,11 @@ float StepMountShake(const OBJECT* o, int slot)
 // The mounts a player rides (the Guardian Angel and the other helpers in Mounts fly on their own).
 bool IsRiddenMount(int type)
 {
+    // [VEYLORA-CUSTOM START: Include custom mounts (Ghost Horse, Shining Tail)]
     return type == MODEL_UNICON || type == MODEL_PEGASUS || type == MODEL_DARK_HORSE ||
-           (type >= MODEL_FENRIR_BLACK && type <= MODEL_FENRIR_GOLD);
+           (type >= MODEL_FENRIR_BLACK && type <= MODEL_FENRIR_GOLD) ||
+           VeyloraModules::CustomItems::IsCustomMountModel(type);
+    // [VEYLORA-CUSTOM END]
 }
 
 // One frame of a mount's feel, after it copied its rider's place and angles: it leans into a turn (all of the lean
@@ -754,6 +769,37 @@ bool MoveMount(OBJECT* o, bool bForceRender)
         case MODEL_IMP:
             FlyRange = 150.f;
             break;
+        // [VEYLORA-CUSTOM START: Move custom mounts (Ghost Horse, Shining Tail) safely with rider]
+        default:
+            if (VeyloraModules::CustomItems::IsCustomMountModel(o->Type))
+            {
+                const int tx = static_cast<int>(o->Owner->Position[0] / TERRAIN_SCALE);
+                const int ty = static_cast<int>(o->Owner->Position[1] / TERRAIN_SCALE);
+                if ((TerrainWall[TERRAIN_INDEX_REPEAT(tx, ty)] & TW_SAFEZONE) == TW_SAFEZONE && bForceRender == FALSE)
+                {
+                    o->Alpha = 0.f;
+                    break;
+                }
+
+                if (b->NumBones > 7)
+                {
+                    b->BoneHead = 7;
+                }
+
+                VectorCopy(o->Owner->HeadAngle, o->HeadAngle);
+                VectorCopy(o->Owner->Position, o->Position);
+                VectorCopy(o->Owner->Angle, o->Angle);
+
+                const int desiredAction = (o->Owner->CurrentAction == PLAYER_RUN_RIDE_HORSE) ? 1 : 0;
+                if (b->NumActions > 0)
+                {
+                    SetAction(o, std::min(desiredAction, static_cast<int>(b->NumActions) - 1));
+                }
+                o->Velocity = (desiredAction == 1) ? 0.5f : 0.25f;
+                o->Live = o->Owner->Live;
+            }
+            break;
+        // [VEYLORA-CUSTOM END]
         }
         b->CurrentAction = o->CurrentAction;
         if (o >= Mounts && o < Mounts + MAX_MOUNTS)

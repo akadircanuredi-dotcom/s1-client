@@ -9,6 +9,7 @@
 #include "Core/Input/KeyBindings.h"
 // [VEYLORA-CUSTOM START: Veylora modification]
 #include "Data/GameConfig/GameConfig.h"
+#include "VeyloraModules/CustomItems.h"
 // [VEYLORA-CUSTOM END]
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
@@ -346,7 +347,11 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                     SetAction(&c->Object, PLAYER_FENRIR_STAND);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts (Ghost Horse, Shining Tail) like Dark Horse posture]
+        else if ((c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+                  VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)) &&
+                 !c->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
                 SetAction(&c->Object, PLAYER_STOP_RIDE_HORSE);
@@ -655,7 +660,11 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                 SetAction_Fenrir_Run(c, &c->Object);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts (Ghost Horse, Shining Tail) like Dark Horse run posture]
+        else if ((c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+                  VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)) &&
+                 !c->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(&c->Object, PLAYER_RUN_RIDE_HORSE);
         }
@@ -1244,7 +1253,11 @@ void SetPlayerAttack(CHARACTER* c)
                 SetAction(&c->Object, PLAYER_FENRIR_ATTACK_DARKLORD_SWORD);
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+        // [VEYLORA-CUSTOM START: Treat custom mounts (Ghost Horse, Shining Tail) like Dark Horse attack posture]
+        else if ((c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+                  VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)) &&
+                 !c->SafeZone)
+        // [VEYLORA-CUSTOM END]
         {
             SetAction(&c->Object, PLAYER_ATTACK_RIDE_HORSE_SWORD);
         }
@@ -1489,7 +1502,8 @@ void SetPlayerShock(CHARACTER* c, int Hit)
         return;
     if (c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT)
         return;
-    if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
+    if (c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+        VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type))
         return;
     // [VEYLORA-CUSTOM END]
 
@@ -6774,7 +6788,11 @@ float CharacterMoveSpeed(CHARACTER* c)
                     Speed = 17;
             }
         }
-        else if (c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone && !isholyitem)
+        // [VEYLORA-CUSTOM START: Custom mount movement speed matches Dark Horse]
+        else if ((c->Helper.Type == MODEL_DARK_HORSE_ITEM ||
+                  VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type)) &&
+                 !c->SafeZone && !isholyitem)
+        // [VEYLORA-CUSTOM END]
         {
             c->Run = 40;
             Speed = 17;
@@ -7587,6 +7605,10 @@ bool HidesLinkedPart(const CHARACTER* c, int Type)
             return true; // Small Wings and Capes
         else if (Type >= MODEL_CAPE_OF_FIGHTER && Type <= MODEL_CAPE_OF_OVERRULE)
             return true; // Capes
+        // [VEYLORA-CUSTOM START: Hide custom wings inside Cursed Temple]
+        else if (VeyloraModules::CustomItems::IsCustomWingModel(Type))
+            return true;
+        // [VEYLORA-CUSTOM END]
     }
     if (GameLogic::Items::IsSummonerBookModel(Type))
         return true;
@@ -13851,6 +13873,12 @@ void MakeElfHelper(CHARACTER* c)
 // Equipment[16]). -1 for no wings.
 static int GetViewportWingModel(const BYTE* Equipment)
 {
+    // [VEYLORA-CUSTOM START: Decode custom wings (12-262..267, 12-414..422) from Equipment[16] bits 1..4]
+    if (const int customWing = VeyloraModules::CustomItems::DecodeViewportWing(Equipment); customWing != -1)
+    {
+        return customWing;
+    }
+    // [VEYLORA-CUSTOM END]
     const int code = Equipment[8] & 0x07;
     switch ((Equipment[4] >> 2) & 3)
     {
@@ -14107,6 +14135,17 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
                 CreateMountSub(MODEL_FENRIR_RED, o->Position, o, pHelper);
         }
     }
+
+    // [VEYLORA-CUSTOM START: Decode custom mounts (13-200, 13-201) from Equipment[15] bits 2..4]
+    if (const int customMount = VeyloraModules::CustomItems::DecodeViewportMount(Equipment); customMount != -1)
+    {
+        c->Helper.Type = customMount;
+        if (pHelper == NULL)
+            CreateMount(customMount, o->Position, o);
+        else
+            CreateMountSub(customMount, o->Position, o, pHelper);
+    }
+    // [VEYLORA-CUSTOM END]
 
     DeleteParts(c);
     Type = (Equipment[11] >> 1) & 0x01;
@@ -14432,6 +14471,17 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         else
             CreateMountSub(type, o->Position, o, pHelper);
         break;
+    // [VEYLORA-CUSTOM START: Spawn custom mounts (13-200, 13-201) from full equipment update]
+    default:
+        if (VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type))
+        {
+            if (pHelper == NULL)
+                CreateMount(c->Helper.Type, o->Position, o);
+            else
+                CreateMountSub(c->Helper.Type, o->Position, o, pHelper);
+        }
+        break;
+    // [VEYLORA-CUSTOM END]
     }
 
     // A transformed Blood Castle carrier keeps the quest-item marker.
