@@ -14,6 +14,7 @@ namespace
 // The lucky item potions, dropped like a jewel: +160 needs durability left on a lucky item, +161 no refinement.
 constexpr int LuckyItemDurabilityPotion = ITEM_POTION + 160;
 constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Veylora Custom Jewels (Group 14, Numbers 220..231)
 constexpr int CustomJewelLuck = ITEM_POTION + 220;
 constexpr int CustomJewelOption = ITEM_POTION + 221;
@@ -27,11 +28,13 @@ constexpr int CustomJewelRPWExe = ITEM_POTION + 229;
 constexpr int CustomJewelLevel = ITEM_POTION + 230;
 constexpr int CustomJewelRPWLevel = ITEM_POTION + 231;
 
+// [VEYLORA-CUSTOM END]
 // Bless and Soul raise an item's level only below these.
 constexpr int BlessMaxTargetLevel = 6;
 constexpr int SoulMaxTargetLevel = 9;
 constexpr int FenrirFullDurability = 255;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 bool IsCustomUpgradeJewel(const ITEM* pJewel)
 {
     return (pJewel->Type >= CustomJewelLuck && pJewel->Type <= CustomJewelSocket) ||
@@ -44,12 +47,15 @@ bool IsRingOrPendant(int type)
            (type >= ITEM_HELPER + 21 && type <= ITEM_HELPER + 28);
 }
 
+// [VEYLORA-CUSTOM END]
 bool IsJewelType(const ITEM* pJewel)
 {
     return pJewel->Type == ITEM_JEWEL_OF_BLESS || pJewel->Type == ITEM_JEWEL_OF_SOUL ||
            pJewel->Type == ITEM_JEWEL_OF_LIFE || pJewel->Type == ITEM_JEWEL_OF_HARMONY ||
            GameLogic::Items::IsRefineStone(pJewel) || pJewel->Type == LuckyItemDurabilityPotion ||
+           // [VEYLORA-CUSTOM START: Veylora modification]
            pJewel->Type == LuckyItemRefinePotion || IsCustomUpgradeJewel(pJewel);
+           // [VEYLORA-CUSTOM END]
 }
 
 bool HarmonyAppliesTo(const ITEM* pItem)
@@ -121,6 +127,7 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return false;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (pJewel->Type == CustomJewelWings)
     {
         return GameLogic::Items::IsWingItem(pItem);
@@ -142,6 +149,7 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
         return (IsJewelTarget(pItem) || IsRingOrPendant(pItem->Type)) && pItem->AncientDiscriminator == 0 &&
                pItem->ExcellentFlags == 0;
     }
+    // [VEYLORA-CUSTOM END]
     if (!IsJewelTarget(pItem))
     {
         return false;
@@ -159,6 +167,7 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return RefineStoneAppliesTo(pItem);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (pJewel->Type == CustomJewelLuck)
     {
         return !pItem->HasLuck;
@@ -183,6 +192,7 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return !GameLogic::Items::IsWingItem(pItem) && pItem->Level < 15;
     }
+    // [VEYLORA-CUSTOM END]
     return true;
 }
 

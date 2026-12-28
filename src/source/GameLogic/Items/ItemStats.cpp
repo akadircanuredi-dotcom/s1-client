@@ -158,9 +158,11 @@ void ComputeRequirements(const ITEM_ATTRIBUTE& attribute, const ItemStatInput& i
     // The level requirement the "levelRequirement" basis takes: the one given by level, or the
     // base value, without the growth per item level and the excellent addition.
     const int levelRequirementBasis = levelByLevel != nullptr ? (*levelByLevel)[levelIndex] : attribute.RequireLevel;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const int dropLevel = attribute.Level + (input.ancientDiscriminator > 0 ? profiles.GetAncientDropLevelBonus()
                                              : excellentByte                ? profiles.GetExcellentDropLevelBonus()
                                                                             : 0);
+    // [VEYLORA-CUSTOM END]
     int* const requirements[] = {&values.requireStrength, &values.requireDexterity, &values.requireEnergy,
                                  &values.requireVitality, &values.requireLeadership};
     for (size_t stat = 0; stat < Data::Items::ItemRequirementStatCount; ++stat)

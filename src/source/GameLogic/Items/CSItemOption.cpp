@@ -1033,7 +1033,9 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool found = false;
+    // [VEYLORA-CUSTOM END]
     for (int i = 0; i < m_SetSearchResultCount; i++)
     {
         const auto& set = m_SetSearchResult[i];
@@ -1041,11 +1043,14 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
         {
             // Set Found.
             TNum = RenderSetOptionList(set, TNum, bIsEquippedItem, true);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             found = true;
+            // [VEYLORA-CUSTOM END]
             break;
         }
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!found)
     {
         SET_SEARCH_RESULT_OPT previewSet{};
@@ -1061,6 +1066,7 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
 
     mu_swprintf(TextList[TNum], L"\n");
     TNum++;
+    // [VEYLORA-CUSTOM END]
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
     return TNum;

@@ -183,8 +183,10 @@ extern ITEM* CheckInvenParent;
 extern BYTE BuyItem[4];
 extern int  EnableUse;
 extern bool EquipmentItem;
+// [VEYLORA-CUSTOM START: Veylora modification]
 void ResetEquipmentItemLock();
 void CheckEquipmentItemLockTimeout();
+// [VEYLORA-CUSTOM END]
 extern wchar_t	g_lpszKeyPadInput[2][MAX_KEYPADINPUT + 1];
 
 #ifdef ASG_ADD_GENS_SYSTEM

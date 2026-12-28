@@ -685,8 +685,10 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == MODEL_STATUE_OF_SAINT)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // Dying, it shows only the debris UpdateRenderObjectEffects spawns.
         if (o->CurrentAction != MONSTER01_DIE)
+        // [VEYLORA-CUSTOM END]
         {
             b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                           look.blendMeshV, look.hiddenMesh);
@@ -2274,9 +2276,11 @@ void UpdateRenderObjectEffects(OBJECT* o)
     }
     break;
     case MODEL_STATUE_OF_SAINT:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->CurrentAction == MONSTER01_DIE)
         {
             o->Live = false;
+        // [VEYLORA-CUSTOM END]
 
             PlayBuffer(SOUND_HIT_GATE2);
             SkinObjectMeshes(o, b, true);

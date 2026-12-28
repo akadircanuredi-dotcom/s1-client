@@ -34,8 +34,10 @@ MoveResult WalkTo(int tileX, int tileY)
         return MoveResult::Arrived;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path) &&
         !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path, ArrivalTolerance))
+    // [VEYLORA-CUSTOM END]
     {
         return MoveResult::NoPath;
     }

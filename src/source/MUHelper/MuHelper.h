@@ -117,7 +117,9 @@ private:
     int m_iObtainingDistance;
     std::chrono::steady_clock::time_point m_now;
     std::chrono::steady_clock::time_point m_nextSecondAt;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::chrono::steady_clock::time_point m_nextPickupAt;
+    // [VEYLORA-CUSTOM END]
     int m_iSecondsElapsed;
     int m_iNextBuffCastAt;
     int m_iSecondsAway;

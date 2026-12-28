@@ -3,7 +3,9 @@
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillCast.h" // per-class executors this dispatches to
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Character/CharacterManager.h" // gCharacterManager
+// [VEYLORA-CUSTOM END]
 
 // Includes mirror ZzzInterface.cpp, the unit this was extracted from.
 #include "Core/Platform/Imm.h"
@@ -36,7 +38,9 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "Character/CSParts.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "UI/HUD/UIMapName.h" // rozy
+// [VEYLORA-CUSTOM END]
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
@@ -229,6 +233,7 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         c->SkillSuccess = false;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const bool hasMonsterSelection = SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT &&
                                      CharactersClient[SelectedCharacter].Object.Kind == KIND_MONSTER &&
                                      CharactersClient[SelectedCharacter].Dead == 0;
@@ -239,22 +244,29 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
              Skill != AT_SKILL_TRIPLE_SHOT_MASTERY && Skill != AT_SKILL_MULTI_SHOT && Skill != AT_SKILL_BOW &&
              Skill != AT_SKILL_PENETRATION && Skill != AT_SKILL_PENETRATION_STR && Skill != AT_SKILL_BLAST_CROSSBOW4 &&
              Skill != AT_SKILL_PLASMA_STORM_FENRIR))
+    // [VEYLORA-CUSTOM END]
         {
             Attacking = -1;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (ClassIndex == CLASS_KNIGHT && (Skill == AT_SKILL_SWELL_LIFE || Skill == AT_SKILL_SWELL_LIFE_STR ||
                                                 Skill == AT_SKILL_SWELL_LIFE_PROFICIENCY))
+        // [VEYLORA-CUSTOM END]
         {
             Attacking = -1;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (ClassIndex == CLASS_DARK_LORD &&
                  (Skill == AT_SKILL_ADD_CRITICAL || Skill == AT_SKILL_ADD_CRITICAL_STR1 ||
                   Skill == AT_SKILL_ADD_CRITICAL_STR2 || Skill == AT_SKILL_ADD_CRITICAL_STR3 ||
                   Skill == AT_SKILL_PARTY_TELEPORT))
+        // [VEYLORA-CUSTOM END]
         {
             Attacking = -1;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (ClassIndex == CLASS_WIZARD && (Skill == AT_SKILL_NOVA_BEGIN || Skill == AT_SKILL_NOVA))
+        // [VEYLORA-CUSTOM END]
         {
             Attacking = -1;
         }
@@ -273,9 +285,11 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         {
             Attacking = -1;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (AT_SKILL_ATT_UP_OURFORCES == Skill || AT_SKILL_HP_UP_OURFORCES == Skill ||
                  AT_SKILL_HP_UP_OURFORCES_STR == Skill || AT_SKILL_DEF_UP_OURFORCES == Skill ||
                  AT_SKILL_DEF_UP_OURFORCES_STR == Skill || AT_SKILL_DEF_UP_OURFORCES_MASTERY == Skill)
+        // [VEYLORA-CUSTOM END]
         {
             Attacking = -1;
         }
@@ -296,13 +310,17 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     {
         CheckTarget(c, Skill, Distance);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         const bool hasAttackTarget = SelectedCharacter != -1 && CheckAttack();
         if (!hasAttackTarget || CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY))
+        // [VEYLORA-CUSTOM END]
         {
             for (int i = EQUIPMENT_WEAPON_RIGHT; i <= EQUIPMENT_WEAPON_LEFT; i++)
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (ClassIndex == CLASS_KNIGHT || ClassIndex == CLASS_DARK || ClassIndex == CLASS_DARK_LORD ||
                     ClassIndex == CLASS_RAGEFIGHTER)
+                // [VEYLORA-CUSTOM END]
                 {
                     bool bOk = false;
                     if (!GameLogic::Items::IsRideableMountModel(c->Helper.Type))
@@ -346,7 +364,9 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
                         g_MovementSkill.m_iTarget = CheckAttack() ? SelectedCharacter : -1;
                         if (SkillWarrior(c, CharacterMachine->GetEffectiveEquipment(i)))
                         {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             return (int)ExecuteSkillComplete(c);
+                            // [VEYLORA-CUSTOM END]
                         }
                     }
                 }
@@ -357,7 +377,9 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
                     g_MovementSkill.m_iTarget = CheckAttack() ? SelectedCharacter : -1;
                     if (SkillElf(c, CharacterMachine->GetEffectiveEquipment(i)))
                     {
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         return (int)ExecuteSkillComplete(c);
+                        // [VEYLORA-CUSTOM END]
                     }
                 }
             }
@@ -398,11 +420,15 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         GameLogic::Combat::AttackCommon(c, Skill, Distance);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     return (int)ExecuteSkillComplete(c);
+    // [VEYLORA-CUSTOM END]
 }
 
 bool ExecuteSkillComplete(CHARACTER* c)
 {
     return c->SkillSuccess && !c->Movement;
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 } // namespace GameLogic::Combat
+// [VEYLORA-CUSTOM END]

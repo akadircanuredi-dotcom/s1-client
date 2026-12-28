@@ -107,8 +107,10 @@ double ComputeValue(const Data::Buffs::BuffValue& value, const BuffCasterStats& 
 
 int CutToWhole(double value)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     // A computed value like 0.1 * 3 or IEEE-754 1.05f from server can land a hair below the whole number it means.
     constexpr double Tolerance = 1e-4;
+    // [VEYLORA-CUSTOM END]
     // A term on a huge stat can leave an int's range; the cast of such a double is undefined.
     constexpr double Lowest = std::numeric_limits<int>::min();
     constexpr double Highest = std::numeric_limits<int>::max();

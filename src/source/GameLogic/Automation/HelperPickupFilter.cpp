@@ -19,6 +19,7 @@ bool ShouldPickUpHelperItem(const MUHelper::ConfigData& config, ITEM* item)
         return false;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const bool isEventTicketMaterial = item->Type == ITEM_DEVILS_EYE || item->Type == ITEM_DEVILS_KEY ||
                                        item->Type == (ITEM_HELPER + 16) || item->Type == (ITEM_HELPER + 17) ||
                                        item->Type == ITEM_BOX_OF_LUCK;
@@ -26,6 +27,7 @@ bool ShouldPickUpHelperItem(const MUHelper::ConfigData& config, ITEM* item)
         (config.bPickJewel && !isEventTicketMaterial && GameLogic::Items::IsJewelItem(item)) ||
         (config.bPickAncient && IsAncientItem(item)) || (config.bPickExcellent && IsExcellentItem(item)) ||
         (config.iPickSocketMinimum > 0 && item->SocketCount >= config.iPickSocketMinimum))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -35,10 +37,12 @@ bool ShouldPickUpHelperItem(const MUHelper::ConfigData& config, ITEM* item)
         const std::wstring displayName = GetItemDisplayName(item);
         for (const auto& keyword : config.aExtraItems)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (keyword.empty())
             {
                 continue;
             }
+            // [VEYLORA-CUSTOM END]
             if (displayName.find(keyword) != std::wstring::npos)
             {
                 return true;

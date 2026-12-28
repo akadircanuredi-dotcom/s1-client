@@ -62,7 +62,9 @@ using ManagedLogCallback = void(CORECLR_DELEGATE_CALLTYPE*)(BYTE, const char*);
 using SetManagedLogCallback = void(CORECLR_DELEGATE_CALLTYPE*)(ManagedLogCallback);
 using GetManagedLibraryVersion = const char*(CORECLR_DELEGATE_CALLTYPE*)();
 using SetManagedRelay = void(CORECLR_DELEGATE_CALLTYPE*)(const char16_t*);
+// [VEYLORA-CUSTOM START: Veylora modification]
 using SetManagedGuardKey = void(CORECLR_DELEGATE_CALLTYPE*)(const BYTE*, int32_t);
+// [VEYLORA-CUSTOM END]
 
 // In a release download the library's commit is the client's, so a different one means a library from another
 // download. (A local build rebuilds the library only when its sources change, so there it can be older.)
@@ -141,6 +143,7 @@ void SetConnectionRelay(const char16_t* relay)
     }
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void SetConnectionGuardKey(const BYTE* key, int32_t length)
 {
     const auto setGuardKey = LoadManagedSymbol<SetManagedGuardKey>("ConnectionManager_SetGuardKey");
@@ -150,6 +153,7 @@ void SetConnectionGuardKey(const BYTE* key, int32_t length)
     }
 }
 
+// [VEYLORA-CUSTOM END]
 namespace
 {
 // The open connections by handle. The managed library calls back on thread-pool threads; see

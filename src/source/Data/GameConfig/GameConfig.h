@@ -23,6 +23,7 @@ public:
     }
 
     // Window
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int GetWindowWidth() const
     {
         return m_windowWidth;
@@ -31,6 +32,7 @@ public:
     {
         return m_windowHeight;
     }
+    // [VEYLORA-CUSTOM END]
     WindowMode GetWindowMode() const
     {
         return m_windowMode;
@@ -40,6 +42,7 @@ public:
     void SetWindowMode(WindowMode mode);
 
     // Audio — volume 0 = off, >0 = on. No separate Enabled flag.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int GetSoundVolume() const
     {
         return m_soundVolume;
@@ -48,37 +51,45 @@ public:
     {
         return m_musicVolume;
     }
+    // [VEYLORA-CUSTOM END]
 
     void SetSoundVolume(int level);
     void SetMusicVolume(int level);
 
     // Login
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetRememberMe() const
     {
         return m_rememberMe;
     }
+    // [VEYLORA-CUSTOM END]
     void SetRememberMe(bool remember);
 
     // Whether the password (not just the username) may be persisted. Off by
     // default: "remember me" saves only the username unless the player opts in
     // on a machine they trust.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetSavePassword() const
     {
         return m_savePassword;
     }
+    // [VEYLORA-CUSTOM END]
     void SetSavePassword(bool save);
 
     // Drops the saved username and password from config.ini and revokes the
     // save-password consent. Used when the player edits the credentials.
     void ClearCredentials();
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetLanguageSelection() const
     {
         return m_languageSelection;
     }
+    // [VEYLORA-CUSTOM END]
     void SetLanguageSelection(const std::wstring& lang);
 
     void SetEncryptedUsername(const std::wstring& encryptedUsername);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetEncryptedUsername() const
     {
         return m_encryptedUsername;
@@ -99,6 +110,7 @@ public:
     {
         return m_serverPort;
     }
+    // [VEYLORA-CUSTOM END]
     // The port of the chat server the friend window's chat rooms connect to.
     int GetChatServerPort() const
     {
@@ -116,10 +128,12 @@ public:
     // UI — I18N locale code ("en", "de", ...) for the typed translation
     // accessors. Distinct from GetLanguageSelection above, which is the
     // legacy "Eng"/"Por"/"Spn" data-dir prefix used by .bmd asset loaders.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetUILocale() const
     {
         return m_uiLocale;
     }
+    // [VEYLORA-CUSTOM END]
     void SetUILocale(const std::wstring& locale);
 
     // Whether item names are shown in the UI language (GetUILocale); off keeps them English
@@ -131,17 +145,21 @@ public:
     void SetTranslateItemNames(bool translate);
 
     // UI font family name (GDI face name). Empty = platform default.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetFontSelection() const
     {
         return m_fontSelection;
     }
+    // [VEYLORA-CUSTOM END]
     void SetFontSelection(const std::wstring& font);
 
     // Active RmlUi theme name ("legacy"/"modern") -- see UI::RmlBridge::RmlTheme.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetRmlTheme() const
     {
         return m_rmlTheme;
     }
+    // [VEYLORA-CUSTOM END]
     void SetRmlTheme(const std::wstring& theme);
 
     // Global RmlUi UI scale, as a percentage (100 = normal). Drives RmlUiRuntime's
@@ -149,10 +167,12 @@ public:
     // setter clamps to [CfgDefaults::CfgMinUIScalePercent, CfgDefaults::CfgMaxUIScalePercent];
     // a value read from disk is taken as-is, so a hand-edited config.ini stays authoritative
     // until something writes the setting back.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int GetUIScalePercent() const
     {
         return m_uiScalePercent;
     }
+    // [VEYLORA-CUSTOM END]
     void SetUIScalePercent(int percent);
 
     // Under how many seconds left a buff icon shows its seconds; 0 shows none ([UI] BuffCountdownSeconds).
@@ -171,6 +191,7 @@ public:
     }
     void SetTextScalePercent(int percent);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     // Custom dragged position (physical pixels) for the compact FPS/EXP HUD, -1 = default corner.
     int GetFpsHudPosX() const
     {
@@ -182,6 +203,7 @@ public:
     }
     void SetFpsHudPos(int x, int y);
 
+    // [VEYLORA-CUSTOM END]
     // Chat commands - the favourites and the named templates of the command
     // window. They belong to the installation, not to a character.
     // A template is stored as "name|command|value|value|...".
@@ -198,13 +220,16 @@ public:
     void SetChatCommandTemplates(const std::vector<std::wstring>& templates);
 
     // Camera
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int GetZoom() const
     {
         return m_zoom;
     }
+    // [VEYLORA-CUSTOM END]
     void SetZoom(int zoom);
 
     // Render
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetSortParticleDraws() const
     {
         return m_sortParticleDraws;
@@ -213,6 +238,7 @@ public:
     {
         return m_vsyncEnabled;
     }
+    // [VEYLORA-CUSTOM END]
     void SetVSyncEnabled(bool enabled);
     // The look preset ([Render] Look).
     LookPreset GetLook() const
@@ -251,6 +277,7 @@ public:
         return m_sharpness;
     }
     void SetSharpness(int percent);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetEnhancedLighting() const
     {
         return m_enhancedLighting;
@@ -267,6 +294,7 @@ public:
     {
         m_dynamicLights = enabled;
     }
+    // [VEYLORA-CUSTOM END]
     bool GetSunlight() const
     {
         return m_sunlight;
@@ -275,6 +303,7 @@ public:
     {
         m_sunlight = enabled;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetLightMood() const
     {
         return m_lightMood;
@@ -291,6 +320,7 @@ public:
     {
         m_postProcessing = enabled;
     }
+    // [VEYLORA-CUSTOM END]
     bool GetBloom() const
     {
         return m_bloom;
@@ -326,6 +356,7 @@ public:
     // diagnostics to persisted, in-game-options-exposed settings -- see MainScene.h's
     // SetDisableEffects/SetDisableParticles/SetDisableSkillEffectModels/SetDisableBoids/
     // SetDisableWingShadow for what each one actually gates.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool GetDisableEffects() const
     {
         return m_disableEffects;
@@ -361,13 +392,16 @@ public:
         return m_hidePlus15Effect;
     }
     void SetHidePlus15Effect(bool hide);
+    // [VEYLORA-CUSTOM END]
 
     // User-chosen FPS cap when VSync is off; -1 = uncapped. Same promotion story as the toggles
     // above, this time for the console-only `$fps <N>` diagnostic (SceneManager::SetTargetFps).
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int GetFpsCap() const
     {
         return m_fpsCap;
     }
+    // [VEYLORA-CUSTOM END]
     void SetFpsCap(int fps);
 
     // Active texture pack (a folder in Data/TexturePacks), empty for the original textures. The
@@ -399,6 +433,7 @@ public:
 
     // GPU backend override -- "default"/"vulkan"/"direct3d12"/"metal". Manual config.ini edit
     // only, same as GetSortParticleDraws() above: no setter, no in-game options-window exposure.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     std::wstring GetRenderBackend() const
     {
         return m_renderBackend;
@@ -409,6 +444,7 @@ public:
     {
         return m_enableAnimationTaskPool;
     }
+    // [VEYLORA-CUSTOM END]
 
     // Helpers
     static std::wstring BinaryToHex(const BYTE* data, DWORD size);
@@ -431,12 +467,14 @@ private:
 
     std::filesystem::path m_configPath;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int m_windowWidth;
     int m_windowHeight;
     WindowMode m_windowMode;
 
     int m_soundVolume;
     int m_musicVolume;
+    // [VEYLORA-CUSTOM END]
 
     std::vector<std::wstring> m_chatCommandFavourites;
     std::vector<std::wstring> m_chatCommandTemplates;
@@ -459,8 +497,10 @@ private:
     int m_uiScalePercent;
     int m_buffCountdownSeconds = 0;
     int m_textScalePercent;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int m_fpsHudPosX = -1;
     int m_fpsHudPosY = -1;
+    // [VEYLORA-CUSTOM END]
     bool m_enableAnimationTaskPool;
 
     int m_zoom;
@@ -488,7 +528,9 @@ private:
     bool m_disableBoids;
     bool m_disableWingShadow;
     bool m_disableBodyShadows;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool m_hidePlus15Effect = false;
+    // [VEYLORA-CUSTOM END]
     int m_fpsCap;
     std::wstring m_texturePack;
     std::wstring m_contentMounts;

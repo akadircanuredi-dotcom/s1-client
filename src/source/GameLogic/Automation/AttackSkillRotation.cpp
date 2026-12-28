@@ -40,7 +40,9 @@ bool IsValidSkill(uint32_t skill)
 
 bool IsAutomaticSlot(const ConfigData& config, int slot)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     return slot == 0 && IsValidSkill(config.aiSkill[slot]);
+    // [VEYLORA-CUSTOM END]
 }
 
 bool IsConditionMet(uint32_t condition, std::size_t nearby, std::size_t attacking)

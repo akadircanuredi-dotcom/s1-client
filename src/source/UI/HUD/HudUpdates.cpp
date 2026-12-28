@@ -3,7 +3,9 @@
 #include "UI/HUD/HudUpdates.h"
 
 #include "UI/Core/WindowSystem.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
+// [VEYLORA-CUSTOM END]
 #include "UI/HUD/GensRanking.h"
 #include "UI/HUD/MasterLevel.h"
 #include "UI/HUD/UIMapName.h"
@@ -35,7 +37,9 @@ void ShowMapName()
 
 void ShowExperienceGain(std::int64_t previous, std::int64_t gained, bool master)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     UI::Diagnostics::RecordExperienceGain(gained);
+    // [VEYLORA-CUSTOM END]
     if (master)
     {
         g_pMainFrame->SetPreExp_Wide(previous);
@@ -76,7 +80,9 @@ void SetItemHotkey(ItemHotkey hotkey, int itemType, int itemLevel)
     g_pMainFrame->SetItemHotKey(ItemHotkeySlots[static_cast<int>(hotkey)], itemType, itemLevel);
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void AddSlideNotice(int loopCount, int loopDelay, std::wstring_view text, int type, float speed, std::uint32_t color)
+// [VEYLORA-CUSTOM END]
 {
     std::wstring notice(text);
     g_pSlideHelpMgr->AddSlide(loopCount, loopDelay, notice.c_str(), type, speed, color);
@@ -106,4 +112,6 @@ void UpgradeMasterSkill(const MasterSkill& skill)
     auto tree = mu::ui::window::CSystem::GetInstance()->GetUI_NewMasterLevelInterface();
     tree->SkillUpgrade(skill.index, skill.level, skill.value, skill.nextValue);
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 } // namespace UI::Hud
+// [VEYLORA-CUSTOM END]

@@ -1,4 +1,6 @@
+// [VEYLORA-CUSTOM START: Veylora modification]
 
+// [VEYLORA-CUSTOM END]
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "World/MapInfra/MapManager.h"
@@ -85,11 +87,13 @@ void CMapManager::LoadMapModels()
 
         Vector(0.f, 0.f, 0.f, Ang);
         Vector(0.f, 0.f, 270.f, Pos);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Pos[0] = 191 * TERRAIN_SCALE;
         Pos[1] = 16 * TERRAIN_SCALE;
         CreateObject(MODEL_NPC_SERBIS_DONKEY, Pos, Ang);
         Pos[0] = 191 * TERRAIN_SCALE;
         Pos[1] = 17 * TERRAIN_SCALE;
+        // [VEYLORA-CUSTOM END]
         CreateObject(MODEL_NPC_SERBIS_FLAG, Pos, Ang);
 
         gLoadData.AccessModel(MODEL_WARP, L"Data\\Npc\\", L"warp01");
@@ -119,8 +123,10 @@ void CMapManager::LoadMapModels()
         vec3_t Pos, Ang;
         Vector(0.f, 0.f, 10.f, Ang);
         Vector(0.f, 0.f, 0.f, Pos);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Pos[0] = 223 * TERRAIN_SCALE;
         Pos[1] = 30 * TERRAIN_SCALE;
+        // [VEYLORA-CUSTOM END]
         CreateObject(MODEL_WARP, Pos, Ang);
         break;
     case WD_5UNKNOWN:
@@ -452,21 +458,27 @@ void CMapManager::LoadMapModels()
         LoadBitmap(L"Effect\\torchfire.jpg", BITMAP_TORCH_FIRE, GL_LINEAR, GL_CLAMP_TO_EDGE);
         LoadBitmap(L"Effect\\clouds2.jpg", BITMAP_EVENT_CLOUD, GL_LINEAR, GL_CLAMP_TO_EDGE);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // EFFECT
         gLoadData.AccessModel(MODEL_FALL_STONE_EFFECT, L"Data\\Object47\\", L"Stoneeffec");
         gLoadData.OpenTexture(MODEL_FALL_STONE_EFFECT, L"Object47\\");
         // game system sound
+        // [VEYLORA-CUSTOM END]
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM1);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM2);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM3);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM4);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM5);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // moster 1 - 2 effect sound
+        // [VEYLORA-CUSTOM END]
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_IDLE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER_MOVE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_DAMAGE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_DEATH);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // moster 3 effect sound
+        // [VEYLORA-CUSTOM END]
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_IDLE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_ATTACK);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_DAMAGE);
@@ -476,7 +488,9 @@ void CMapManager::LoadMapModels()
     case WD_41CHANGEUP3RD_1ST:
         LoadBitmap(L"Effect\\clouds.jpg", BITMAP_CLOUD, GL_LINEAR, GL_CLAMP_TO_EDGE);
         LoadBitmap(L"Effect\\firered.jpg", BITMAP_FIRE_RED, GL_LINEAR, GL_CLAMP_TO_EDGE);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         LoadBitmap(L"Effect\\FireSnuff.jpg", BITMAP_FIRE_SNUFF, GL_LINEAR, GL_CLAMP_TO_EDGE); //  불씨.
+        // [VEYLORA-CUSTOM END]
 
         LoadGameSound(SOUND_3RD_CHANGE_UP_BG_CAGE1);
         LoadGameSound(SOUND_3RD_CHANGE_UP_BG_CAGE2);
@@ -675,8 +689,10 @@ void CMapManager::LoadMapModels()
 
         Vector(0.f, 0.f, 0.f, Ang);
         Vector(0.f, 0.f, 0.f, Pos);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Pos[0] = 56 * TERRAIN_SCALE;
         Pos[1] = 230 * TERRAIN_SCALE;
+        // [VEYLORA-CUSTOM END]
         CreateObject(MODEL_DRAGON, Pos, Ang);
         break;
 
@@ -690,7 +706,9 @@ void CMapManager::LoadMapModels()
         LoadGameSound(SOUND_KARUTAN_INSECT_ENV);
         LoadGameSound(SOUND_KARUTAN_KARDAMAHAL_ENV);
         break;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_KARUTAN_MONSTERS
+// [VEYLORA-CUSTOM END]
     }
 
     if (this->InChaosCastle() == true)
@@ -866,7 +884,9 @@ void CMapManager::LoadWorldObjects(int first, int last)
             Models[75].StreamMesh = 0;
             Models[79].StreamMesh = 0;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (this->WorldActive == WD_51HOME_6TH_CHAR)
+        // [VEYLORA-CUSTOM END]
         {
             Models[MODEL_EAGLE].Actions[0].PlaySpeed = 0.5f;
             if (this->WorldActive == WD_51HOME_6TH_CHAR)
@@ -893,7 +913,9 @@ void CMapManager::LoadWorldObjects(int first, int last)
 
             Models[107].Actions[0].PlaySpeed = 5.f;
         }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
     }
 }
 
@@ -1060,6 +1082,7 @@ void CMapManager::LoadWorldTerrainFiles(WorldLoad& load)
     else
 
         if (this->WorldActive == WD_34CRYWOLF_1ST)
+    // [VEYLORA-CUSTOM START: Veylora modification]
     {
         switch (CryWolfState)
         {
@@ -1079,16 +1102,19 @@ void CMapManager::LoadWorldTerrainFiles(WorldLoad& load)
         if (M39Kanturu3rd::IsSuccessBattle())
         {
             mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 1);
+    // [VEYLORA-CUSTOM END]
         }
         else
         {
             mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
         }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     else
     {
         mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
     }
+    // [VEYLORA-CUSTOM END]
     iResult = OpenTerrainAttribute(FileName);
     if (iMapWorld != iResult && -1 != iResult)
     {
@@ -1147,6 +1173,7 @@ void CMapManager::LoadWorldTerrain(WorldLoad& load)
             mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (this->WorldActive == WD_34CRYWOLF_1ST)
     {
         switch (CryWolfState)
@@ -1166,6 +1193,7 @@ void CMapManager::LoadWorldTerrain(WorldLoad& load)
     {
         mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
     }
+    // [VEYLORA-CUSTOM END]
 
     OpenTerrainLight(FileName);
 }
@@ -1186,7 +1214,9 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         LoadBitmap(FileName, BITMAP_MAPTILE, GL_NEAREST, GL_REPEAT, false);
         mu_swprintf(FileName, L"%ls\\TileGrass02.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 1, GL_NEAREST, GL_REPEAT, false);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (this->WorldActive == WD_51HOME_6TH_CHAR)
+        // [VEYLORA-CUSTOM END]
         {
             mu_swprintf(FileName, L"%ls\\AlphaTileGround01.Tga", WorldName);
             LoadBitmap(FileName, BITMAP_MAPTILE + 2, GL_NEAREST, GL_REPEAT, false);
@@ -1257,12 +1287,16 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         }
         else
         {
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
             mu_swprintf(FileName, L"%ls\\TileRock06.jpg", WorldName);
             LoadBitmap(FileName, BITMAP_MAPTILE + 12, GL_NEAREST, GL_REPEAT, false);
 #ifdef ASG_ADD_MAP_KARUTAN
         }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
         mu_swprintf(FileName, L"%ls\\TileRock07.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 13, GL_NEAREST, GL_REPEAT, false);
 
@@ -1302,9 +1336,11 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         mu_swprintf(FileName, L"%ls\\TileGrass03.tga", WorldName);
         LoadBitmap(FileName, BITMAP_MAPGRASS + 2, GL_NEAREST, GL_REPEAT, false);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         mu_swprintf(FileName, L"%ls\\leaf01.tga", WorldName);
         LoadBitmap(FileName, BITMAP_LEAF1, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
         mu_swprintf(FileName, (Map == 0 || Map == 3 || Map == 63) ? L"%ls\\leaf01.tga" : L"%ls\\leaf01.jpg", WorldName);
+        // [VEYLORA-CUSTOM END]
         LoadBitmap(FileName, BITMAP_LEAF1, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
         mu_swprintf(FileName, L"%ls\\leaf02.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_LEAF2, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
@@ -1380,12 +1416,14 @@ void CMapManager::DeleteObjects()
                 {
                     OBJECT* Temp = o->Prior;
                     DeleteObject(o, ob);
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (Temp == NULL)
                         break;
                     o = Temp;
                 }
                 else
                     break;
+                    // [VEYLORA-CUSTOM END]
             }
             ob->Head = NULL;
             ob->Tail = NULL;
@@ -1403,7 +1441,9 @@ void CMapManager::DeleteObjects()
         Boids[i].Live = false;
     for (int i = 0; i < MAX_FISHS; i++)
         Fishs[i].Live = false;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     for (int i = 0; i < MAX_LEAVES_DOUBLE; i++)
+    // [VEYLORA-CUSTOM END]
         Leaves[i].Live = false;
     for (int i = 0; i < MAX_PARTICLES; i++)
         Particles[i].Live = false;
@@ -1460,7 +1500,9 @@ bool CMapManager::InHellas(int iMap)
         iMap = this->WorldActive;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     return ((iMap >= WD_24HELLAS && iMap <= WD_24HELLAS_END) || (iMap == WD_24HELLAS_7));
+    // [VEYLORA-CUSTOM END]
 }
 
 bool CMapManager::InHiddenHellas(int iMap)
@@ -1504,8 +1546,10 @@ bool CMapManager::IsEmpireGuardian3()
 
 bool CMapManager::IsEmpireGuardian4()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (this->WorldActive == WD_72EMPIREGUARDIAN4 || this->WorldActive == WD_73NEW_LOGIN_SCENE ||
         this->WorldActive == WD_74NEW_CHARACTER_SCENE)
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -1514,8 +1558,10 @@ bool CMapManager::IsEmpireGuardian4()
 
 bool CMapManager::IsEmpireGuardian()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (this->IsEmpireGuardian1() == false && this->IsEmpireGuardian2() == false &&
         this->IsEmpireGuardian3() == false && this->IsEmpireGuardian4() == false)
+    // [VEYLORA-CUSTOM END]
     {
         return false;
     }

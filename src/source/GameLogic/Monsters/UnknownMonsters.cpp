@@ -47,6 +47,8 @@ constexpr int MarkSpread = 35;
 constexpr int MarkLowest = 60;
 constexpr int MarkHeights = 60;
 constexpr float MarkScale = 0.6f;
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 
 struct Mark
 {
@@ -66,6 +68,8 @@ struct Shown
     std::uint32_t lastSaid = 0;
     std::uint32_t lastMark = 0;
     std::vector<Mark> marks;
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 };
 
 std::vector<Shown> g_shown;
@@ -168,6 +172,8 @@ void ShowMarks(Shown& shown, const UnknownMonsterLook& look, std::uint32_t now)
     }
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 void SayInBubble(CHARACTER& character, const wchar_t* text)
 {
     UI::Chat::CreateChat(character.ID, text, &character);
@@ -214,9 +220,11 @@ CHARACTER* Create(int number, UnknownReason reason, int positionX, int positionY
 
 CHARACTER* CreateStandIn(int positionX, int positionY, int key)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     OpenMonsterModel(MONSTER_MODEL_BULL_FIGHTER);
     return CreateCharacter(key, MODEL_BULL_FIGHTER, static_cast<unsigned char>(positionX),
                            static_cast<unsigned char>(positionY));
+    // [VEYLORA-CUSTOM END]
 }
 
 void Forget(const CHARACTER& character)
@@ -233,11 +241,15 @@ void ShowOnScreen(CHARACTER& character)
     if (found == g_shown.end())
         return;
     // The slot holds another monster now.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (found->number != character.MonsterIndex || found->key != character.Key)
+    // [VEYLORA-CUSTOM END]
     {
         g_shown.erase(found);
         return;
     }
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     const UnknownMonsterLook& look = g_MonsterDatabase.GetUnknownLook();
     const std::uint32_t now = Now();
     ShowGlow(character.Object, look, now);

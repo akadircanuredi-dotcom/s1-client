@@ -3,7 +3,9 @@
 //*****************************************************************************
 
 #include "stdafx.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
+// [VEYLORA-CUSTOM END]
 #include "CharMakeWin.h"
 #include "Core/Input/Input.h"
 #include "UI/Core/SceneUICoordinator.h"
@@ -377,12 +379,14 @@ void CCharMakeWin::UpdateDisplay()
     m_aJobState[CLASS_SUMMONER].enabled = true;
 #endif //PBG_ADD_CHARACTERCARD
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if constexpr (mu::kSeason1Mode)
     {
         m_aJobState[CLASS_SUMMONER].enabled = false;
         m_aJobState[CLASS_RAGEFIGHTER].enabled = false;
     }
 
+    // [VEYLORA-CUSTOM END]
     const bool isDarkLord = (m_nSelJob == CLASS_DARK_LORD);
     m_asprBack[CMW_SPR_STAT].SetSize(0, isDarkLord ? kDarkLordStatHeight : kDefaultStatHeight, Y);
 

@@ -1,6 +1,8 @@
 
 #include "stdafx.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
+// [VEYLORA-CUSTOM END]
 #include "UI/Chat/Chat.h"
 #include "UI/Character/CharacterInfoWindow.h"
 #include "UI/Core/WindowSystem.h"
@@ -361,9 +363,11 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickPet()
 
 void mu::ui::window::CCharacterInfoWindow::RmlClickMasterLevel()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if constexpr (mu::kSeason1Mode)
         return;
 
+    // [VEYLORA-CUSTOM END]
     if (gCharacterManager.IsMasterLevel(Hero->Class))
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
 }

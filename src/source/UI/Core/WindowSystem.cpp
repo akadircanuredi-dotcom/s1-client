@@ -20,6 +20,7 @@ using namespace mu::ui::window;
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 bool IsHeroPositionLayoutInterface(DWORD dwKey)
 {
     switch (dwKey)
@@ -40,6 +41,7 @@ bool IsHeroPositionLayoutInterface(DWORD dwKey)
     }
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 CSystem::CSystem()
 {
@@ -88,7 +90,9 @@ CSystem::CSystem()
     m_pMuHelperDetail = nullptr;
     m_pNewHelpWindow = nullptr;
     m_pNewChatCommandWindow = nullptr;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_pNewJewelBankWindow = nullptr;
+    // [VEYLORA-CUSTOM END]
     m_pNewItemExplanationWindow = nullptr;
     m_pNewSetItemExplanation = nullptr;
     m_pNewQuickCommandWindow = nullptr;
@@ -108,7 +112,9 @@ CSystem::CSystem()
     m_pNewDuelWatchWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
     m_pNewDoppelGangerWindow = nullptr;
     m_pNewDoppelGangerFrame = nullptr;
     m_pNewNPCDialogue = nullptr;
@@ -119,7 +125,9 @@ CSystem::CSystem()
     m_pNewMiniMap = nullptr;
 #ifdef PBG_ADD_GENSRANKING
     m_pNewGensRanking = nullptr;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_GENSRANKING
+// [VEYLORA-CUSTOM END]
     m_pNewUnitedMarketPlaceWindow = nullptr;
 }
 
@@ -373,12 +381,14 @@ bool CSystem::LoadMainSceneInterface()
         return false;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_pNewJewelBankWindow = new CJewelBankWindow;
     if (m_pNewJewelBankWindow->Create(m_pNewUIMng) == false)
     {
         return false;
     }
 
+    // [VEYLORA-CUSTOM END]
     m_pNewHelpWindow = new CHelpWindow;
     if (m_pNewHelpWindow->Create(m_pNewUIMng) == false)
     {
@@ -496,7 +506,9 @@ bool CSystem::LoadMainSceneInterface()
     m_pNewInGameShop = new CInGameShop;
     if (m_pNewInGameShop->Create(m_pNewUIMng) == false)
         return false;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
 
     m_pNewDoppelGangerWindow = new CDoppelGangerWindow;
     if (m_pNewDoppelGangerWindow->Create(m_pNewUIMng) == false)
@@ -571,7 +583,9 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_GUILDINFO, "guild_info", m_pNewGuildInfoWindow, "guild_info.rml");
     slot(INTERFACE_COMMAND, "command", m_pNewCommandWindow, "command_window.rml");
     slot(INTERFACE_COMMAND_LIST, "command_list", m_pNewChatCommandWindow, "chat_command.rml");
+    // [VEYLORA-CUSTOM START: Veylora modification]
     slot(INTERFACE_JEWEL_BANK, "jewel_bank", m_pNewJewelBankWindow, "jewel_bank.rml");
+    // [VEYLORA-CUSTOM END]
     slot(INTERFACE_GOLD_BOWMAN, "gold_bowman", m_pNewGoldBowman, "gold_bowman.rml");
     slot(INTERFACE_GOLD_BOWMAN_LENA, "gold_bowman_lena", m_pNewGoldBowmanLena, "gold_bowman_lena.rml");
     slot(INTERFACE_NPC_DIALOGUE, "npc_dialogue", m_pNewNPCDialogue, "npc_dialogue.rml");
@@ -588,8 +602,10 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_DUELWATCH, "duel_watch", m_pNewDuelWatchWindow, "duel_watch.rml");
     slot(INTERFACE_DOPPELGANGER_NPC, "doppelganger_entry", m_pNewDoppelGangerWindow, "doppelganger_enter.rml");
     slot(INTERFACE_EMPIREGUARDIAN_NPC, "empire_guardian_entry", m_pNewEmpireGuardianNPC, "empire_guardian_enter.rml");
+    // [VEYLORA-CUSTOM START: Veylora modification]
     slot(INTERFACE_UNITEDMARKETPLACE_NPC_JULIA, "united_marketplace", m_pNewUnitedMarketPlaceWindow,
          "united_market_place.rml");
+    // [VEYLORA-CUSTOM END]
     slot(INTERFACE_MYQUEST, "my_quest", m_pNewMyQuestInfoWindow, "my_quest_info.rml");
     slot(INTERFACE_PET, "pet", m_pNewPetInfoWindow, "pet_info.rml");
     slot(INTERFACE_QUEST_PROGRESS_ETC, "quest_progress_etc", m_pNewQuestProgressByEtc, "quest_progress_etc.rml");
@@ -602,8 +618,10 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_TRADE, "trade", m_pNewTrade, "trade.rml");
     slot(INTERFACE_MYSHOP_INVENTORY, "my_shop", m_pNewMyShopInventory, "my_shop.rml");
     slot(INTERFACE_PURCHASESHOP_INVENTORY, "purchase_shop", m_pNewPurchaseShopInventory, "purchase_shop.rml");
+    // [VEYLORA-CUSTOM START: Veylora modification]
     slot(INTERFACE_LUCKYCOIN_REGISTRATION, "lucky_coin_registration", m_pNewLuckyCoinRegistration,
          "lucky_coin_registration.rml");
+    // [VEYLORA-CUSTOM END]
     slot(INTERFACE_EXCHANGE_LUCKYCOIN, "lucky_coin_exchange", m_pNewExchangeLuckyCoinWindow, "lucky_coin_exchange.rml");
     slot(INTERFACE_LUCKYITEMWND, "lucky_item", m_pNewUILuckyItemWnd, "lucky_item.rml");
     slot(INTERFACE_GENSRANKING, "gens_ranking", m_pNewGensRanking, "gens_ranking.rml");
@@ -614,7 +632,9 @@ bool CSystem::LoadMainSceneInterface()
          "cursed_temple_result.rml");
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     slot(INTERFACE_INGAMESHOP, "in_game_shop", m_pNewInGameShop, "in_game_shop.rml");
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
 
     // Event HUDs the workspace places; sizes are each window's own constants, in HUD units.
     const auto hudSlot = [](DWORD windowId, const char* slotName, auto*& window, float width, float height)
@@ -649,7 +669,9 @@ void CSystem::UnloadMainSceneInterface()
 
     SAFE_DELETE(m_pNewHelpWindow);
     SAFE_DELETE(m_pNewChatCommandWindow);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     SAFE_DELETE(m_pNewJewelBankWindow);
+    // [VEYLORA-CUSTOM END]
     SAFE_DELETE(m_pNewItemExplanationWindow);
     SAFE_DELETE(m_pNewSetItemExplanation);
     SAFE_DELETE(m_pNewQuickCommandWindow);
@@ -711,7 +733,9 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewDuelWatchUserListWindow);
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     SAFE_DELETE(m_pNewInGameShop);
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
     SAFE_DELETE(m_pNewDoppelGangerWindow);
     SAFE_DELETE(m_pNewDoppelGangerFrame);
     SAFE_DELETE(m_pNewNPCDialogue);
@@ -750,7 +774,9 @@ void CSystem::Show(DWORD dwKey)
 #ifdef PBG_ADD_INGAMESHOP_UI_ITEMSHOP
     if (g_pInGameShop->IsInGameShop())
         return;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_ITEMSHOP
+// [VEYLORA-CUSTOM END]
     if (!m_pNewUIMng)
     {
         return;
@@ -926,6 +952,7 @@ void CSystem::Show(DWORD dwKey)
         HideAllGroupA();
         m_pNewChatCommandWindow->OpenningProcess();
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (dwKey == INTERFACE_JEWEL_BANK)
     {
         const bool isExtendedInventoryOpen = IsVisible(INTERFACE_INVENTORY_EXT);
@@ -939,6 +966,7 @@ void CSystem::Show(DWORD dwKey)
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_MYINVEN, true);
         m_pNewJewelBankWindow->OpenningProcess();
     }
+    // [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_GUILDINFO)
     {
         HideAllGroupA();
@@ -1095,7 +1123,9 @@ void CSystem::Show(DWORD dwKey)
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_PARTCHARGE, true);
 #endif // KJH_MOD_SHOP_SCRIPT_DOWNLOAD
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_DOPPELGANGER_NPC)
     {
         m_pNewDoppelGangerWindow->OpeningProcess();
@@ -1154,6 +1184,8 @@ void CSystem::Show(DWORD dwKey)
     UI::Placement::Arrange();
 
     UpdateMuHelperBarVisibilityForLayoutChange(dwKey);
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 }
 
 void CSystem::Hide(DWORD dwKey)
@@ -1247,12 +1279,14 @@ void CSystem::Hide(DWORD dwKey)
             m_pNewUIMng->ShowInterface(mu::ui::window::INTERFACE_LUCKYITEMWND, false);
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (IsVisible(mu::ui::window::INTERFACE_JEWEL_BANK))
         {
             m_pNewJewelBankWindow->ClosingProcess();
             m_pNewUIMng->ShowInterface(mu::ui::window::INTERFACE_JEWEL_BANK, false);
         }
 
+        // [VEYLORA-CUSTOM END]
         g_pMyInventory->ClosingProcess();
     }
     else if (dwKey == INTERFACE_MIXINVENTORY)
@@ -1275,7 +1309,9 @@ void CSystem::Hide(DWORD dwKey)
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_MYINVEN, false);
         m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (dwKey == INTERFACE_MYSHOP_INVENTORY || dwKey == INTERFACE_PURCHASESHOP_INVENTORY)
+    // [VEYLORA-CUSTOM END]
     {
         if (dwKey == INTERFACE_MYSHOP_INVENTORY)
         {
@@ -1381,6 +1417,7 @@ void CSystem::Hide(DWORD dwKey)
     {
         m_pNewChatCommandWindow->ClosingProcess();
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (dwKey == INTERFACE_JEWEL_BANK)
     {
         m_pNewJewelBankWindow->ClosingProcess();
@@ -1392,6 +1429,7 @@ void CSystem::Hide(DWORD dwKey)
         m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
         Show(INTERFACE_MU_HELPER_BAR);
     }
+    // [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_WINDOW_MENU)
     {
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_WINDOW, false);
@@ -1501,7 +1539,9 @@ void CSystem::Hide(DWORD dwKey)
         g_pInGameShop->ClosingProcess();
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_PARTCHARGE, false);
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_DOPPELGANGER_NPC)
     {
         m_pNewDoppelGangerWindow->ClosingProcess();
@@ -1566,6 +1606,8 @@ void CSystem::Hide(DWORD dwKey)
     UI::Placement::Arrange();
 
     UpdateMuHelperBarVisibilityForLayoutChange(dwKey);
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 }
 
 void CSystem::Toggle(DWORD dwKey)
@@ -1612,7 +1654,9 @@ void CSystem::HideAllGroupA()
         INTERFACE_GUARDSMAN,
         INTERFACE_COMMAND,
         INTERFACE_COMMAND_LIST,
+        // [VEYLORA-CUSTOM START: Veylora modification]
         INTERFACE_JEWEL_BANK,
+        // [VEYLORA-CUSTOM END]
         INTERFACE_GUILDINFO,
         INTERFACE_KANTURU2ND_ENTERNPC,
         INTERFACE_DUELWATCH,
@@ -1625,7 +1669,9 @@ void CSystem::HideAllGroupA()
         INTERFACE_EMPIREGUARDIAN_NPC,
 #ifdef PBG_ADD_GENSRANKING
         INTERFACE_GENSRANKING,
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_GENSRANKING
+// [VEYLORA-CUSTOM END]
         INTERFACE_UNITEDMARKETPLACE_NPC_JULIA,
 
         mu::ui::window::INTERFACE_LUCKYITEMWND,
@@ -1662,7 +1708,9 @@ void CSystem::HideAllGroupB()
         INTERFACE_GUARDSMAN,
         INTERFACE_COMMAND,
         INTERFACE_COMMAND_LIST,
+        // [VEYLORA-CUSTOM START: Veylora modification]
         INTERFACE_JEWEL_BANK,
+        // [VEYLORA-CUSTOM END]
         INTERFACE_GUILDINFO,
         INTERFACE_KANTURU2ND_ENTERNPC,
         INTERFACE_CURSEDTEMPLE_NPC,
@@ -1676,7 +1724,9 @@ void CSystem::HideAllGroupB()
         INTERFACE_EMPIREGUARDIAN_NPC,
 #ifdef PBG_ADD_GENSRANKING
         INTERFACE_GENSRANKING,
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_GENSRANKING
+// [VEYLORA-CUSTOM END]
         INTERFACE_UNITEDMARKETPLACE_NPC_JULIA,
         mu::ui::window::INTERFACE_LUCKYITEMWND,
 
@@ -1757,8 +1807,10 @@ bool CSystem::ShouldHideMuHelperBar()
         return false;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     return IsVisible(INTERFACE_CHARACTER) || IsVisible(INTERFACE_STORAGE) || IsVisible(INTERFACE_MYSHOP_INVENTORY) ||
            IsVisible(INTERFACE_NPCSHOP) || IsVisible(INTERFACE_MIXINVENTORY) || IsVisible(INTERFACE_TRADE);
+    // [VEYLORA-CUSTOM END]
 }
 
 void CSystem::Enable(DWORD dwKey)
@@ -1864,8 +1916,10 @@ CHotKey* CSystem::GetNewUIHotKey() const
 
 bool CSystem::IsImpossibleSendMoveInterface()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (IsVisible(INTERFACE_MIXINVENTORY) || IsVisible(INTERFACE_KANTURU2ND_ENTERNPC) ||
         IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -1875,12 +1929,14 @@ bool CSystem::IsImpossibleSendMoveInterface()
 
 bool CSystem::IsImpossibleTradeInterface()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (IsVisible(INTERFACE_MIXINVENTORY) || IsVisible(INTERFACE_KANTURU2ND_ENTERNPC) || IsVisible(INTERFACE_STORAGE) ||
         IsVisible(INTERFACE_INGAMESHOP)
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
         || IsVisible(INTERFACE_INGAMESHOP)
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
         || IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -1890,12 +1946,14 @@ bool CSystem::IsImpossibleTradeInterface()
 
 bool CSystem::IsImpossibleDuelInterface()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (IsVisible(INTERFACE_MIXINVENTORY) || IsVisible(INTERFACE_KANTURU2ND_ENTERNPC) || IsVisible(INTERFACE_STORAGE) ||
         IsVisible(INTERFACE_INGAMESHOP)
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
         || IsVisible(INTERFACE_INGAMESHOP)
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
         || IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -1905,6 +1963,7 @@ bool CSystem::IsImpossibleDuelInterface()
 
 bool CSystem::IsImpossibleHideInterface(DWORD dwKey)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (dwKey == INTERFACE_MAINFRAME || dwKey == INTERFACE_SKILL_LIST || dwKey == INTERFACE_SLIDEWINDOW ||
         dwKey == INTERFACE_MESSAGEBOX || dwKey == INTERFACE_CHATLOGWINDOW || dwKey == INTERFACE_SYSTEMLOGWINDOW ||
         dwKey == INTERFACE_PARTY_INFO_WINDOW || dwKey == INTERFACE_KANTURU_INFO ||
@@ -1917,6 +1976,7 @@ bool CSystem::IsImpossibleHideInterface(DWORD dwKey)
         dwKey == INTERFACE_DUELWATCH_MAINFRAME || dwKey == INTERFACE_DUELWATCH_USERLIST ||
         dwKey == INTERFACE_DOPPELGANGER_FRAME || dwKey == INTERFACE_GOLD_BOWMAN ||
         dwKey == INTERFACE_GOLD_BOWMAN_LENA || dwKey == INTERFACE_EMPIREGUARDIAN_TIMER)
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -2249,11 +2309,13 @@ CChatCommandWindow* CSystem::GetUI_NewChatCommandWindow() const
     return m_pNewChatCommandWindow;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 CJewelBankWindow* CSystem::GetUI_NewJewelBankWindow() const
 {
     return m_pNewJewelBankWindow;
 }
 
+// [VEYLORA-CUSTOM END]
 CItemExplanationWindow* CSystem::GetUI_NewItemExplanationWindow() const
 {
     return m_pNewItemExplanationWindow;
@@ -2364,7 +2426,9 @@ CInGameShop* CSystem::GetUI_pNewInGameShop() const
 {
     return m_pNewInGameShop;
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
 
 CDoppelGangerWindow* CSystem::GetUI_pNewDoppelGangerWindow() const
 {
@@ -2401,12 +2465,16 @@ CEmpireGuardianTimer* CSystem::GetUI_pNewEmpireGuardianTimer() const
     return m_pNewEmpireGuardianTimer;
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 #ifdef PBG_ADD_GENSRANKING
 CGensRanking* CSystem::GetUI_NewGensRanking() const
 {
     return m_pNewGensRanking;
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_GENSRANKING
+// [VEYLORA-CUSTOM END]
 
 CUnitedMarketPlaceWindow* CSystem::GetUI_pNewUnitedMarketPlaceWindow() const
 {

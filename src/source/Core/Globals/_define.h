@@ -139,7 +139,9 @@ enum EPathDirection
 #define MAX_MARKS   2000
 #define MARK_EDIT   1999
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 #define MAX_PARTYS 7
+// [VEYLORA-CUSTOM END]
 
 #define TRADE_BUY    0
 #define TRADE_SELL   1

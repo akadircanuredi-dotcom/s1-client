@@ -34,6 +34,7 @@ public:
         Rml::RegisterPlugin(this);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     bool IsAlive(const Rml::Context* context) const
     {
         return m_Following && m_Alive.contains(context);
@@ -51,6 +52,7 @@ public:
     {
         m_Alive.erase(context);
     }
+    // [VEYLORA-CUSTOM END]
     void OnShutdown() override
     {
         m_Alive.clear();
@@ -72,12 +74,16 @@ ContextTracker& Tracker()
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 Rml::Context* RuntimeContextFor(std::string_view /*documentName*/)
+// [VEYLORA-CUSTOM END]
 {
     RmlUiRuntime& runtime = RmlUiRuntime::Instance();
     if (!runtime.IsCreated())
         return nullptr;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     return runtime.GetContext();
+    // [VEYLORA-CUSTOM END]
 }
 
 ContextResolver& Resolver()
@@ -176,8 +182,10 @@ bool ThemedDocuments::Ensure()
 
 void ThemedDocuments::Reload()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const bool anything =
         m_ModelCreated || std::any_of(m_Slots.begin(), m_Slots.end(), [](const Slot& slot) { return slot.document; });
+    // [VEYLORA-CUSTOM END]
     if (!anything)
         return;
 

@@ -60,9 +60,11 @@ struct DiagnosticsModel
     PassColumns passesRight;
     Rml::Vector<float> history;
     Rml::Vector<Rml::String> info;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Rml::String fpsCapText = "60";
     Rml::String expWindowLabel = "EXP/m";
     Rml::String expRateText = "0";
     bool fpsCollapsed = false;
 };
 } // namespace UI::Diagnostics
+    // [VEYLORA-CUSTOM END]

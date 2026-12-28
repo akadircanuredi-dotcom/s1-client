@@ -55,9 +55,11 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
 {
     int iProductSeq;
     int iValue = 0;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     wchar_t szText[MAX_TEXT_LENGTH] = {
         '\0',
     };
+    // [VEYLORA-CUSTOM END]
 
     m_iPackageSeq = pPackage->PackageProductSeq;
     m_iDisplaySeq = pPackage->ProductDisplaySeq;
@@ -73,8 +75,10 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
     pPackage->SetProductSeqFirst();
     pPackage->GetProductSeqNext(iProductSeq);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     g_InGameShopSystem->GetProductInfoFromProductSeq(
         iProductSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+    // [VEYLORA-CUSTOM END]
 
     if (iValue > 0)
     {
@@ -90,8 +94,10 @@ void CMsgBoxIGSBuyPackageItem::Initialize(CShopPackage* pPackage)
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 
     g_pRenderText->SetFont(g_hFont);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int nLine = ::DivideStringByPixel(&m_szDescription[0][0], UIMAX_TEXT_LINE, MAX_TEXT_LENGTH, pPackage->Description,
                                       IGS_LISTBOX_WIDTH, false, '#');
+    // [VEYLORA-CUSTOM END]
 
     for (int i = 0; i < nLine; ++i)
     {
@@ -135,8 +141,10 @@ void CMsgBoxIGSBuyPackageItem::RenderItem()
     if (m_wItemCode == 65535)
         return;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Rml::Element* itemBox =
         m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("igs_item_box") : nullptr;
+    // [VEYLORA-CUSTOM END]
     Rml::Vector2f offset;
     Rml::Vector2f size;
     if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
@@ -153,9 +161,11 @@ void CMsgBoxIGSBuyPackageItem::SetAddCallbackFunc()
 CALLBACK_RESULT CMsgBoxIGSBuyPackageItem::BuyBtnDown(class CMessageBoxBase* pOwner, const leaf::xstreambuf& xParam)
 {
     auto* pOwnMsgBox = dynamic_cast<CMsgBoxIGSBuyPackageItem*>(pOwner);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     ShowIGSBuyConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode,
                             pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice,
                             pOwnMsgBox->m_szPeriod);
+    // [VEYLORA-CUSTOM END]
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -170,9 +180,11 @@ CALLBACK_RESULT CMsgBoxIGSBuyPackageItem::PresentBtnDown(class CMessageBoxBase* 
     CMsgBoxIGSSendGift* pMsgBox = NULL;
     CreateMessageBox(MSGBOX_LAYOUT_CLASS(CMsgBoxIGSSendGiftLayout), &pMsgBox);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     pMsgBox->Initialize(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, 0, pOwnMsgBox->m_wItemCode,
                         pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szPackageName, pOwnMsgBox->m_szPrice,
                         pOwnMsgBox->m_szPeriod);
+    // [VEYLORA-CUSTOM END]
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -224,6 +236,8 @@ void CMsgBoxIGSBuyPackageItem::SyncRmlModel()
                                                   {StringUtils::WideToNarrow(I18N::Game::Cancel), true}});
 
     std::vector<Rml::String> debugLines;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     SyncField(binder, &BuyPackageRmlModel::debugLines, "debug_lines", std::move(debugLines));
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);

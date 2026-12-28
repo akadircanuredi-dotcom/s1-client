@@ -130,15 +130,19 @@ AttackResult AttackObject(int targetKey, bool allowPlayers, int huntingDistance)
     // reaches: across a fence or a stretch of water, where the point of
     // having range is that the walk is not needed.
     const bool inRange = CheckTile(Hero, &Hero->Object, range);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
+    // [VEYLORA-CUSTOM END]
     {
         SelectedCharacter = previousSelection;
         return AttackResult::Blocked;
     }
 
     PATH_t path;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!inRange && (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path, range) ||
                      path.PathNum > huntingDistance + 2))
+    // [VEYLORA-CUSTOM END]
     {
         SelectedCharacter = previousSelection;
         return AttackResult::NoPath;

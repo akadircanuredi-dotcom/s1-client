@@ -16,12 +16,15 @@
 
 namespace Rml
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 class ElementDocument;
 class Context;
 } // namespace Rml
+// [VEYLORA-CUSTOM END]
 
 namespace mu::ui::window
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 class CManager;
 
 template <class T> class TMessageText
@@ -398,5 +401,6 @@ public:
     bool CheckChatRedundancy(const type_string& strText, int iSearchLine = 1);
 };
 } // namespace mu::ui::window
+// [VEYLORA-CUSTOM END]
 
 #endif // _NEWCHATLONGWINDOW_H_

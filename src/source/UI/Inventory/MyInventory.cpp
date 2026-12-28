@@ -926,7 +926,9 @@ bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
 
 bool CMyInventory::Update()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     CheckEquipmentItemLockTimeout();
+    // [VEYLORA-CUSTOM END]
     if (m_pNewInventoryCtrl && false == m_pNewInventoryCtrl->Update())
     {
         return false;

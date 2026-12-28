@@ -126,15 +126,19 @@ static SkillResult AimAtTarget(int targetKey, bool allowPlayers, int huntingDist
     // reaches: across a fence or a stretch of water, where the point of
     // having range is that the walk is not needed.
     const bool inRange = CheckTile(Hero, &Hero->Object, skillDistance);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
+    // [VEYLORA-CUSTOM END]
     {
         SelectedCharacter = previousSelection;
         return SkillResult::Blocked;
     }
 
     PATH_t path;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!inRange && (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path, skillDistance) ||
                      path.PathNum > huntingDistance + 2))
+    // [VEYLORA-CUSTOM END]
     {
         SelectedCharacter = previousSelection;
         return SkillResult::NoPath;
@@ -215,10 +219,12 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = slot;
     g_MovementSkill.m_bMagic = true;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const BYTE previousCurrentSkill = Hero->CurrentSkill;
     Hero->CurrentSkill = static_cast<BYTE>(slot);
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
     Hero->CurrentSkill = previousCurrentSkill;
+    // [VEYLORA-CUSTOM END]
     // With auto-attack on, ExecuteSkill arms the per-frame repeat (Attacking = 2), which would recast
     // this skill before the caller picks the next one; -1 is the state with auto-attack off.
     Attacking = -1;

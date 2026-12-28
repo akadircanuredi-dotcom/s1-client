@@ -1,6 +1,8 @@
 
 #include "stdafx.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
+// [VEYLORA-CUSTOM END]
 #include "UI/Dialogs/WindowMenu.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowCommon.h" // ShowSystemMenuDialog
@@ -149,9 +151,11 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MINI_MAP);
         break;
     case MENU_GENS:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if constexpr (mu::kSeason1Mode)
             break;
 
+        // [VEYLORA-CUSTOM END]
         if (g_pNewUIGensRanking->SetGensInfo())
         {
             g_pNewUISystem->Show(mu::ui::window::INTERFACE_GENSRANKING);

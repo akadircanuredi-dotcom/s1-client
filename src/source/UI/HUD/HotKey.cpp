@@ -1,5 +1,7 @@
 #include "stdafx.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
+// [VEYLORA-CUSTOM END]
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "I18N/All.h"
 
@@ -10,7 +12,9 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h" // g_pGenericConfirmDialog
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "UI/Dialogs/GenericMenuDialog.h"    // g_pGenericMenuDialog
+// [VEYLORA-CUSTOM END]
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "GameLogic/Events/w_CursedTemple.h"
@@ -32,7 +36,9 @@
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 mu::ui::window::CHotKey::CHotKey() : m_pNewUIMng(NULL), m_bStateGameOver(false) {}
+// [VEYLORA-CUSTOM END]
 
 mu::ui::window::CHotKey::~CHotKey()
 {
@@ -78,9 +84,11 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
                 return false;
             }
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_DEER) ||
                 (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SNOWMAN) ||
                 (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SSANTA))
+            // [VEYLORA-CUSTOM END]
             {
                 return false;
             }
@@ -98,8 +106,10 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 g_pSystemLogBox->AddText(I18N::Game::ItCannotBeUsedDueToTheDistance,
                                          mu::ui::window::TYPE_ERROR_MESSAGE);
+                // [VEYLORA-CUSTOM END]
                 g_pQuickCommand->CloseQuickCommand();
             }
 
@@ -123,8 +133,10 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         // dialog should already have consumed the same Escape press and returned false before
         // this object's own UpdateKeyEvent() is even called this frame. Kept anyway as a cheap
         // defensive check in case that ordering is ever changed again.
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (g_MessageBox->IsEmpty() && !mu::ui::window::g_pGenericConfirmDialog->IsVisible() &&
             !mu::ui::window::g_pGenericMenuDialog->IsVisible())
+        // [VEYLORA-CUSTOM END]
         {
             mu::ui::window::ShowSystemMenuDialog();
             PlayBuffer(SOUND_CLICK01);
@@ -188,11 +200,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         if (iLevel < 6)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_pSystemLogBox->CheckChatRedundancy(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction) ==
                 FALSE)
             {
                 g_pSystemLogBox->AddText(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction,
                                          mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            // [VEYLORA-CUSTOM END]
             }
         }
         else
@@ -236,6 +250,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     }
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MasterSkillTree))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if constexpr (!mu::kSeason1Mode)
         {
             // The Fist Master (CLASS_TEMPLENIGHT) has its master tree too (the window and its data cover it).
@@ -243,6 +258,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
             {
                 g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MASTER_LEVEL);
             }
+        // [VEYLORA-CUSTOM END]
         }
 
         PlayBuffer(SOUND_CLICK01);
@@ -269,6 +285,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     }
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatCommands))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (mu::ui::window::IsRepeat(VK_SHIFT))
         {
             // Shift+J keeps Chat Commands accessible while plain J toggles Jewels Bank + Inventory.
@@ -281,6 +298,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         else
         {
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_JEWEL_BANK);
+        // [VEYLORA-CUSTOM END]
             PlayBuffer(SOUND_CLICK01);
         }
 
@@ -293,7 +311,9 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         return false;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap) && gMapManager.InBattleCastle() && battleCastle::IsBattleCastleStart())
+    // [VEYLORA-CUSTOM END]
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_SIEGEWARFARE);
         PlayBuffer(SOUND_CLICK01);
@@ -354,9 +374,11 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
     else if (Core::Input::IsActionPressed(Core::Input::KeyAction::GensRanking))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if constexpr (mu::kSeason1Mode)
             return false;
 
+        // [VEYLORA-CUSTOM END]
         if (!g_pNewUIGensRanking->SetGensInfo())
             return false;
 
@@ -391,6 +413,7 @@ bool mu::ui::window::CHotKey::Render()
 
 bool mu::ui::window::CHotKey::CanUpdateKeyEventRelatedMyInventory()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE) ||
@@ -398,6 +421,7 @@ bool mu::ui::window::CHotKey::CanUpdateKeyEventRelatedMyInventory()
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYSHOP_INVENTORY) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }
@@ -463,6 +487,7 @@ bool mu::ui::window::CHotKey::CanUpdateKeyEvent()
 
 bool mu::ui::window::CHotKey::IsKeyTakingWindowVisible()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CATAPULT) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCQUEST) ||
@@ -486,6 +511,7 @@ bool mu::ui::window::CHotKey::IsKeyTakingWindowVisible()
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EXCHANGE_LUCKYCOIN) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EMPIREGUARDIAN_NPC) ||
         g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_UNITEDMARKETPLACE_NPC_JULIA))
+    // [VEYLORA-CUSTOM END]
     {
         return true;
     }

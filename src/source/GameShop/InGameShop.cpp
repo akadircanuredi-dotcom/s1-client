@@ -323,8 +323,10 @@ void CInGameShop::SyncRmlModel()
     SyncField(binder, &InGameShopRmlModel::durationLabel, "duration_label", Narrow(I18N::Game::Duration));
     SyncField(binder, &InGameShopRmlModel::bannerSrc, "banner_src", Rml::String(m_BannerSource));
     SyncField(binder, &InGameShopRmlModel::bannerLinked, "banner_linked", m_bBannerLink);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     SyncField(binder, &InGameShopRmlModel::scriptVersion, "script_version", Rml::String("Veylora MU"));
     SyncField(binder, &InGameShopRmlModel::bannerVersion, "banner_version", Rml::String("veyloramu.com"));
+    // [VEYLORA-CUSTOM END]
 }
 
 void CInGameShop::SyncStorageRows()

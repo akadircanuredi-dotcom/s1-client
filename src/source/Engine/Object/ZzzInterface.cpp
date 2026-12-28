@@ -37,6 +37,8 @@
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 #include "GameLogic/Events/MatchEvent.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
@@ -52,7 +54,9 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "Character/CSParts.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "UI/HUD/UIMapName.h" // rozy
+// [VEYLORA-CUSTOM END]
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
@@ -74,6 +78,8 @@
 #include "Character/CharacterManager.h"
 #include "MUHelper/MuHelper.h"
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 #include "Camera/CameraProjection.h"
 #include "Scenes/SceneCommon.h"
 #include "Render/Text/CUIRenderText.h"
@@ -91,7 +97,9 @@
 
 extern int g_iChatInputType;
 extern DWORD g_dwMouseUseUIID;
+// [VEYLORA-CUSTOM START: Veylora modification]
 extern CUIMapName* g_pUIMapName; // rozy
+// [VEYLORA-CUSTOM END]
 extern std::vector<int> g_noQuestTitleClasses;
 extern BOOL g_bWhileMovingZone;
 extern DWORD g_dwLatestZoneMoving;
@@ -103,7 +111,9 @@ extern void SetPlayerBow(CHARACTER* c);
 
 #ifdef _PVP_ADD_MOVE_SCROLL
 extern CMurdererMove g_MurdererMove;
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // _PVP_ADD_MOVE_SCROLL
+// [VEYLORA-CUSTOM END]
 
 extern vec3_t MousePosition, MouseTarget;
 extern bool SelectFlag;
@@ -115,16 +125,19 @@ MovementSkill g_MovementSkill;
 
 DWORD g_dwLatestMagicTick;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 const float AutoMouseLimitTime = (1.f * 60.f * 60.f);
 int LoadingWorld = 0;
 int ItemHelp = 0;
 int MouseUpdateTime = 0;
 int MouseUpdateTimeMax = 6;
+// [VEYLORA-CUSTOM END]
 // Latched when a click opens an NPC conversation while the button is still held.
 // The world click handler ignores the held button until it is physically released, so the
 // same click can't fall through to ground movement and instantly close the NPC window.
 // A fresh press (e.g. deliberately clicking the ground to walk away) still works normally.
 static bool s_bIgnoreHeldClickAfterNpcTalk = false;
+// [VEYLORA-CUSTOM START: Veylora modification]
 bool WhisperEnable = true;
 bool ChatWindowEnable = true;
 int InputFrame = 0;
@@ -144,6 +157,7 @@ int SelectedOperate = -1;
 int Attacking = -1;
 
 int g_iFollowCharacter = -1;
+// [VEYLORA-CUSTOM END]
 
 bool g_bAutoGetItem = false;
 
@@ -155,15 +169,18 @@ float RButtonPopTime = 0.f;
 float RButtonPressTime = 0.f;
 
 //
+// [VEYLORA-CUSTOM START: Veylora modification]
 int BrushSize = 0;
 int HeroTile;
 int TargetNpc = -1;
 int TargetType;
+// [VEYLORA-CUSTOM END]
 int TargetX;
 int TargetY;
 float TargetAngle;
 OBJECT* TradeNpc = NULL;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 bool DontMove = false;
 bool ServerHide = true;
 bool SkillEnable;
@@ -178,6 +195,7 @@ float PickObjectHeight;
 bool PickObjectLockHeight = false;
 bool EnableRandomObject = false;
 float WallAngle;
+// [VEYLORA-CUSTOM END]
 
 bool LockInputStatus = false;
 
@@ -187,22 +205,28 @@ bool GoldInputEnable = false;
 bool InputEnable = true;
 bool g_bScratchTicket = false;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 int InputGold = 0;
 int InputNumber = 2;
 int InputTextWidth = 110;
 int InputIndex = 0;
 int InputResidentNumber = 6;
 int InputTextMax[12] = {MAX_USERNAME_SIZE, MAX_USERNAME_SIZE, MAX_USERNAME_SIZE, 30, 30, 10, 14, 20, 40};
+// [VEYLORA-CUSTOM END]
 wchar_t InputText[12][256];
 wchar_t InputTextIME[12][4];
 char InputTextHide[12];
+// [VEYLORA-CUSTOM START: Veylora modification]
 int InputLength[12];
+// [VEYLORA-CUSTOM END]
 wchar_t MacroText[10][256];
 
 constexpr uint64_t MacroCooldownMs = 4000; // 4 Seconds
+// [VEYLORA-CUSTOM START: Veylora modification]
 uint64_t LastMacroTime = 0;
 
 int WhisperIDCurrent = 2;
+// [VEYLORA-CUSTOM END]
 char WhisperID[MAX_WHISPER_ID][256];
 DWORD g_dwOneToOneTick = 0;
 
@@ -229,11 +253,13 @@ void PrintPKLog(CHARACTER* pCha)
         {
             g_ErrorReport.Write(L"!!!!!!!!!!!!!!!!! PK !!!!!!!!!!!!!!!\n");
             g_ErrorReport.WriteCurrentTime();
+            // [VEYLORA-CUSTOM START: Veylora modification]
             g_ErrorReport.Write(L" ID(%ls) PK(%d) GuildName(%ls)\n", pCha->ID, pCha->PK,
                                 GuildMark[pCha->GuildMarkIndex].GuildName);
 #ifdef CONSOLE_DEBUG
             g_ConsoleDebug->Write(MCD_ERROR, L"[!!! PK !!! : ID(%ls) PK(%d) GuildName(%ls)\n]", pCha->ID, pCha->PK,
                                   GuildMark[pCha->GuildMarkIndex].GuildName);
+            // [VEYLORA-CUSTOM END]
 #endif // CONSOLE_DEBUG
 
             sKey = pCha->Key;
@@ -253,8 +279,10 @@ bool PressKey(int Key)
             return true;
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else
         KeyState[Key] = false;
+    // [VEYLORA-CUSTOM END]
     return false;
 }
 
@@ -264,13 +292,17 @@ void ClearInput(BOOL bClearWhisperTarget)
     InputResidentNumber = -1;
     for (int i = 0; i < 10; i++)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (i == 1 && bClearWhisperTarget == FALSE)
             continue;
+        // [VEYLORA-CUSTOM END]
         for (int j = 0; j < 256; j++)
             InputText[i][j] = 0;
         InputLength[i] = 0;
         InputTextHide[i] = 0;
     }
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 }
 
 void RenderInputText(int x, int y, int Index, int Gold)
@@ -351,12 +383,14 @@ void RenderTipText(int sx, int sy, const wchar_t* Text)
     const float textHeight = static_cast<float>(TextSize.cy);
     RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) - 3, textWidth + 4, 1.f, borderColor);
     RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) - 3, 1.f, textHeight + 4, borderColor);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     RenderColorQuadARGB(static_cast<float>(sx) + textWidth + 1, static_cast<float>(sy) - 3, 1.f, textHeight + 4,
                         borderColor);
     RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) + textHeight, textWidth + 4, 1.f,
                         borderColor);
     RenderColorQuadARGB(static_cast<float>(sx) - 1, static_cast<float>(sy) - 2, textWidth + 2, textHeight + 2,
                         backgroundColor);
+    // [VEYLORA-CUSTOM END]
     mu::GetRenderer().SetTexture2D(true);
     g_pRenderText->SetTextColor(255, 255, 255, 255);
     g_pRenderText->SetBgColor(0);
@@ -387,8 +421,10 @@ void RenderTipText(int sx, int sy, const wchar_t* Text)
     }
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 BYTE DebugText[10][256];
 int DebugTextLength[10];
+// [VEYLORA-CUSTOM END]
 char DebugTextCount = 0;
 
 int RenderDebugText(int y)
@@ -397,17 +433,21 @@ int RenderDebugText(int y)
     int Width = 16;
     for (int i = 0; i < std::min<int>(DebugTextCount, 10); i++)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         int Type = 0;
         int Count = 0;
         int x = 0;
         bool Hex = true;
         int SizeByte = 1;
+        // [VEYLORA-CUSTOM END]
         for (int j = 0; j < DebugTextLength[i]; j++)
         {
             if (j == 0)
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (DebugText[i][j] == 0xc2)
                     SizeByte = 2;
+                // [VEYLORA-CUSTOM END]
             }
             if (j == 2)
             {
@@ -497,8 +537,10 @@ int SearchArrowCount()
 
 bool CheckTile(CHARACTER* c, OBJECT* o, float Range)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!c || !o)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     float dx = o->Position[0] - (TargetX * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f);
     float dy = o->Position[1] - (TargetY * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f);
@@ -517,6 +559,7 @@ bool CheckWall(int sx1, int sy1, int sx2, int sy2)
     int nx1, ny1, d1, d2, len1, len2;
     int px1 = sx2 - sx1;
     int py1 = sy2 - sy1;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (px1 < 0)
     {
         px1 = -px1;
@@ -554,6 +597,7 @@ bool CheckWall(int sx1, int sy1, int sx2, int sy2)
              _type != MODEL_RUSH_GATE) &&
             (TerrainWall[Index] >= TW_NOMOVE && (TerrainWall[Index] & TW_ACTION) != TW_ACTION &&
              (TerrainWall[Index] & TW_HEIGHT) != TW_HEIGHT && (TerrainWall[Index] & TW_CAMERA_UP) != TW_CAMERA_UP))
+    // [VEYLORA-CUSTOM END]
         {
             return false;
         }
@@ -587,8 +631,10 @@ bool CheckAttack_Fenrir(CHARACTER* c)
         {
             return true;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if ((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) != 0) &&
                  !g_pPartyManager->IsPartyMember(SelectedCharacter))
+        // [VEYLORA-CUSTOM END]
         {
             return true;
         }
@@ -610,10 +656,12 @@ bool CheckAttack_Fenrir(CHARACTER* c)
     {
         if (battleCastle::IsBattleCastleStart())
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK ||
                  Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
                  Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3) &&
                 (c->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+            // [VEYLORA-CUSTOM END]
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -624,10 +672,12 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                     return false;
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK) &&
                      (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK ||
                       c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
                       c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
+            // [VEYLORA-CUSTOM END]
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -638,6 +688,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                     return false;
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1) ||
                      g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2) ||
                      g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
@@ -646,6 +697,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                 if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1) &&
                     !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2) &&
                     !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
+            // [VEYLORA-CUSTOM END]
                 {
                     if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                     {
@@ -675,15 +727,19 @@ bool CheckAttack_Fenrir(CHARACTER* c)
             }
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (c->GuildRelationShip == GR_RIVAL || c->GuildRelationShip == GR_RIVALUNION) // 박종훈 표시
+        // [VEYLORA-CUSTOM END]
         {
             return true;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1 &&
             wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
         {
             return false;
+        // [VEYLORA-CUSTOM END]
         }
 
         else if (g_DuelMgr.IsDuelEnabled())
@@ -807,7 +863,9 @@ bool CheckAttack()
         {
             if (c->GuildTeam == 2 && c != Hero)
                 return true;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else /* if(c->GuildRelationShip == GR_NONE)*/
+            // [VEYLORA-CUSTOM END]
                 return false;
         }
         else if (g_pPartyManager->IsPartyMember(SelectedCharacter))
@@ -846,10 +904,12 @@ bool CheckAttack()
     {
         if (battleCastle::IsBattleCastleStart())
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK ||
                  Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
                  Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3) &&
                 (c->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+            // [VEYLORA-CUSTOM END]
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -860,10 +920,12 @@ bool CheckAttack()
                     return false;
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK) &&
                      (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK ||
                       c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
                       c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
+            // [VEYLORA-CUSTOM END]
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -874,15 +936,19 @@ bool CheckAttack()
                     return false;
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1) ||
                      g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2) ||
                      g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
+            // [VEYLORA-CUSTOM END]
             {
                 OBJECT* o = &c->Object;
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1) &&
                     !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2) &&
                     !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
+                // [VEYLORA-CUSTOM END]
                 {
                     if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                     {
@@ -917,10 +983,12 @@ bool CheckAttack()
             return true;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1 &&
             wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
         {
             return false;
+        // [VEYLORA-CUSTOM END]
         }
         else if (g_DuelMgr.IsDuelEnabled())
         {
@@ -970,7 +1038,9 @@ bool CheckAttack()
     return false;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 int getTargetCharacterKey(CHARACTER* c, int selected)
+// [VEYLORA-CUSTOM END]
 {
     if (mu::ui::window::CInventoryCtrl::GetPickedItem())
     {
@@ -994,10 +1064,12 @@ int getTargetCharacterKey(CHARACTER* c, int selected)
         return sc->Key;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (EnableGuildWar && sc->PK >= PVP_MURDERER2 && sc->GuildMarkIndex != -1 &&
         wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[sc->GuildMarkIndex].GuildName) == 0)
     {
         return -1;
+    // [VEYLORA-CUSTOM END]
     }
 
     if (g_DuelMgr.IsDuelEnabled())
@@ -1064,8 +1136,10 @@ int getTargetCharacterKey(CHARACTER* c, int selected)
     return sc->Key;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, unsigned char* PathX,
                        unsigned char* PathY, unsigned char TargetX, unsigned char TargetY)
+// [VEYLORA-CUSTOM END]
 {
     if (PathNum < 1)
         return;
@@ -1159,12 +1233,14 @@ extern int CurrentSkill;
 inline WORD g_byLastSkillSerialNumber = 0;
 inline BYTE MakeSkillSerialNumber(BYTE* pSerialNumber)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (pSerialNumber == NULL)
         return 0;
 
     ++g_byLastSkillSerialNumber;
     if (g_byLastSkillSerialNumber > 50)
         g_byLastSkillSerialNumber = 1;
+    // [VEYLORA-CUSTOM END]
 
     *pSerialNumber = g_byLastSkillSerialNumber;
     return g_byLastSkillSerialNumber;
@@ -1183,6 +1259,7 @@ BYTE GetDestValue(int xPos, int yPos, int xDst, int yDst)
 {
     int DestX = xDst - xPos;
     int DestY = yDst - yPos;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (DestX < -8)
         DestX = -8;
     if (DestX > 7)
@@ -1191,6 +1268,7 @@ BYTE GetDestValue(int xPos, int yPos, int xDst, int yDst)
         DestY = -8;
     if (DestY > 7)
         DestY = 7;
+    // [VEYLORA-CUSTOM END]
     assert(-8 <= DestX && DestX <= 7);
     assert(-8 <= DestY && DestY <= 7);
     BYTE byValue1 = ((BYTE)(DestX + 8)) << 4;
@@ -1209,8 +1287,10 @@ void ReloadArrow()
 
         bool Success = false;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (gCharacterManager.GetBaseClass(CharacterAttribute->Class) == CLASS_ELF &&
             mu::ui::window::CInventoryCtrl::GetPickedItem() == NULL)
+        // [VEYLORA-CUSTOM END]
         {
             rp = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT];
             lp = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT];
@@ -1225,12 +1305,15 @@ void ReloadArrow()
                 mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
                 if (pItem)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY,
                                              EQUIPMENT_WEAPON_RIGHT);
+                    // [VEYLORA-CUSTOM END]
                 }
                 g_pMyInventory->DeleteItem(Index);
                 g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if ((gCharacterManager.GetEquipedBowType(rp) == BOWTYPE_CROSSBOW) && (lp->Type == -1))
             {
                 ITEM* pItem = g_pMyInventory->FindItem(Index);
@@ -1243,6 +1326,7 @@ void ReloadArrow()
                 g_pMyInventory->DeleteItem(Index);
                 g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
+            // [VEYLORA-CUSTOM END]
         }
     }
     else
@@ -1537,9 +1621,11 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
     break;
     case MOVEMENT_SKILL:
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         auto iSkill = static_cast<ActionSkillType>((g_MovementSkill.m_bMagic)
                                                        ? (CharacterAttribute->Skill[g_MovementSkill.m_iSkill])
                                                        : g_MovementSkill.m_iSkill);
+        // [VEYLORA-CUSTOM END]
 
         float Distance = gSkillManager.GetSkillDistance(iSkill, c);
         switch (iSkill)
@@ -1571,8 +1657,10 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_RUSH:
         case AT_SKILL_SPACE_SPLIT:
         case AT_SKILL_SPIRAL_SLASH:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
                 CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
@@ -1603,14 +1691,18 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_FIREBALL:
         case AT_SKILL_JAVELIN:
         case AT_SKILL_DEATH_CANNON:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
                 CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
+                    // [VEYLORA-CUSTOM END]
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillWizard(c, o);
@@ -1628,14 +1720,18 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_DEEPIMPACT:
         case AT_SKILL_ICE_ARROW:
         case AT_SKILL_ICE_ARROW_STR:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
                 CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
+                    // [VEYLORA-CUSTOM END]
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillElf(c, o);
@@ -1658,14 +1754,18 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_DEFENSE:
         case AT_SKILL_DEFENSE_STR:
         case AT_SKILL_DEFENSE_MASTERY:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
                 CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
+                    // [VEYLORA-CUSTOM END]
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillElf(c, o);
@@ -1704,16 +1804,20 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_OCCUPY:
         case AT_SKILL_PHOENIX_SHOT:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             g_ConsoleDebug->Write(MCD_RECEIVE, L"Action ID : %d, %d | %d %d | %d %d", iSkill, Distance,
                                   CharactersClient[g_MovementSkill.m_iTarget].Dead, g_MovementSkill.m_iTarget,
                                   CheckTile(c, o, Distance * 1.2f), !c->SafeZone);
             if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
                 CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (CheckTile(c, o, Distance * 1.2f) && !c->SafeZone)
                 {
+                // [VEYLORA-CUSTOM END]
                     GameLogic::Combat::UseSkillRagefighter(c, o);
                     g_ConsoleDebug->Write(MCD_RECEIVE, L"Success attack ID : %d, %d", iSkill, Distance);
                 }
@@ -1762,6 +1866,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             SocketClient->ToGameServer()->SendPickupItemRequest(ItemKey);
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case MOVEMENT_TALK:
     {
         MouseUpdateTimeMax = 12;
@@ -1783,6 +1888,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         TargetNpc = -1;
         break;
     }
+    // [VEYLORA-CUSTOM END]
     case MOVEMENT_OPERATE:
         if (std::max<int>(abs((Hero->PositionX) - TargetX), abs((Hero->PositionY) - TargetY)) <= 1)
         {
@@ -1793,6 +1899,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case MODEL_POSE_BOX:
                     Pose = true;
                     Hero->Object.Angle[2] = TargetAngle;
@@ -1807,6 +1914,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                 case MODEL_FURNITURE01 + 6:
                     Sit = true;
                     break;
+                // [VEYLORA-CUSTOM END]
                     break;
                 }
             }
@@ -1814,6 +1922,7 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case 60:
                     Pose = true;
                     Hero->Object.Angle[2] = TargetAngle;
@@ -1821,12 +1930,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                 case 59:
                     Sit = true;
                     break;
+                // [VEYLORA-CUSTOM END]
                 }
             }
             else if (gMapManager.WorldActive == WD_2DEVIAS)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case 91:
                     Pose = true;
                     Hero->Object.Angle[2] = TargetAngle;
@@ -1853,12 +1964,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                 case 73:
                     Sit = true;
                     break;
+                // [VEYLORA-CUSTOM END]
                 }
             }
             else if (gMapManager.WorldActive == WD_3NORIA)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case 8:
                     Sit = true;
                     break;
@@ -1866,25 +1979,30 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                     Healing = true;
                     Hero->Object.Angle[2] = TargetAngle;
                     break;
+                // [VEYLORA-CUSTOM END]
                 }
             }
             else if (gMapManager.WorldActive == WD_7ATLANSE)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case 39:
                     Pose = true;
                     Hero->Object.Angle[2] = TargetAngle;
                     break;
+                // [VEYLORA-CUSTOM END]
                 }
             }
             else if (gMapManager.WorldActive == WD_8TARKAN)
             {
                 switch (TargetType)
                 {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 case 78:
                     Sit = true;
                     break;
+                // [VEYLORA-CUSTOM END]
                 }
             }
             else if (gMapManager.InBattleCastle())
@@ -2039,13 +2157,17 @@ void SendMove(CHARACTER* c, OBJECT* o)
 #ifdef WINDOWMODE
         if (g_bUseWindowMode == FALSE)
         {
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // WINDOWMODE
+// [VEYLORA-CUSTOM END]
             int x = REFERENCE_WIDTH * MouseX / 260;
             SetCursorPos((x)*WindowWidth / REFERENCE_WIDTH, (MouseY)*WindowHeight / REFERENCE_HEIGHT);
 #ifdef WINDOWMODE
         }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // WINDOWMODE
 #endif // FOR_WORK
+// [VEYLORA-CUSTOM END]
         MouseUpdateTimeMax = 6;
         MouseLButton = false;
     }
@@ -2065,33 +2187,45 @@ bool s_turningToCursor = false;
 bool CheckMacroLimit(wchar_t* Text)
 {
     wchar_t string[256];
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int length;
+    // [VEYLORA-CUSTOM END]
 
     memcpy(string, Text + 3, sizeof(char) * (256 - 2));
     length = wcslen(I18N::Game::Exchange);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (wcscmp(string, I18N::Game::Exchange) == 0 || wcscmp(string, I18N::Game::Trade259) == 0 ||
         wcsicmp(string, L"/trade") == 0)
     {
         return true;
+    // [VEYLORA-CUSTOM END]
     }
     if (wcscmp(string, I18N::Game::Party256) == 0 || wcsicmp(string, L"/party") == 0 || wcsicmp(string, L"/pt") == 0)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         return true;
+        // [VEYLORA-CUSTOM END]
     }
     if (wcscmp(string, I18N::Game::Guild254) == 0 || wcsicmp(string, L"/guild") == 0)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         return true;
+        // [VEYLORA-CUSTOM END]
     }
     if (wcscmp(string, I18N::Game::Battle) == 0 || wcsicmp(string, L"/GuildWar") == 0)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         return true;
+        // [VEYLORA-CUSTOM END]
     }
     if (wcscmp(string, I18N::Game::BattleSoccer) == 0 || wcsicmp(string, L"/BattleSoccer") == 0)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         return true;
     }
 
     return false;
+        // [VEYLORA-CUSTOM END]
 }
 
 bool CanUseChatEmote()
@@ -2156,8 +2290,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
         if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE))
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (wcscmp(Name, I18N::Game::Exchange) == 0 || wcscmp(Name, I18N::Game::Trade259) == 0 ||
                 wcsicmp(Text, L"/trade") == 0)
+            // [VEYLORA-CUSTOM END]
             {
                 if (gMapManager.InChaosCastle() == true)
                 {
@@ -2176,8 +2312,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
                 if (level < TRADELIMITLEVEL)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     g_pSystemLogBox->AddText(I18N::Game::YouCanUseTheTradeCommandAtCharacterLevel6,
                                              mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    // [VEYLORA-CUSTOM END]
                     return true;
                 }
 
@@ -2190,13 +2328,17 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 {
                     CHARACTER* c = &CharactersClient[SelectedCharacter];
                     OBJECT* o = &c->Object;
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
                         abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                    // [VEYLORA-CUSTOM END]
                     {
                         if (IsShopInViewport(c))
                         {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow,
                                                      mu::ui::window::TYPE_ERROR_MESSAGE);
+                            // [VEYLORA-CUSTOM END]
                             return true;
                         }
 
@@ -2206,6 +2348,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     }
                 }
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else
                     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                     {
@@ -2235,6 +2378,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                             }
                         }
                     }
+                // [VEYLORA-CUSTOM END]
                 return true;
             }
         }
@@ -2279,11 +2423,13 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 return false;
             }
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
                 g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE) ||
                 g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE) ||
                 g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY) ||
                 g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
+            // [VEYLORA-CUSTOM END]
             {
                 g_pSystemLogBox->AddText(I18N::Game::StoreCanTBeOpened, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
@@ -2352,7 +2498,9 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // UILD_WAR_EVENT
+// [VEYLORA-CUSTOM END]
             if (!g_DuelMgr.IsDuelEnabled())
             {
                 int iLevel = CharacterAttribute->Level;
@@ -2363,6 +2511,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(szError, mu::ui::window::TYPE_ERROR_MESSAGE);
                     return 3;
                 }
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
                 {
                     CHARACTER* c = &CharactersClient[SelectedCharacter];
@@ -2375,6 +2524,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 }
                 else
                     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+                // [VEYLORA-CUSTOM END]
                     {
                         CHARACTER* c = &CharactersClient[i];
                         OBJECT* o = &c->Object;
@@ -2395,8 +2545,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 g_pSystemLogBox->AddText(I18N::Game::YouCannotChallengePlayerIsAlreadyInADuel,
                                          mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                // [VEYLORA-CUSTOM END]
             }
         }
         if (wcscmp(Text, I18N::Game::DuelCancel) == 0 || wcsicmp(Text, L"/duelend") == 0)
@@ -2407,7 +2559,9 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // GUILD_WAR_EVENT
+// [VEYLORA-CUSTOM END]
             if (g_DuelMgr.IsDuelEnabled())
             {
                 SocketClient->ToGameServer()->SendDuelStopRequest();
@@ -2430,8 +2584,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
                     abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                // [VEYLORA-CUSTOM END]
                 {
                     GuildPlayerKey = c->Key;
                     SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
@@ -2440,6 +2596,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else
                 for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
@@ -2462,6 +2619,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         }
                     }
                 }
+            // [VEYLORA-CUSTOM END]
             return true;
         }
         if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union") ||
@@ -2483,37 +2641,46 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
                     abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                // [VEYLORA-CUSTOM END]
                 {
                     if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union"))
                     {
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         // SendRequestGuildRelationShip(0x01, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key),
                         // LOBYTE(CharactersClient[SelectedCharacter].Key));
                         SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
                             GuildRelationshipType::Alliance, GuildRequestType::Join,
                             CharactersClient[SelectedCharacter].Key);
+                        // [VEYLORA-CUSTOM END]
                     }
                     else if (!wcscmp(Text, I18N::Game::Hostilities) || !wcsicmp(Text, L"/rival"))
                     {
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         // SendRequestGuildRelationShip(0x02, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key),
                         // LOBYTE(CharactersClient[SelectedCharacter].Key));
                         SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
                             GuildRelationshipType::Hostility, GuildRequestType::Join,
                             CharactersClient[SelectedCharacter].Key);
+                        // [VEYLORA-CUSTOM END]
                     }
                     else
                     {
                         SetAction(&Hero->Object, PLAYER_RESPECT1);
                         SendRequestAction(Hero->Object, AT_RESPECT1);
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         // SendRequestGuildRelationShip(0x02, 0x02, HIBYTE(CharactersClient[SelectedCharacter].Key),
                         // LOBYTE(CharactersClient[SelectedCharacter].Key));
                         SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
                             GuildRelationshipType::Hostility, GuildRequestType::Leave,
                             CharactersClient[SelectedCharacter].Key);
+                        // [VEYLORA-CUSTOM END]
                     }
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else
                 for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
@@ -2551,6 +2718,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         }
                     }
                 }
+            // [VEYLORA-CUSTOM END]
             return true;
         }
         if (wcscmp(Text, I18N::Game::Party256) == 0 || wcsicmp(Text, L"/party") == 0 || wcsicmp(Text, L"/pt") == 0)
@@ -2570,8 +2738,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
                     abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                // [VEYLORA-CUSTOM END]
                 {
                     PartyKey = c->Key;
                     SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
@@ -2580,6 +2750,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else
                 for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
@@ -2601,6 +2772,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         }
                     }
                 }
+            // [VEYLORA-CUSTOM END]
             return true;
         }
         if (wcsicmp(Text, L"/charactername") == 0)
@@ -2623,7 +2795,9 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 if (CheckMacroLimit(Text) == true)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     return false;
+                    // [VEYLORA-CUSTOM END]
                 }
 
                 // The macro text follows the "/N " prefix. "/N" alone gives
@@ -2642,8 +2816,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         }
 
         wchar_t lpszFilter[] = L"/filter";
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if ((wcslen(I18N::Game::Filter) > 0 && wcsncmp(Text, I18N::Game::Filter, wcslen(I18N::Game::Filter)) == 0) ||
             (wcsncmp(Text, lpszFilter, wcslen(lpszFilter)) == 0))
+        // [VEYLORA-CUSTOM END]
         {
             g_pChatListBox->SetFilterText(Text);
         }
@@ -2703,12 +2879,14 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
     return false;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 // bool IsWebzenCharacter()
 //{
 //     const std::wstring character_name = std::wstring(Hero->ID);
 //
 //     return character_name.find(L"webzen") >= 0;
 // }
+// [VEYLORA-CUSTOM END]
 
 bool FindText(const wchar_t* Text, const wchar_t* Token, bool First)
 {
@@ -2722,9 +2900,11 @@ bool FindTextABS(const wchar_t* Text, const wchar_t* Token, bool First)
 
 void SetActionClass(CHARACTER* c, OBJECT* o, int Action, int ActionType)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if ((o->CurrentAction >= PLAYER_STOP_MALE && o->CurrentAction <= PLAYER_STOP_RIDE_WEAPON) ||
         o->CurrentAction == PLAYER_STOP_TWO_HAND_SWORD_TWO || o->CurrentAction == PLAYER_RAGE_UNI_STOP_ONE_RIGHT ||
         o->CurrentAction == PLAYER_STOP_RAGEFIGHTER)
+    // [VEYLORA-CUSTOM END]
     {
         if (!gCharacterManager.IsFemale(c->Class) || (Action >= PLAYER_RESPECT1 && Action <= PLAYER_RUSH1))
             SetAction(o, Action);
@@ -2734,8 +2914,10 @@ void SetActionClass(CHARACTER* c, OBJECT* o, int Action, int ActionType)
     }
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 bool EnableFastInput = false;
 
+// [VEYLORA-CUSTOM END]
 bool SkillKeyPush(int Skill)
 {
     if (Skill == AT_SKILL_NOVA && MouseLButtonPush)
@@ -2760,8 +2942,10 @@ void Attack(CHARACTER* c)
         return;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (g_isCharacterBuff((&c->Object), eDeBuff_Stun) || g_isCharacterBuff((&c->Object), eDeBuff_Sleep) ||
         g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
+    // [VEYLORA-CUSTOM END]
     {
         return;
     }
@@ -2782,6 +2966,7 @@ void Attack(CHARACTER* c)
     auto Skill = CharacterAttribute->Skill[Hero->CurrentSkill];
     float Distance = gSkillManager.GetSkillDistance(Skill, c);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     static int s_latchedMonsterKey = -1;
 
     if (MouseLButtonPush || Hero->SafeZone || MUHelper::g_MuHelper.IsActive() || EnableFastInput)
@@ -2790,6 +2975,7 @@ void Attack(CHARACTER* c)
     }
 
     bool latchedAutoAttack = false;
+    // [VEYLORA-CUSTOM END]
     if (!EnableFastInput)
     {
         if (MouseRButtonPress != 0)
@@ -2810,6 +2996,7 @@ void Attack(CHARACTER* c)
         }
         else if ((MouseRButtonPush || MouseRButton) && !(MouseLButtonPush || MouseLButton) && !c->Movement)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (MouseRButtonPush)
             {
                 if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT &&
@@ -2831,6 +3018,7 @@ void Attack(CHARACTER* c)
                 gSkillManager.GetSkillInformation_Energy(Skill, &iReqEng);
                 if (CharacterAttribute->Energy + CharacterAttribute->AddEnergy < iReqEng)
                     return;
+            // [VEYLORA-CUSTOM END]
 
                 MouseRButtonPress = 1;
                 Hero->Object.m_bySkillCount = 0;
@@ -2840,6 +3028,7 @@ void Attack(CHARACTER* c)
             MouseRButtonPush = false;
             Success = true;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
 
         if (!Success && s_latchedMonsterKey != -1 && !(MouseLButtonPush || MouseLButton) && !c->Movement)
         {
@@ -2864,6 +3053,7 @@ void Attack(CHARACTER* c)
         autoAttack.optionOn = g_pOption->IsAutoAttack() || latchedAutoAttack;
         autoAttack.mapAllowsIt = !gMapManager.InChaosCastle();
         autoAttack.afterSkillCast = (Attacking == 2) || latchedAutoAttack;
+        // [VEYLORA-CUSTOM END]
         autoAttack.hasSelection = SelectedCharacter != -1;
         autoAttack.selectionAttackable = autoAttack.hasSelection && CheckAttack();
         autoAttack.skill = Skill;
@@ -2914,19 +3104,23 @@ void Attack(CHARACTER* c)
     }
 
     GameLogic::Combat::ExecuteSkill(c, Skill, Distance);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Attacking == -1)
     {
         s_latchedMonsterKey = -1;
     }
 }
 
+    // [VEYLORA-CUSTOM END]
 BOOL g_bWhileMovingZone = FALSE;
 DWORD g_dwLatestZoneMoving = 0;
 
 void CheckGate()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if ((g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true)) ||
         (gMapManager.IsCursedTemple() && g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, false)))
+    // [VEYLORA-CUSTOM END]
     {
         return;
     }
@@ -2936,8 +3130,10 @@ void CheckGate()
         GATE_ATTRIBUTE* gs = &GateAttribute[i];
         if (gs->Flag == 1 && gs->Map == gMapManager.WorldActive)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((Hero->PositionX) >= gs->x1 && (Hero->PositionY) >= gs->y1 && (Hero->PositionX) <= gs->x2 &&
                 (Hero->PositionY) <= gs->y2)
+            // [VEYLORA-CUSTOM END]
             {
                 GATE_ATTRIBUTE* gt = &GateAttribute[gs->Target];
                 if ((LoadingWorld) == 0 && Hero->JumpTime == 0)
@@ -2945,9 +3141,11 @@ void CheckGate()
                     bool Success = false;
                     int Level;
 
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK ||
                         gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD ||
                         gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+                    // [VEYLORA-CUSTOM END]
                         Level = gs->Level * 2 / 3;
                     else
                         Level = gs->Level;
@@ -2966,15 +3164,19 @@ void CheckGate()
                         if (((i >= 45 && i <= 49) || (i >= 55 && i <= 56)) &&
                             (helperType >= ITEM_HORN_OF_UNIRIA && helperType <= ITEM_HORN_OF_DINORANT))
                         {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             g_pSystemLogBox->AddText(I18N::Game::YouCannotGoToAtlansWhileRidingAUnicorn,
                                                      mu::ui::window::TYPE_ERROR_MESSAGE);
+                            // [VEYLORA-CUSTOM END]
                         }
                         else if ((62 <= i && i <= 65) && !GameLogic::Items::HasFlightEquipment(
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_HELPER),
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_WING)))
                         {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             g_pSystemLogBox->AddText(I18N::Game::YouCanEnterIcarusOnlyWithWingsDinorantFenrirr,
                                                      mu::ui::window::TYPE_ERROR_MESSAGE);
+                            // [VEYLORA-CUSTOM END]
 
                             if (CharacterAttribute->Level < Level)
                             {
@@ -2984,11 +3186,13 @@ void CheckGate()
                             }
                         }
 
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         else if ((62 <= i && i <= 65) &&
                                  (CharacterMachine->Equipment[EQUIPMENT_HELPER].Type == ITEM_HORN_OF_UNIRIA))
                         {
                             g_pSystemLogBox->AddText(I18N::Game::YouCannotWarpWhileRidingOnAUnicorn,
                                                      mu::ui::window::TYPE_ERROR_MESSAGE);
+                        // [VEYLORA-CUSTOM END]
                         }
                         else if (CharacterAttribute->Level < Level)
                         {
@@ -3034,8 +3238,10 @@ void CheckGate()
                                 SelectedOperate = -1;
                                 Attacking = -1;
 
+                                // [VEYLORA-CUSTOM START: Veylora modification]
                                 if ((gs->Map == WD_0LORENCIA && gt->Map == WD_30BATTLECASTLE) ||
                                     (gs->Map == WD_30BATTLECASTLE && gt->Map == WD_0LORENCIA))
+                                // [VEYLORA-CUSTOM END]
                                 {
                                     g_dwLatestZoneMoving = GetTickCount();
                                     g_bWhileMovingZone = FALSE;
@@ -3060,6 +3266,7 @@ void MoveEffect(OBJECT* o, int iIndex);
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 // While the hero slides to a server-set position (the basic weapon skills reposition the
 // hero on every cast), MoveHero would freeze all input until the slide ended, which capped
 // those skills' auto-attack cadence below the player's attack speed (issue #350). Keep the
@@ -3080,18 +3287,23 @@ bool HandleHeroPositionSlide(CHARACTER* c)
     return true;
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 namespace
 {
 void FillAddFriendName()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (MouseRButtonPush && !::IsStrifeMap(gMapManager.WorldActive) && SelectedCharacter >= 0 &&
         SelectedCharacter < MAX_CHARACTERS_CLIENT)
+    // [VEYLORA-CUSTOM END]
     {
         g_pWindowMgr->Dialogs().SetAddFriendName(CharactersClient[SelectedCharacter].ID);
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 namespace
 {
@@ -3192,7 +3404,9 @@ void MoveHero()
         return;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c->Dead > 0 || g_isCharacterBuff(o, eDeBuff_Stun) || g_isCharacterBuff(o, eDeBuff_Sleep))
+    // [VEYLORA-CUSTOM END]
     {
         return;
     }
@@ -3225,8 +3439,10 @@ void MoveHero()
     int Angle;
     bool bLookAtMouse = true;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (g_isCharacterBuff(o, eDeBuff_Stun) || g_isCharacterBuff(o, eDeBuff_Sleep) ||
         o->CurrentAction == PLAYER_SKILL_GIANTSWING)
+    // [VEYLORA-CUSTOM END]
     {
         Angle = (int)Hero->Object.Angle[2];
         bLookAtMouse = false;
@@ -3237,6 +3453,7 @@ void MoveHero()
         // by the active camera's yaw. The legacy hardcoded -45 was DefaultCamera's default
         // yaw value (DefaultCamera.cpp:260), which silently broke for OrbitalCamera and
         // for any rotated DefaultCamera state.
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Angle = (int)(Hero->Object.Angle[2] + CreateAngle((float)HeroX, (float)HeroY, (float)MouseX, (float)MouseY) +
                       g_Camera.Angle[2]) +
                 360;
@@ -3245,15 +3462,18 @@ void MoveHero()
             Angle = 120;
         if (Angle > 240)
             Angle = 240;
+        // [VEYLORA-CUSTOM END]
         Angle += 180;
         Angle %= 360;
     }
 
     Hero->Object.HeadTargetAngle[2] = 0.f;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if ((g_pOption->IsAutoAttack() && Attacking != -1 && gMapManager.WorldActive != WD_6STADIUM &&
          gMapManager.InChaosCastle() == false) ||
         o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
+    // [VEYLORA-CUSTOM END]
     {
         bLookAtMouse = false;
     }
@@ -3297,10 +3517,12 @@ void MoveHero()
 
                 if (c->MovementType == MOVEMENT_OPERATE)
                     Action(c, o, false);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else if (!CheckArrow() && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF)
                     SetPlayerStop(Hero);
                 else
                     Action(c, o, false);
+                // [VEYLORA-CUSTOM END]
             }
             else
             {
@@ -3354,8 +3576,10 @@ void MoveHero()
                     Success = true;
                 }
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if ((g_pOption->IsAutoAttack() && gMapManager.InChaosCastle() == false) &&
                     (Attacking == 1 && SelectedCharacter != -1))
+                // [VEYLORA-CUSTOM END]
                 {
                     Success = true;
                 }
@@ -3420,8 +3644,10 @@ void MoveHero()
             if (!pPickedItem && RightType == -1 &&
                 (GameLogic::Items::IsSwordAxeMaceOrGloveType(LeftType) || GameLogic::Items::IsStaffType(LeftType)))
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (g_pMyInventory->IsEquipable(EQUIPMENT_WEAPON_LEFT,
                                                 &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]))
+                // [VEYLORA-CUSTOM END]
                 {
                     memcpy(&PickItem, &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT], sizeof(ITEM));
                     CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type = -1;
@@ -3430,8 +3656,10 @@ void MoveHero()
                     SrcInventory = Inventory;
                     SrcInventoryIndex = EQUIPMENT_WEAPON_LEFT;
                     DstInventoryIndex = EQUIPMENT_WEAPON_RIGHT;
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, SrcInventoryIndex, &PickItem,
                                              STORAGE_TYPE::INVENTORY, DstInventoryIndex);
+                    // [VEYLORA-CUSTOM END]
                 }
             }
             MouseUpdateTime = 0;
@@ -3445,8 +3673,10 @@ void MoveHero()
             if (Success)
             {
 #ifdef SEND_POSITION_TO_SERVER
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (c->Movement && c->MovementType == MOVEMENT_MOVE &&
                     gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
+                // [VEYLORA-CUSTOM END]
                 {
                     if (gCharacterManager.GetEquipedBowType(CharacterMachine->Equipment) != BOWTYPE_NONE)
                     {
@@ -3476,8 +3706,10 @@ void MoveHero()
                         }
                         else
                         {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             if ((gCharacterManager.GetEquipedBowType() != BOWTYPE_NONE) ||
                                 (c->MonsterIndex == MONSTER_THUNDER_LICH))
+                            // [VEYLORA-CUSTOM END]
                             {
                                 if (CheckArrow() == false)
                                 {
@@ -3513,8 +3745,10 @@ void MoveHero()
                             Action(c, o, true);
                     }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (SelectedNpc != -1 && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
                      !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE))
+            // [VEYLORA-CUSTOM END]
             {
                 // Talking to an NPC opens a window (dialogue/quest/shop). The physical button is
                 // usually still held at this point, and the held button keeps re-entering this
@@ -3590,12 +3824,14 @@ void MoveHero()
                     TargetX = (BYTE)(CollisionPosition[0] / TERRAIN_SCALE);
                     TargetY = (BYTE)(CollisionPosition[1] / TERRAIN_SCALE);
                     int Wall;
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     // if(CharacterMachine->Equipment[EQUIPMENT_WING].Type!=-1)
                     //	Wall = TW_NOMOVE;
                     // else
                     Wall = TW_NOGROUND;
                     WORD CurrAtt = TerrainWall[TargetY * 256 + TargetX];
                     if (CurrAtt >= Wall && (CurrAtt & TW_ACTION) != TW_ACTION && (CurrAtt & TW_HEIGHT) != TW_HEIGHT)
+                    // [VEYLORA-CUSTOM END]
                         DontMove = true;
                     else
                         DontMove = false;
@@ -3618,8 +3854,10 @@ void MoveHero()
                             int iTerrainIndex = TERRAIN_INDEX((int)SelectXF, (int)SelectYF);
                             if ((TerrainWall[iTerrainIndex] & TW_NOMOVE) != TW_NOMOVE)
                             {
+                                // [VEYLORA-CUSTOM START: Veylora modification]
                                 CreateEffect(MODEL_MOVE_TARGETPOSITION_EFFECT, vPos, pHeroObj->Angle, vLight, 0,
                                              pHeroObj, -1, 0, 0, 0, 0.6f);
+                                // [VEYLORA-CUSTOM END]
                             }
                         }
                         else
@@ -3636,22 +3874,28 @@ void MoveHero()
 
     Attack(Hero);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int Index = ((int)Hero->Object.Position[1] / (int)TERRAIN_SCALE) * 256 +
                 ((int)Hero->Object.Position[0] / (int)TERRAIN_SCALE);
     if (Index < 0)
         Index = 0;
     else if (Index > 65535)
         Index = 65535;
+    // [VEYLORA-CUSTOM END]
     HeroTile = TerrainMappingLayer1[Index];
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 // The battle master's guild skill: Shift swaps it in for the current skill while the kill
 // count allows it, and releasing Shift restores what was selected before. Lived in
 // UIGuildInfo.cpp until that widget was retired; its only caller is just below.
 static void UseBattleMasterSkill(void)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!(Hero->EtcPart == PARTS_ATTACK_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 ||
           Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3 || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+    // [VEYLORA-CUSTOM END]
     {
         return;
     }
@@ -3700,9 +3944,11 @@ int FindHotKey(int Skill)
     return SkillIndex;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 extern int CheckX;
 extern int CheckY;
 extern int CheckSkill;
+// [VEYLORA-CUSTOM END]
 
 void SendMacroChat(wchar_t* Text)
 {
@@ -3715,6 +3961,7 @@ void SendMacroChat(wchar_t* Text)
             UI::Chat::CheckChatText(Text);
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // if (CheckAbuseFilter(Text))
         //{
         //     SendChat(I18N::Game::PwnedByTheFilter);
@@ -3723,6 +3970,7 @@ void SendMacroChat(wchar_t* Text)
         //{
         //     SendChat(Text);
         // }
+        // [VEYLORA-CUSTOM END]
 
         SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(Text));
 
@@ -3770,11 +4018,13 @@ void MoveInterface()
         int x, y, Width, Height;
         if (g_iChatInputType == 0)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             Width = 190;
             Height = 29;
             x = 186;
             y = 415;
             if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
+            // [VEYLORA-CUSTOM END]
             {
                 if (MouseLButtonPush)
                 {
@@ -3785,10 +4035,12 @@ void MoveInterface()
                     PlayBuffer(SOUND_CLICK01);
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             Width = 58;
             Height = 29;
             x = 186 + 190;
             y = 415;
+            // [VEYLORA-CUSTOM END]
             if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
             {
                 if (MouseLButtonPush)
@@ -3801,10 +4053,12 @@ void MoveInterface()
                 }
             }
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Width = 20;
         Height = 29;
         x = 186 + 190 + 58;
         y = 415;
+        // [VEYLORA-CUSTOM END]
         if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
         {
             if (MouseLButtonPush)
@@ -3824,7 +4078,9 @@ void MoveInterface()
 
 bool IsCanBCSkill(int Type)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Type == 44 || Type == 45 || Type == 46 || Type == 57 || Type == 73 || Type == 74 || Type == AT_SKILL_OCCUPY)
+    // [VEYLORA-CUSTOM END]
     {
         if (!gMapManager.InBattleCastle() || !battleCastle::IsBattleCastleStart())
         {
@@ -3838,9 +4094,11 @@ bool IsCanBCSkill(int Type)
 bool CheckSkillUseCondition(OBJECT* o, int Type)
 {
 #ifdef LEM_FIX_USER_LOGOUT_SKILL_ENABLE
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (g_bExit)
         return false;
 #endif // LEM_FIX_USER_LOGOUT_SKILL_ENABLE [lem_2010.8.18]
+    // [VEYLORA-CUSTOM END]
     if (IsCanBCSkill(Type) == false)
     {
         return false;
@@ -3869,14 +4127,18 @@ void GetTime(DWORD time, std::wstring& timeText, bool isSecond)
 
         if (day != 0)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             mu_swprintf(buff, L"%d %ls %d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes,
                         I18N::Game::Minute, second, I18N::Game::Second);
+            // [VEYLORA-CUSTOM END]
             timeText = buff;
         }
         else if (day == 0 && oClock != 0)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             mu_swprintf(buff, L"%d %ls %d %ls %d %ls", oClock, I18N::Game::Hour, minutes, I18N::Game::Minute, second,
                         I18N::Game::Second);
+            // [VEYLORA-CUSTOM END]
             timeText = buff;
         }
         else if (day == 0 && oClock == 0 && minutes != 0)
@@ -3897,8 +4159,10 @@ void GetTime(DWORD time, std::wstring& timeText, bool isSecond)
 
         if (day != 0)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             mu_swprintf(buff, L"%d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes,
                         I18N::Game::Minute);
+            // [VEYLORA-CUSTOM END]
             timeText = buff;
         }
         else if (day == 0 && oClock != 0)
@@ -3918,6 +4182,7 @@ void RenderBar(float x, float y, float Width, float Height, float Bar, bool Disa
 {
     if (clipping)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (x < 0)
             x = 0;
         if (y < 0)
@@ -3926,6 +4191,7 @@ void RenderBar(float x, float y, float Width, float Height, float Bar, bool Disa
             x = REFERENCE_WIDTH - (Width + 1 + 4);
         if (y + Height + 4 > REFERENCE_HEIGHT - 47)
             y = REFERENCE_HEIGHT - 47 - (Height + 1 + 4);
+        // [VEYLORA-CUSTOM END]
     }
 
     EnableAlphaTest();
@@ -3983,7 +4249,9 @@ void RenderInterface(bool Render)
         battleCastle::RenderBuildTimes();
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     g_pUIMapName->Render(); // rozy
+    // [VEYLORA-CUSTOM END]
 
     if (!overlaysRecorded)
         M39Kanturu3rd::RenderKanturu3rdinterface();
@@ -4011,7 +4279,9 @@ void RenderOutSides()
         RenderBitmapUV(BITMAP_CHROME + 3, 0.f, 0.f, (float)REFERENCE_WIDTH,
                        UI::Scaling::ScreenOverlayFullHeight(WindowWidth, WindowHeight), fWindX, 0.f, 3.f, 2.f);
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
     else if (WD_34CRYWOLF_1ST == gMapManager.WorldActive)
     {
         if (ashies == true)
@@ -4033,6 +4303,8 @@ void RenderOutSides()
         battleCastle::RenderBaseSmoke();
     }
     TheMapProcess().RenderFrontSideVisual();
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 }
 
 void MoveBattleSoccerGoalEffect()
@@ -4093,23 +4365,29 @@ void MoveBattleSoccerEffect(CHARACTER* c)
 
 void RenderPartyHP()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (PartyNumber <= 0)
         return;
 
     float Width = 38.f;
     wchar_t Text[100];
+    // [VEYLORA-CUSTOM END]
 
     for (int j = 0; j < PartyNumber; ++j)
     {
         PARTY_t* p = &Party[j];
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (p->index <= -1)
             continue;
+        // [VEYLORA-CUSTOM END]
 
         const CHARACTER* c = &CharactersClient[p->index];
         const OBJECT* o = &c->Object;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         vec3_t Position;
         int ScreenX, ScreenY;
+        // [VEYLORA-CUSTOM END]
 
         Vector(o->Position[0], o->Position[1], o->Position[2] + o->BoundingBoxMax[2] + 100.f, Position);
         CameraProjection::WorldToScreen(g_Camera, Position, &ScreenX, &ScreenY);
@@ -4123,25 +4401,33 @@ void RenderPartyHP()
         }
 
         EnableAlphaTest();
+        // [VEYLORA-CUSTOM START: Veylora modification]
         RenderColorQuadARGB(static_cast<float>(ScreenX + 1), static_cast<float>(ScreenY + 1), Width + 4.f, 5.f,
                             0x80000000u);
+        // [VEYLORA-CUSTOM END]
 
         EnableAlphaBlend();
         RenderColorQuadARGB(static_cast<float>(ScreenX), static_cast<float>(ScreenY), Width + 4.f, 5.f, 0xFF330000u);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         RenderColorQuadARGB(static_cast<float>(ScreenX + 2), static_cast<float>(ScreenY + 2), Width, 1.f, 0xFF320A00u);
+        // [VEYLORA-CUSTOM END]
 
         int stepHP = std::min<int>(10, p->stepHP);
 
         for (int k = 0; k < stepHP; ++k)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             RenderColorQuadARGB(static_cast<float>(ScreenX + 2 + (k * 4)), static_cast<float>(ScreenY + 2), 3.f, 2.f,
                                 0xFFFA0A00u);
+            // [VEYLORA-CUSTOM END]
         }
         DisableAlphaBlend();
     }
     DisableAlphaBlend();
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 bool MacroCooldownFraction(float& fraction)
 {
     const uint64_t currentTickCount = GetTickCount64();
@@ -4168,10 +4454,12 @@ void RenderCursor()
     float u = 0.f;
     float v = 0.f;
     int Frame = (int)(WorldTime * 0.01f) % 6;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Frame == 1 || Frame == 3 || Frame == 5)
         u = 0.5f;
     if (Frame == 2 || Frame == 3 || Frame == 4)
         v = 0.5f;
+    // [VEYLORA-CUSTOM END]
     if (g_iKeyPadEnable || ErrorMessage)
     {
         RenderBitmap(BITMAP_CURSOR, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
@@ -4193,15 +4481,19 @@ void RenderCursor()
     }
     else if (SelectedOperate != -1)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if ((gMapManager.WorldActive == WD_0LORENCIA && Operates[SelectedOperate].Owner->Type == MODEL_POSE_BOX) ||
             (gMapManager.WorldActive == WD_1DUNGEON && Operates[SelectedOperate].Owner->Type == 60) ||
             (gMapManager.WorldActive == WD_2DEVIAS && Operates[SelectedOperate].Owner->Type == 91) ||
             (gMapManager.WorldActive == WD_3NORIA && Operates[SelectedOperate].Owner->Type == 38))
+        // [VEYLORA-CUSTOM END]
             RenderBitmap(BITMAP_CURSOR + 6, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
         else
             RenderBitmap(BITMAP_CURSOR + 7, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if ((!Hero->SafeZone /*||EnableEdit*/) && SelectedCharacter != -1)
+    // [VEYLORA-CUSTOM END]
     {
         if (CheckAttack() && !MouseOnWindow)
         {
@@ -4232,11 +4524,13 @@ void RenderCursor()
             RenderBitmap(BITMAP_CURSOR + 1, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (((g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY) ||
                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT)) &&
               g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON) ||
              (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
               g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR))
+    // [VEYLORA-CUSTOM END]
     {
         if (MouseLButton == false)
         {
@@ -4298,6 +4592,8 @@ void ForwardSelectModel()
     }
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 int TotalPacketSize = 0;
 int OldTime = timeGetTime();
 extern int MixItemValue;
@@ -4316,7 +4612,9 @@ void RenderDebugWindow()
     }
 
 #ifdef ENABLE_EDIT
+    // [VEYLORA-CUSTOM START: Veylora modification]
     wchar_t Text[256]{};
+    // [VEYLORA-CUSTOM END]
     if (EditFlag == EDIT_MAPPING)
     {
         int sx = REFERENCE_WIDTH - 30;
@@ -4345,6 +4643,7 @@ void RenderDebugWindow()
             g_pRenderText->RenderText(REFERENCE_WIDTH - 64, i * 10, ColorTable[i]);
         }
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ENABLE_EDIT
 }
 
@@ -4354,6 +4653,7 @@ bool IsGMCharacter()
          Hero->Object.SubType == MODEL_GM_CHARACTER) ||
         (g_isCharacterBuff((&Hero->Object), eBuff_GMEffect)) || (Hero->CtlCode & CTLCODE_08OPERATOR) ||
         (Hero->CtlCode & CTLCODE_20OPERATOR))
+// [VEYLORA-CUSTOM END]
     {
         return true;
     }

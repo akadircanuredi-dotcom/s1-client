@@ -7,7 +7,9 @@
 
 #include "stdafx.h"
 #include "Core/Input/KeyBindings.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Data/GameConfig/GameConfig.h"
+// [VEYLORA-CUSTOM END]
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
@@ -98,6 +100,7 @@ static bool s_bShowCharacterPickBoxes = false;
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Character selection screen: generous axis-aligned pick box dimensions.
 constexpr float CHARSCENE_PICK_MIN_HEIGHT = 300.0f;
 constexpr float CHARSCENE_PICK_HALF_WIDTH = 72.0f;
@@ -152,6 +155,7 @@ void PlayWalkIdle(CHARACTER* c, OBJECT* o)
     PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Walk);
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 void BuildCharacterScenePickOBB(const OBJECT* o, OBB_t& outOBB)
 {
@@ -180,6 +184,7 @@ extern EGameScene SceneFlag;
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Draws the pick volume used by SelectCharacter as a wireframe box.
 // Main scene: model OBB. Character scene: our synthesized box.
 void RenderCharacterPickBoxDebug(const OBJECT* o)
@@ -196,6 +201,7 @@ void RenderCharacterPickBoxDebug(const OBJECT* o)
     }
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 #endif
 
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -225,6 +231,7 @@ CHARACTER CharacterView;
 CHARACTER* Hero;
 extern CKanturuDirection KanturuDirection;
 float g_fBoneSave[10][3][4];
+// [VEYLORA-CUSTOM START: Veylora modification]
 static wchar_t vec_list[35] = {5,  6,  33, 53, 35, 49, 50, 45, 46, 41, 42, 37, 38, 11, 31, 13, 27, 28,
                                23, 24, 19, 20, 15, 16, 54, 55, 62, 69, 70, 77, 2,  79, 81, 84, 86};
 static wchar_t wingLeft[15][2] = {{0, 2},  {2, 3},  {2, 4},   {4, 5}, {5, 6}, {4, 7},  {7, 8},  {4, 9},
@@ -242,9 +249,11 @@ static wchar_t arm_leg_Right[4][2] = {
     {25, 24},
     {32, 31},
     {31, 30},
+// [VEYLORA-CUSTOM END]
 };
 
 //
+// [VEYLORA-CUSTOM START: Veylora modification]
 static wchar_t g_chStar[10] = {10, 18, 37, 38, 51, 52, 58, 59, 66, 24};
 
 int EquipmentLevelSet = 0;
@@ -253,6 +262,7 @@ int g_iLimitAttackTime = 15;
 static int g_iOldPositionX = 0;
 static int g_iOldPositionY = 0;
 static float g_fStopTime = 0.f;
+// [VEYLORA-CUSTOM END]
 
 void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime = 0);
 void UnRegisterBuff(eBuffState buff, OBJECT* o);
@@ -307,7 +317,9 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
     {
         if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER) // 레이지파이터이면
+            // [VEYLORA-CUSTOM END]
             {
                 if (c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1)
                     SetAction(&c->Object, PLAYER_RAGE_FENRIR_STAND_TWO_SWORD);
@@ -320,13 +332,17 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1) // 양손무기
+                // [VEYLORA-CUSTOM END]
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_TWO_SWORD);
                 else if (c->Weapon[0].Type != -1 && c->Weapon[1].Type == -1) // 오른손 무기
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_ONE_RIGHT);
                 else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1) // 왼손 무기
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_ONE_LEFT);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else // 맨손
+                // [VEYLORA-CUSTOM END]
                     SetAction(&c->Object, PLAYER_FENRIR_STAND);
             }
         }
@@ -341,6 +357,7 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
         {
             SetAction(&c->Object, PLAYER_DARKLORD_STAND);
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
         {
             if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
@@ -386,9 +403,11 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                     if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
                     {
                         SetAction(&c->Object, PLAYER_STOP_FLY_CROSSBOW);
+        // [VEYLORA-CUSTOM END]
                     }
                     else
                     {
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         SetAction(&c->Object, PLAYER_STOP_FLY);
                     }
                 }
@@ -401,10 +420,12 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                     {
                         SetAction(&c->Object, PLAYER_HEALING_FEMALE1);
                         SendRequestAction(c->Object, AT_HEALING1);
+                        // [VEYLORA-CUSTOM END]
                     }
                 }
                 else
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     //  No weapons or. Blur when you are in a safe zone that is not a hunting ground.
                     if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) ||
                         (c->SafeZone && (gMapManager.InBloodCastle() == false)))
@@ -418,9 +439,11 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                             SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
                         else
                             SetAction(&c->Object, PLAYER_STOP_MALE);
+                    // [VEYLORA-CUSTOM END]
                     }
                     else
                     {
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         //  칼 장착.
                         if (c->Weapon[0].Type >= MODEL_SWORD && c->Weapon[0].Type < MODEL_MACE + MAX_ITEM_INDEX)
                         {
@@ -434,9 +457,11 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                                      c->Weapon[0].Type == MODEL_SWORD_DANCER)
                             {
                                 SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD_TWO);
+                        // [VEYLORA-CUSTOM END]
                             }
                             else
                             {
+                                // [VEYLORA-CUSTOM START: Veylora modification]
                                 SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD);
                             }
                         }
@@ -484,15 +509,20 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
                             else
                                 SetAction(&c->Object, PLAYER_STOP_MALE);
                         }
+                                // [VEYLORA-CUSTOM END]
                     }
                 }
             }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         }
+        // [VEYLORA-CUSTOM END]
     }
     else
     {
         int Index = TERRAIN_INDEX_REPEAT((c->PositionX), (c->PositionY));
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->Type == MODEL_BALI && (TerrainWall[Index] & TW_SAFEZONE) == TW_SAFEZONE) // 발리
+        // [VEYLORA-CUSTOM END]
             SetAction(&c->Object, MONSTER01_APEAR);
         else
             SetAction(&c->Object, MONSTER01_STOP1);
@@ -531,6 +561,7 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     {
         c->Run = 0;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (!c->SafeZone && c->Run < 40)
     {
         if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK ||
@@ -555,6 +586,7 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
             c->Run += FPS_ANIMATION_FACTOR;
         }
     }
+    // [VEYLORA-CUSTOM END]
     OBJECT* o = &c->Object;
     if (c->Object.Type == MODEL_PLAYER)
     {
@@ -648,6 +680,7 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                     SetAction(&c->Object, PLAYER_RUN_RIDE_WEAPON);
             }
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (c->Helper.Type == MODEL_HORN_OF_DINORANT && !c->SafeZone) //  페가시아를 타고있음.
         {
             if (gMapManager.WorldActive == WD_8TARKAN || gMapManager.WorldActive == WD_10HEAVEN ||
@@ -658,6 +691,7 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                 //				    SetAction(&c->Object,PLAYER_FLY_RIDE);
                 //			    else
                 //				    SetAction(&c->Object,PLAYER_FLY_RIDE_WEAPON);
+        // [VEYLORA-CUSTOM END]
             }
             else
             {
@@ -679,20 +713,24 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             int Index = TERRAIN_INDEX_REPEAT((int)(c->Object.Position[0] / TERRAIN_SCALE),
                                              (int)(c->Object.Position[1] / TERRAIN_SCALE));
 
             if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
                   c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
                 !c->SafeZone && c->Wing.Type != -1)
+            // [VEYLORA-CUSTOM END]
             {
                 if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
                     SetAction(&c->Object, PLAYER_FLY_CROSSBOW);
                 else
                     SetAction(&c->Object, PLAYER_FLY);
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (!c->SafeZone && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
                                       gMapManager.WorldActive == WD_67DOPPLEGANGER3))
+            // [VEYLORA-CUSTOM END]
             {
                 if (c->Run >= 40)
                     SetAction(&c->Object, PLAYER_RUN_SWIM);
@@ -701,8 +739,10 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) ||
                     (c->SafeZone && (gMapManager.InBloodCastle() == false)))
+                // [VEYLORA-CUSTOM END]
                 {
                     if (c->Run >= 40)
                         SetAction(&c->Object, PLAYER_RUN);
@@ -710,8 +750,10 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                     {
                         if (!gCharacterManager.IsFemale(c->Class))
                             SetAction(&c->Object, PLAYER_WALK_MALE);
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER &&
                                  gMapManager.InChaosCastle())
+                        // [VEYLORA-CUSTOM END]
                             SetAction(&c->Object, PLAYER_WALK_MALE);
                         else
                             SetAction(&c->Object, PLAYER_WALK_FEMALE);
@@ -727,10 +769,12 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                             {
                                 SetAction(&c->Object, PLAYER_WALK_SWORD);
                             }
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE ||
                                      c->Weapon[0].Type == MODEL_RUNE_BLADE ||
                                      c->Weapon[0].Type == MODEL_EXPLOSION_BLADE ||
                                      c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                            // [VEYLORA-CUSTOM END]
                             {
                                 SetAction(&c->Object, PLAYER_WALK_TWO_HAND_SWORD_TWO);
                             }
@@ -789,10 +833,12 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                             {
                                 SetAction(&c->Object, PLAYER_RUN_SWORD);
                             }
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE ||
                                      c->Weapon[0].Type == MODEL_RUNE_BLADE ||
                                      c->Weapon[0].Type == MODEL_EXPLOSION_BLADE ||
                                      c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                            // [VEYLORA-CUSTOM END]
                             {
                                 SetAction(&c->Object, PLAYER_RUN_TWO_HAND_SWORD_TWO);
                             }
@@ -844,31 +890,41 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     PlayMonsterSound(c);
     if (o->Type == MODEL_BALROG)
         PlayBuffer(SOUND_BONE2, o);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && c->Helper.Type == MODEL_DARK_HORSE_ITEM &&
              !c->SafeZone)
+    // [VEYLORA-CUSTOM END]
     {
         PlayBuffer(static_cast<ESound>(SOUND_RUN_DARK_HORSE_1 + Random::Rand() % 3), o);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
              (c->Object.CurrentAction >= PLAYER_FENRIR_RUN &&
               c->Object.CurrentAction <= PLAYER_FENRIR_RUN_ONE_LEFT_ELF))
+    // [VEYLORA-CUSTOM END]
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 3), o);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
              (c->Object.CurrentAction >= PLAYER_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT))
+    // [VEYLORA-CUSTOM END]
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 2), o);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
              (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_RUN &&
               c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT))
+    // [VEYLORA-CUSTOM END]
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 3), o);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
              (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_WALK &&
               c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_WALK_TWO_SWORD))
+    // [VEYLORA-CUSTOM END]
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 2), o);
     }
@@ -878,7 +934,9 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     }
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 // extern bool EnableEdit;
+// [VEYLORA-CUSTOM END]
 extern int CurrentSkill;
 int AttackHand = 0;
 
@@ -1160,7 +1218,9 @@ void SetPlayerAttack(CHARACTER* c)
             }
             else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 SetAction(&c->Object, PLAYER_FENRIR_ATTACK_CROSSBOW); // 석궁공격
+                // [VEYLORA-CUSTOM END]
             }
             else
             {
@@ -1168,8 +1228,10 @@ void SetPlayerAttack(CHARACTER* c)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_TWO_SWORD);
                 else if (c->Weapon[0].Type != -1 && c->Weapon[1].Type == -1)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_ONE_SWORD);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1 &&
                          (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+                // [VEYLORA-CUSTOM END]
                     SetAction(&c->Object, PLAYER_RAGE_FENRIR_ATTACK_RIGHT);
                 else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_ONE_SWORD);
@@ -1244,6 +1306,7 @@ void SetPlayerAttack(CHARACTER* c)
                         {
                             switch (c->SwordCount % 4)
                             {
+                            // [VEYLORA-CUSTOM START: Veylora modification]
                             case 0:
                                 SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1);
                                 break;
@@ -1256,13 +1319,16 @@ void SetPlayerAttack(CHARACTER* c)
                             case 3:
                                 SetAction(&c->Object, PLAYER_ATTACK_SWORD_LEFT1 + 1);
                                 break;
+                            // [VEYLORA-CUSTOM END]
                             }
                         }
                         else
                             SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1 + c->SwordCount % 2);
                     }
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE ||
                              c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                    // [VEYLORA-CUSTOM END]
                     {
                         SetAction(&c->Object, PLAYER_ATTACK_TWO_HAND_SWORD_TWO);
                     }
@@ -1344,6 +1410,7 @@ void SetPlayerAttack(CHARACTER* c)
             SetAction(&c->Object, GameLogic::Monsters::Attacks::NextGenericAttack(*c));
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE)
         ;
     else if (c->Object.AnimationFrame == 0.f)
@@ -1369,6 +1436,7 @@ void SetPlayerAttack(CHARACTER* c)
         }
         PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Attack);
     }
+    // [VEYLORA-CUSTOM END]
     c->SwordCount++;
 }
 
@@ -1416,20 +1484,24 @@ void SetPlayerTeleport(CHARACTER* c)
 
 void SetPlayerShock(CHARACTER* c, int Hit)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c->Dead > 0)
         return;
     if (c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT)
         return;
     if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
         return;
+    // [VEYLORA-CUSTOM END]
 
     OBJECT* o = &c->Object;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_VITALITY)
         return;
     if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN ||
         (o->CurrentAction == PLAYER_SKILL_ATT_UP_OURFORCES || o->CurrentAction == PLAYER_SKILL_HP_UP_OURFORCES ||
          o->CurrentAction == PLAYER_SKILL_GIANTSWING || o->CurrentAction == PLAYER_SKILL_DRAGONLORE))
+    // [VEYLORA-CUSTOM END]
         return;
 
     if (Hit > 0)
@@ -1451,7 +1523,9 @@ void SetPlayerShock(CHARACTER* c, int Hit)
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (o->CurrentAction < MONSTER01_ATTACK1 || o->CurrentAction > MONSTER01_ATTACK2)
+            // [VEYLORA-CUSTOM END]
             {
                 const int interrupted = o->CurrentAction;
                 SetAction(&c->Object, MONSTER01_SHOCK);
@@ -1461,7 +1535,9 @@ void SetPlayerShock(CHARACTER* c, int Hit)
                     GameLogic::Monsters::Attacks::OnAttackEnded(*c);
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // c->Movement = false;
+            // [VEYLORA-CUSTOM END]
         }
         if (c->Object.AnimationFrame == 0.f)
         {
@@ -1555,8 +1631,10 @@ void SetPlayerDie(CHARACTER* c)
         case MODEL_BLADE_HUNTER:
         case MODEL_TWIN_TAIL:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (gMapManager.WorldActive == WD_39KANTURU_3RD &&
                 g_Direction.m_CKanturu.m_iKanturuState == KANTURU_STATE_MAYA_BATTLE)
+            // [VEYLORA-CUSTOM END]
             {
                 FallingMonster(c, o);
                 SetAction(&c->Object, MONSTER01_STOP2);
@@ -1568,8 +1646,10 @@ void SetPlayerDie(CHARACTER* c)
         case MODEL_MAYA_HAND_LEFT:
         case MODEL_MAYA_HAND_RIGHT:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (gMapManager.WorldActive == WD_39KANTURU_3RD &&
                 g_Direction.m_CKanturu.m_iMayaState >= KANTURU_MAYA_DIRECTION_MAYA3)
+            // [VEYLORA-CUSTOM END]
                 SetAction(&c->Object, MONSTER01_STOP2);
             else
                 SetAction(&c->Object, MONSTER01_DIE);
@@ -1615,7 +1695,9 @@ void SetPlayerDie(CHARACTER* c)
                 }
 
                 if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     PlayBuffer(SOUND_FENRIR_DEATH, o); // 펜릴 죽는
+                    // [VEYLORA-CUSTOM END]
             }
         }
         c->Object.AnimationFrame = 0.001f;
@@ -1691,6 +1773,7 @@ void AttackEffect(CHARACTER* c)
         return;
     if (g_CursedTemple->AttackEffectMonster(c, o, b) == true)
         return;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (SEASON3B::GMNewTown::AttackEffectMonster(c, o, b) == true)
         return;
     if (SEASON3C::GMSwampOfQuiet::AttackEffectMonster(c, o, b) == true)
@@ -1698,6 +1781,7 @@ void AttackEffect(CHARACTER* c)
 
     if (TheMapProcess().AttackEffectMonster(c, o, b) == true)
         return;
+    // [VEYLORA-CUSTOM END]
 
     switch (c->MonsterIndex)
     {
@@ -1775,12 +1859,16 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(14))
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle = {0.0f, 0.0f, 0.0f};
+                // [VEYLORA-CUSTOM END]
                 int iCount = 36;
 
                 for (int i = 0; i < iCount; ++i)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     // Angle[2] = ( float)i * 10.0f;
+                    // [VEYLORA-CUSTOM END]
                     Angle[0] = (float)(Random::Rand() % 360);
                     Angle[1] = (float)(Random::Rand() % 360);
                     Angle[2] = (float)(Random::Rand() % 360);
@@ -1850,11 +1938,15 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(2) || c->CheckAttackTime(6))
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle = {0.0f, 0.0f, 0.0f};
+                // [VEYLORA-CUSTOM END]
                 int iCount = 40;
                 for (i = 0; i < iCount; ++i)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     // Angle[2] = ( float)i * 10.0f;
+                    // [VEYLORA-CUSTOM END]
                     Angle[0] = (float)(Random::Rand() % 360);
                     Angle[1] = (float)(Random::Rand() % 360);
                     Angle[2] = (float)(Random::Rand() % 360);
@@ -1903,7 +1995,9 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(1))
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 // CreateInferno(o->Position);
+                // [VEYLORA-CUSTOM END]
                 CreateEffect(MODEL_SKILL_INFERNO, o->Position, o->Angle, o->Light);
                 c->SetLastAttackEffectTime();
             }
@@ -1980,10 +2074,12 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(1))
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 VectorCopy(o->Angle, Angle);
                 Angle[2] += 20.f;
                 VectorCopy(o->Position, p);
                 p[2] += 50.f;
+                // [VEYLORA-CUSTOM END]
                 Luminosity = (15 - c->AttackTime) * 0.1f;
                 Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, Light);
 
@@ -2059,7 +2155,9 @@ void AttackEffect(CHARACTER* c)
             }
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case MONSTER_METEORITE_TRAP: // 함정
+    // [VEYLORA-CUSTOM END]
         if ((c->Skill) == AT_SKILL_BOSS && rand_fps_check(1))
         {
             Vector(o->Position[0] + Random::Rand() % 1024 - 512, o->Position[1] + Random::Rand() % 1024 - 512,
@@ -2068,7 +2166,9 @@ void AttackEffect(CHARACTER* c)
             PlayBuffer(SOUND_METEORITE01);
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case MONSTER_BAHAMUT: // 물고기
+    // [VEYLORA-CUSTOM END]
         if (rand_fps_check(1))
         {
             for (int i = 0; i < 4; i++)
@@ -2094,7 +2194,9 @@ void AttackEffect(CHARACTER* c)
         {
             switch (c->MonsterIndex)
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_CHAOS_CASTLE_2: //  카오스캐슬 궁수.
+            // [VEYLORA-CUSTOM END]
             case MONSTER_CHAOS_CASTLE_4:
             case MONSTER_CHAOS_CASTLE_6:
             case MONSTER_CHAOS_CASTLE_8:
@@ -2138,7 +2240,9 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_MAGIC_SKELETON_1: //  마법 해골.
+            // [VEYLORA-CUSTOM END]
             case MONSTER_MAGIC_SKELETON_2:
             case MONSTER_MAGIC_SKELETON_3:
             case MONSTER_MAGIC_SKELETON_4:
@@ -2156,12 +2260,14 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_GIANT_OGRE_1: //. 자이언트오거1
             case MONSTER_GIANT_OGRE_2: //. 자이언트오거2
             case MONSTER_GIANT_OGRE_3: //. 자이언트오거3
             case MONSTER_GIANT_OGRE_4: //. 자이언트오거4
             case MONSTER_GIANT_OGRE_5: //. 자이언트오거5
             case MONSTER_GIANT_OGRE_6: //. 자이언트오거6
+            // [VEYLORA-CUSTOM END]
             case MONSTER_GIANT_OGRE_7:
                 if (c->CheckAttackTime(13))
                 {
@@ -2175,7 +2281,9 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_DARK_PHOENIX: // 불사조공격
+            // [VEYLORA-CUSTOM END]
                 if (c->CheckAttackTime(14))
                 {
                     Vector(0.f, 0.f, 0.f, p);
@@ -2225,9 +2333,11 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 6; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 3)
                             Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true); // 에러
+                        // [VEYLORA-CUSTOM END]
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 50.f);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 10.f);
@@ -2236,8 +2346,10 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 2)
                             Hand = 1;
+                        // [VEYLORA-CUSTOM END]
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2264,8 +2376,10 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 2)
                             Hand = 1;
+                        // [VEYLORA-CUSTOM END]
                         Vector(0.f, 0.f, 0.f, Angle);
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         CreateJoint(BITMAP_BLUR + 1, Position, to->Position, Angle, 1, to, 50.f);
@@ -2285,8 +2399,10 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 2)
                             Hand = 1;
+                        // [VEYLORA-CUSTOM END]
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2322,12 +2438,16 @@ void AttackEffect(CHARACTER* c)
                 break;
             }
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if ((c->Skill) == AT_SKILL_LIGHTNING || c->Skill == AT_SKILL_LIGHTNING_STR ||
                  c->Skill == AT_SKILL_LIGHTNING_STR_MG)
+        // [VEYLORA-CUSTOM END]
         {
             switch (c->MonsterIndex)
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_MAGIC_SKELETON_1: //  마법 해골.
+            // [VEYLORA-CUSTOM END]
             case MONSTER_MAGIC_SKELETON_2:
             case MONSTER_MAGIC_SKELETON_3:
             case MONSTER_MAGIC_SKELETON_4:
@@ -2355,7 +2475,9 @@ void AttackEffect(CHARACTER* c)
             }
             break;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_DARK_PHOENIX: // 불사조공격
+            // [VEYLORA-CUSTOM END]
                 if (8 <= c->AttackTime && rand_fps_check(1))
                 {
                     Vector(0.f, 0.f, 0.f, p);
@@ -2367,7 +2489,9 @@ void AttackEffect(CHARACTER* c)
                     }
                 }
                 break;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_DEVIL: // 데빌
+            // [VEYLORA-CUSTOM END]
                 if (c->CheckAttackTime(1))
                 {
                     PlayBuffer(SOUND_EVIL);
@@ -2379,8 +2503,10 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 2)
                             Hand = 1;
+                        // [VEYLORA-CUSTOM END]
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2394,8 +2520,10 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 2)
                             Hand = 1;
+                        // [VEYLORA-CUSTOM END]
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 0, to, 50.f);
@@ -2404,15 +2532,19 @@ void AttackEffect(CHARACTER* c)
                     }
                 }
                 break;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_LIZARD_KING: // 리자드킹
+            // [VEYLORA-CUSTOM END]
                 if (rand_fps_check(1))
                 {
                     for (int i = 0; i < 6; i++)
                     {
                         int Hand = 0;
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         if (i >= 3)
                             Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true); // 에러
+                        // [VEYLORA-CUSTOM END]
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 50.f);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 10.f);
@@ -2449,13 +2581,17 @@ void AttackEffect(CHARACTER* c)
                     Vector(8.f, 0.f, 0.f, Light);
                     b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     // CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
+                    // [VEYLORA-CUSTOM END]
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
                     CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
 
                     b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     // CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
+                    // [VEYLORA-CUSTOM END]
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
                     CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 }
@@ -2465,8 +2601,10 @@ void AttackEffect(CHARACTER* c)
             default:
                 if (rand_fps_check(1))
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (b->NumBones < c->Weapon[0].LinkBone)
                         break;
+                    // [VEYLORA-CUSTOM END]
 
                     if (o->Type == MODEL_PLAYER)
                     {
@@ -2508,16 +2646,20 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
         {
             PlaySpeed /= 2.f;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
                   o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT) &&
                  o->AnimationFrame > 5.5f)
+        // [VEYLORA-CUSTOM END]
         {
             PlaySpeed /= 10.f;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD &&
                  (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH ||
                   o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH) &&
                  (o->AnimationFrame > 1.f && o->AnimationFrame < 3.f))
+        // [VEYLORA-CUSTOM END]
         {
             if (g_pPartyManager->IsPartyMemberChar(c) == false)
             {
@@ -2598,8 +2740,10 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
     }
 
     Engine::Characters::UpdatePoseFade(c, o, PlaySpeed);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Play = b->PlayAnimation(&o->AnimationFrame, &o->PriorAnimationFrame, &o->PriorAction, PlaySpeed, o->Position,
                             o->Angle);
+    // [VEYLORA-CUSTOM END]
     c->Motion.FadeLastAction = o->CurrentAction;
     c->Motion.FadeLastFrame = o->AnimationFrame;
     if (o->CurrentAction == PLAYER_CHANGE_UP)
@@ -2630,6 +2774,7 @@ int GetHandOfWeapon(OBJECT* o)
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 // The frame at which an attack animation lands its hit; before this the swing
 // is still winding up.
 constexpr float ATTACK_IMPACT_FRAME = 5.f;
@@ -2651,6 +2796,7 @@ bool IsAttackImpactFrame(const OBJECT* o)
     return bPlayerAttack || IsMonsterAttackAction(o);
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 bool AttackStage(CHARACTER* c, OBJECT* o)
 {
@@ -2697,8 +2843,10 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
 
         if (c->AttackTime <= 8 && rand_fps_check(1))
+        // [VEYLORA-CUSTOM START: Veylora modification]
         { // 기 모일 곳 위치
             vec3_t Position2 = {0.0f, 0.0f, 0.0f};
+        // [VEYLORA-CUSTOM END]
             b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, o->m_vPosSword, true);
 
             float fDistance = 300.0f;
@@ -2707,22 +2855,28 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
 
         if (6 <= c->AttackTime && c->AttackTime <= 12)
+        // [VEYLORA-CUSTOM START: Veylora modification]
         { // 꼬깔 만들기
+        // [VEYLORA-CUSTOM END]
             // One spear every reference frame, as at 25 FPS; rand_fps_check(2) halves the spears for cheaper casts.
             if (rand_fps_check(1))
             {
                 vec3_t Position;
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 // memcpy( Position, o->Position, sizeof ( vec3_t));
                 vec3_t Position2 = {0.0f, 0.0f, 0.0f};
+                // [VEYLORA-CUSTOM END]
 
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
                 Position[1] += -fDistance * cosf(o->Angle[2] * Q_PI / 180.0f);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 // Position[2] += 110.0f;
                 vec3_t Light = {1.0f, 1.0f, 1.0f};
+                // [VEYLORA-CUSTOM END]
                 CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 1, o);
                 CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 1, o);
             }
@@ -2744,7 +2898,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
     }
     break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_IMPALE: // 창찌르기
+    // [VEYLORA-CUSTOM END]
     {
         BMD* b = &Models[o->Type];
 
@@ -2755,28 +2911,36 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->SetLastAttackEffectTime();
         }
         else if (c->CheckAttackTime(4))
+        // [VEYLORA-CUSTOM START: Veylora modification]
         { // 준비동작
             vec3_t Light = {1.0f, 1.0f, .5f};
             vec3_t Position2 = {0.0f, 0.0f, 0.0f};
             b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, p, true);
             CreateEffect(MODEL__SPEAR, p, o->Angle, Light, c->Weapon[Hand].Type, o);
             // CreateEffect(BITMAP_MAGIC+1,o->Position,o->Angle,Light,4,o);
+        // [VEYLORA-CUSTOM END]
             c->SetLastAttackEffectTime();
         }
         else if (c->CheckAttackTime(8))
+        // [VEYLORA-CUSTOM START: Veylora modification]
         { // 꼬깔 만들기
+        // [VEYLORA-CUSTOM END]
             vec3_t Position;
             memcpy(Position, o->Position, sizeof(vec3_t));
             Position[0] += 50.0f * sinf(o->Angle[2] * Q_PI / 180.0f);
             Position[1] += -50.0f * cosf(o->Angle[2] * Q_PI / 180.0f);
             Position[2] += 110.0f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             vec3_t Light = {1.0f, 1.0f, 1.0f};
+            // [VEYLORA-CUSTOM END]
             CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 0, o);
             CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 0, o);
             c->SetLastAttackEffectTime();
         }
         if (13 <= c->AttackTime && c->AttackTime <= 14 && rand_fps_check(1))
+        // [VEYLORA-CUSTOM START: Veylora modification]
         { // 현란한 창술
+        // [VEYLORA-CUSTOM END]
             for (int i = 0; i < 3; ++i)
             {
                 vec3_t Position;
@@ -2784,8 +2948,10 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
                 Position[0] += 145.0f * sinf(o->Angle[2] * Q_PI / 180.0f);
                 Position[1] += -145.0f * cosf(o->Angle[2] * Q_PI / 180.0f);
                 Position[2] += 110.0f;
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 // vec3_t Light = { .6f, .6f, .2f};
                 vec3_t Light = {.3f, .3f, .3f};
+                // [VEYLORA-CUSTOM END]
                 if (c->CheckAttackTime(11))
                 {
                     /*Light[0] = 1.0f;
@@ -2804,7 +2970,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     }
     break;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_PENETRATION:
+    // [VEYLORA-CUSTOM END]
     case AT_SKILL_PENETRATION_STR:
         if (o->Type == MODEL_PLAYER && Engine::Object::IsAttackAction(o->CurrentAction))
         {
@@ -2815,7 +2983,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             }
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (c->CheckAttackTime(3)) //  氣 모으기.
+        // [VEYLORA-CUSTOM END]
         {
             CreateEffect(BITMAP_GATHERING, o->Position, o->Angle, o->Light, 0, o);
             PlayBuffer(SOUND_PIERCING, o);
@@ -2846,16 +3016,20 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
 
                 if (iSkill == AT_SKILL_FIRE_SLASH_STR)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 1, o, o->PKKey,
                                  FindHotKey(iSkill));
+                    // [VEYLORA-CUSTOM END]
                 }
                 else
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 0, o, o->PKKey,
                                  FindHotKey(iSkill));
                 }
 
                 float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f; //
+                    // [VEYLORA-CUSTOM END]
                 Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_SKILL_WHEEL].PlaySpeed = 0.54f + AttackSpeed1;
                 c->AttackTime = 15;
             }
@@ -2903,7 +3077,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->AttackTime = 15;
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_IMPROVE_AG:
+    // [VEYLORA-CUSTOM END]
         if (IsAttackImpactFrame(o))
         {
             c->AttackTime = 15;
@@ -2912,9 +3088,11 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     case AT_SKILL_FORCE:
     case AT_SKILL_FORCE_WAVE:
     case AT_SKILL_FORCE_WAVE_STR:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
              o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
+        // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
@@ -2922,17 +3100,21 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     case AT_SKILL_FIREBURST:
     case AT_SKILL_FIREBURST_STR:
     case AT_SKILL_FIREBURST_MASTERY:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
              o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
+        // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_THUNDER_STRIKE:
         if (o->AnimationFrame >= 5.5f && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH ||
              o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH))
+    // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
@@ -2941,30 +3123,37 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->AttackTime = 10;
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_EARTHSHAKE:
     case AT_SKILL_EARTHSHAKE_STR:
     case AT_SKILL_EARTHSHAKE_MASTERY:
+    // [VEYLORA-CUSTOM END]
         if (o->AnimationFrame >= 5.f && o->Type == MODEL_PLAYER && o->CurrentAction == PLAYER_ATTACK_DARKHORSE)
         {
             c->AttackTime = 15;
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_PARTY_TELEPORT:
         if ((int)c->AttackTime > 5 && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
              o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT))
+    // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_RIDER:
         if (o->AnimationFrame >= 5.f && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_SKILL_RIDER || o->CurrentAction == PLAYER_SKILL_RIDER_FLY))
+    // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
         break;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_STUN:
     case AT_SKILL_MANA:
         break;
@@ -2976,13 +3165,16 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         c->AttackTime = 15;
         break;
     case AT_SKILL_REMOVAL_BUFF:
+    // [VEYLORA-CUSTOM END]
         if (o->AnimationFrame >= 3.5f)
         {
             c->AttackTime = 15;
         }
         break;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_RUSH:
+    // [VEYLORA-CUSTOM END]
     case AT_SKILL_OCCUPY:
         if (o->AnimationFrame > 5.f)
         {
@@ -2991,7 +3183,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         if (rand_fps_check(1))
         {
             vec3_t Position;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             vec3_t Angle;
+            // [VEYLORA-CUSTOM END]
 
             VectorCopy(o->Position, Position);
             Position[0] += Random::Rand() % 30 - 15.f;
@@ -3008,7 +3202,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             }
         }
         break;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_SPIRAL_SLASH:
+    // [VEYLORA-CUSTOM END]
         if (o->AnimationFrame > 5.f && rand_fps_check(1))
         {
             CreateJoint(BITMAP_FLARE, o->Position, o->Position, o->Angle, 23, NULL, 40.f, 0);
@@ -3029,15 +3225,19 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         break;
 
     case AT_SKILL_SPACE_SPLIT:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
             (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
              o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
+        // [VEYLORA-CUSTOM END]
         {
             c->AttackTime = 15;
         }
         break;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case AT_SKILL_DEATH_CANNON:
+    // [VEYLORA-CUSTOM END]
         if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER && o->CurrentAction == PLAYER_ATTACK_DEATH_CANNON)
         {
             c->AttackTime = 15;
@@ -3167,7 +3367,9 @@ void DeleteCloth(CHARACTER* c, OBJECT* o, PART_t* p2)
 void FallingCharacter(CHARACTER* c, OBJECT* o)
 {
     float Matrix[3][4];
+    // [VEYLORA-CUSTOM START: Veylora modification]
     vec3_t Position, p;
+    // [VEYLORA-CUSTOM END]
 
     Vector(0.f, 0.f, 0.f, Position);
     Vector(0.f, o->Direction[1], 0.f, p);
@@ -3184,7 +3386,9 @@ void FallingCharacter(CHARACTER* c, OBJECT* o)
     o->Position[2] = o->m_vDeadPosition[2] + o->Gravity;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void PushingCharacter(CHARACTER* c, OBJECT* o)
+// [VEYLORA-CUSTOM END]
 {
     if (c->StormTime > 0)
     {
@@ -3218,10 +3422,12 @@ void PushingCharacter(CHARACTER* c, OBJECT* o)
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             o->Position[0] +=
                 (((float)c->TargetX + 0.5f) * TERRAIN_SCALE - o->Position[0]) * Speed * FPS_ANIMATION_FACTOR;
             o->Position[1] +=
                 (((float)c->TargetY + 0.5f) * TERRAIN_SCALE - o->Position[1]) * Speed * FPS_ANIMATION_FACTOR;
+            // [VEYLORA-CUSTOM END]
             if (o->Type != MODEL_BALL)
             {
                 o->Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]);
@@ -3275,8 +3481,10 @@ void DeadCharacterBuff(OBJECT* o)
 
 void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c->Dead <= 0)
         return;
+    // [VEYLORA-CUSTOM END]
 
     DeadCharacterBuff(o);
 
@@ -3286,10 +3494,12 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
     }
     else if (o->Type == MODEL_ILLUSION_OF_KUNDUN)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->LifeTime >= 100)
             c->Rot += 0.01f * FPS_ANIMATION_FACTOR;
         else
             c->Rot += 0.02f * FPS_ANIMATION_FACTOR;
+        // [VEYLORA-CUSTOM END]
     }
     else
         c->Rot += 0.02f * FPS_ANIMATION_FACTOR;
@@ -3372,8 +3582,10 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
             break;
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (SceneFlag == MAIN_SCENE &&
         (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3) && rand_fps_check(1))
+    // [VEYLORA-CUSTOM END]
     {
         for (int i = 0; i < 4; i++)
         {
@@ -3388,8 +3600,10 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 
 void CalcStopTime(void)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InChaosCastle() == false)
         return;
+    // [VEYLORA-CUSTOM END]
 
     if ((Hero->PositionX) != g_iOldPositionX || (Hero->PositionY) != g_iOldPositionY)
     {
@@ -3415,8 +3629,10 @@ void CalcStopTime(void)
 
 void HeroAttributeCalc(CHARACTER* c)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c != Hero)
         return;
+    // [VEYLORA-CUSTOM END]
 
     if (CharacterAttribute->AbilityTime[0] > 0)
     {
@@ -3526,6 +3742,7 @@ void PlayerStopAnimationSetting(CHARACTER* c, OBJECT* o)
         return;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (o->CurrentAction < PLAYER_WALK_MALE ||
         (o->CurrentAction >= PLAYER_PROVOCATION && o->CurrentAction <= PLAYER_CHEERS) ||
         (o->CurrentAction >= PLAYER_IDLE1_DARKHORSE && o->CurrentAction <= PLAYER_IDLE2_DARKHORSE) ||
@@ -3540,6 +3757,7 @@ void PlayerStopAnimationSetting(CHARACTER* c, OBJECT* o)
          o->CurrentAction != PLAYER_RUN_RIDE_HORSE &&
          (o->CurrentAction < PLAYER_FENRIR_RUN || o->CurrentAction > PLAYER_FENRIR_RUN_ONE_LEFT_ELF) &&
          o->CurrentAction != PLAYER_RECOVER_SKILL))
+    // [VEYLORA-CUSTOM END]
 
         SetPlayerStop(c);
 
@@ -3555,6 +3773,7 @@ void EtcStopAnimationSetting(CHARACTER* c, OBJECT* o)
     {
         o->CurrentAction = 1;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     else if (battleCastle::StopBattleCastleMonster(c, o) == true)
     {
         CharacterAnimation(c, o);
@@ -3606,9 +3825,11 @@ void EtcStopAnimationSetting(CHARACTER* c, OBJECT* o)
             {
                 SetAction(o, 1);
                 o->SubType = 1;
+    // [VEYLORA-CUSTOM END]
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 SetAction(o, 0);
                 o->SubType = 0;
             }
@@ -3740,13 +3961,16 @@ void EtcStopAnimationSetting(CHARACTER* c, OBJECT* o)
             break;
         }
     }
+                // [VEYLORA-CUSTOM END]
 }
 
 void AnimationCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 {
     bool bEventNpc = false;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (o->Kind == KIND_NPC && (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS) &&
         o->Type == MODEL_PLAYER && (o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3))
+    // [VEYLORA-CUSTOM END]
     {
         if (gMapManager.WorldActive == WD_0LORENCIA)
         {
@@ -3818,7 +4042,9 @@ void AnimationCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 
 void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (o->AnimationFrame >= 3.f || (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO))
+    // [VEYLORA-CUSTOM END]
     {
         int Hand = 0;
         int Hand2 = 0;
@@ -3841,8 +4067,10 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 BlurType = 1;
                 BlurMapping = 2;
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD2 ||
                      o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD3 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD4)
+            // [VEYLORA-CUSTOM END]
             {
                 // SWORD1 is Falling Slash: it was missing here, so a sword-wielder's Falling Slash
                 // got no trail while Lunge/Uppercut/Cyclone (SWORD2/3/4) and Slash (SWORD5, below) did.
@@ -3857,16 +4085,20 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 BlurType = 1;
                 BlurMapping = 2;
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB ||
                      o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_UNI ||
                      o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_DINO ||
                      o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_FENRIR)
+            // [VEYLORA-CUSTOM END]
             {
                 BlurType = 1;
                 BlurMapping = 1;
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (o->CurrentAction == PLAYER_SKILL_BLOW_OF_DESTRUCTION && o->AnimationFrame >= 2.f &&
                      o->AnimationFrame <= 8.f)
+            // [VEYLORA-CUSTOM END]
             {
                 BlurType = 1;
                 BlurMapping = 2;
@@ -3881,17 +4113,21 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
             }
             else if (Type >= MODEL_SWORD && Type < MODEL_SWORD + MAX_ITEM_INDEX)
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if ((o->CurrentAction >= PLAYER_ATTACK_SWORD_RIGHT1 &&
                      o->CurrentAction <= PLAYER_ATTACK_TWO_HAND_SWORD3) ||
                     o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
+                // [VEYLORA-CUSTOM END]
                 {
                     BlurType = 1;
                     if (Type == MODEL_DARK_BREAKER)
                     {
                         BlurMapping = 6;
                     }
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     else if (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD3 ||
                              o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
+                    // [VEYLORA-CUSTOM END]
                     {
                         if (Type == MODEL_SWORD_DANCER)
                             BlurMapping = 2;
@@ -3925,8 +4161,10 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->MonsterIndex == MONSTER_MEGA_CRUST || c->MonsterIndex == MONSTER_ALPHA_CRUST ||
                 c->MonsterIndex == MONSTER_OMEGA_WING)
+            // [VEYLORA-CUSTOM END]
             {
                 if (o->CurrentAction >= MONSTER01_ATTACK1 && o->CurrentAction <= MONSTER01_ATTACK2)
                 {
@@ -3979,6 +4217,7 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
         }
         if (BlurType > 0)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             vec3_t Light;
             vec3_t Pos1, Pos2;
             vec3_t p, p2;
@@ -3993,6 +4232,7 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
             case 3:
                 Vector(0.f, -100.f, 0.f, Pos1);
                 break;
+            // [VEYLORA-CUSTOM END]
             }
             Vector(0.f, -120.f, 0.f, Pos2);
 
@@ -4039,9 +4279,11 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(1.f, 1.f, 1.f, Light);
             }
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((o->Type != MODEL_PLAYER || Type == MODEL_KATACHE || Type == MODEL_GLADIUS ||
                  Type == MODEL_SWORD_OF_SALAMANDER || Type == MODEL_LEGENDARY_SWORD || Type == MODEL_SERPENT_SPEAR) &&
                 o->Type != MODEL_AEGIS && o->Type != MODEL_DEATH_CENTURION && o->Type != MODEL_SHRIKER)
+            // [VEYLORA-CUSTOM END]
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Pos1, p, true);
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand2].LinkBone], Pos2, p2, true);
@@ -4064,8 +4306,10 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 const float animationSpeed = playSpeed / inter;
                 for (int i = 0; i < (int)(inter); ++i)
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     b->Animation(BoneTransform, animationFrame, priorAnimationFrame, o->PriorAction, o->Angle,
                                  o->HeadAngle);
+                    // [VEYLORA-CUSTOM END]
 
                     b->TransformPosition(BoneTransform[c->Weapon[Hand].LinkBone], Pos1, p, false);
                     b->TransformPosition(BoneTransform[c->Weapon[Hand2].LinkBone], Pos2, p2, false);
@@ -4207,9 +4451,11 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         o->m_byHurtByDeathstab -= FPS_ANIMATION_FACTOR;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
          o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT) &&
         o->AnimationFrame > 5.5f && rand_fps_check(1))
+    // [VEYLORA-CUSTOM END]
     {
         Vector(0.f, 0.f, 0.f, p);
         Vector(0.3f, 0.5f, 1.f, Light);
@@ -4241,7 +4487,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         case AT_SKILL_SUMMON + 6:
 #ifdef ADD_ELF_SUMMON
         case AT_SKILL_SUMMON + 7:
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ADD_ELF_SUMMON
+// [VEYLORA-CUSTOM END]
             CreateEffect(BITMAP_MAGIC + 1, o->Position, o->Angle, o->Light, 3, o);
             break;
         case AT_SKILL_RAGEFUL_BLOW:
@@ -4250,8 +4498,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         {
             o->Weapon = Data::Items::ToItemType(c->Weapon[0].Type);
             o->WeaponLevel = (BYTE)c->Weapon[0].Level;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             CreateEffect(MODEL_SKILL_FURY_STRIKE, o->Position, o->Angle, o->Light, 0, o, o->PKKey,
                          FindHotKey((c->Skill)));
+            // [VEYLORA-CUSTOM END]
             PlayBuffer(SOUND_FURY_STRIKE1);
             break;
         }
@@ -4280,7 +4530,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         case AT_SKILL_SWELL_LIFE_STR:
         case AT_SKILL_SWELL_LIFE_PROFICIENCY:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             vec3_t Angle = {0.0f, 0.0f, 0.0f};
+            // [VEYLORA-CUSTOM END]
             int iCount = 36;
             for (int i = 0; i < iCount; ++i)
             {
@@ -4298,8 +4550,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 }
             }
         }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             PlayBuffer(SOUND_SWELLLIFE);
             break;
+            // [VEYLORA-CUSTOM END]
         case AT_SKILL_STUN:
             //            CreateEffect ( MODEL_STUN_STONE, o->Position, o->Angle, o->Light, 1 );
             CreateJoint(BITMAP_FLASH, o->Position, o->Position, o->Angle, 7, NULL);
@@ -4327,7 +4581,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
         case AT_SKILL_MANA:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             vec3_t Angle = {0.0f, 0.0f, 0.0f};
+            // [VEYLORA-CUSTOM END]
             int iCount = 36;
 
             for (int i = 0; i < iCount; ++i)
@@ -4343,8 +4599,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CreateEffect(BITMAP_MAGIC + 1, o->Position, Angle, Light, 10, o);
             }
         }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             PlayBuffer(SOUND_BMS_MANA);
             break;
+            // [VEYLORA-CUSTOM END]
 
         case AT_SKILL_INVISIBLE:
         {
@@ -4390,7 +4648,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
             std::list<eBuffState> bufflist;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // debuff
+            // [VEYLORA-CUSTOM END]
             bufflist.push_back(eDeBuff_Poison);
             bufflist.push_back(eDeBuff_Freeze);
             bufflist.push_back(eDeBuff_Harden);
@@ -4399,6 +4659,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             bufflist.push_back(eDeBuff_Sleep);
             bufflist.push_back(eDeBuff_BlowOfDestruction);
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // buff
             bufflist.push_back(eBuff_Life);
             bufflist.push_back(eBuff_Attack);
@@ -4408,6 +4669,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             bufflist.push_back(eBuff_AddSkill);
             bufflist.push_back(eBuff_WizDefense);
             bufflist.push_back(eBuff_AddCriticalDamage);
+            // [VEYLORA-CUSTOM END]
             bufflist.push_back(eBuff_CrywolfAltarOccufied);
 
             g_CharacterUnRegisterBuffList(o, bufflist);
@@ -4431,12 +4693,14 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             CreateJoint(MODEL_SPEARSKILL, Position, Position, Angle, 7, o, 170.0f);
         }
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             PlayBuffer(SOUND_BMS_MAGIC_REMOVAL);
             break;
         case AT_SKILL_IMPROVE_AG:
         {
             vec3_t Angle = {-45.f, 0.f, 45.f};
             vec3_t Light = {1.f, 1.f, 1.f};
+            // [VEYLORA-CUSTOM END]
             vec3_t Position;
 
             Position[0] = o->Position[0] + sinf(45 * 0.1f) * 80.f;
@@ -4454,8 +4718,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             Angle[2] = 450.f;
             CreateJoint(BITMAP_JOINT_HEALING, Position, Position, Angle, 10, o, 15.f);
         }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             PlayBuffer(SOUND_SWELLLIFE);
             break;
+            // [VEYLORA-CUSTOM END]
         case AT_SKILL_ADD_CRITICAL:
         case AT_SKILL_ADD_CRITICAL_STR1:
         case AT_SKILL_ADD_CRITICAL_STR2:
@@ -4467,8 +4733,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 b->TransformPosition(o->BoneTransform[c->Weapon[0].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 0);
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->Weapon[1].Type != MODEL_BOLT &&
                 (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
+            // [VEYLORA-CUSTOM END]
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[1].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 1);
@@ -4600,8 +4868,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
             VectorCopy(pObj->Position, ap);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
                          SkillIndex);
+            // [VEYLORA-CUSTOM END]
 
             Vector(80.f, 0.f, 0.f, P);
 
@@ -4611,8 +4881,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             VectorRotate(P, pObj->Matrix, dp);
             VectorAdd(dp, pObj->Position, pObj->Position);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
                          SkillIndex);
+            // [VEYLORA-CUSTOM END]
 
             VectorCopy(ap, pObj->Position);
             VectorCopy(pObj->Position, ap);
@@ -4623,8 +4895,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             VectorRotate(P, pObj->Matrix, dp);
             VectorAdd(dp, pObj->Position, pObj->Position);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
                          SkillIndex);
+            // [VEYLORA-CUSTOM END]
             VectorCopy(ap, pObj->Position);
             pObj->Angle[2] = BkO;
 
@@ -4691,8 +4965,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 Vector(0.f, 0.f, i * 90.f, Angle);
 
                 int SkillIndex = FindHotKey((c->Skill));
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 CreateJoint(BITMAP_JOINT_SPIRIT, Position, o->Position, Angle, 0, o, 80.f, o->PKKey, SkillIndex,
                             o->m_bySkillSerialNum);
+                // [VEYLORA-CUSTOM END]
                 CreateJoint(BITMAP_JOINT_SPIRIT, Position, o->Position, Angle, 0, o, 20.f);
             }
             if (c == Hero)
@@ -4712,8 +4988,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             {
                 p_temp_c = &CharactersClient[i];
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_MONSTER &&
                     p_temp_c->Object.CurrentAction != MONSTER01_DIE)
+                // [VEYLORA-CUSTOM END]
                 {
                     float dx = c->Object.Position[0] - p_temp_c->Object.Position[0];
                     float dy = c->Object.Position[1] - p_temp_c->Object.Position[1];
@@ -4724,8 +5002,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                         iMonsterNum++;
                     }
                 }
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_PLAYER &&
                          p_temp_c->Object.CurrentAction != PLAYER_DIE1)
+                // [VEYLORA-CUSTOM END]
                 {
                     if (CheckAttack_Fenrir(p_temp_c) == true &&
                         Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
@@ -4759,10 +5039,12 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CalcAddPosition(o, 0.f, -140.f, 130.f, Position);
                     Vector((float)(Random::Rand() % 360), 0.0f, (float)(Random::Rand() % 360), vAngle);
 
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 0 + fenrirType, p_to,
                                 100.f);
                     CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 3 + fenrirType, p_to,
                                 80.f);
+                    // [VEYLORA-CUSTOM END]
                 }
 
                 for (int i = 0; i < iMonsterNum; i++)
@@ -4772,10 +5054,12 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                         CalcAddPosition(o, 0.f, -140.f, 130.f, Position);
                         Vector((float)(Random::Rand() % 360), 0.0f, (float)(Random::Rand() % 360), vAngle);
 
+                        // [VEYLORA-CUSTOM START: Veylora modification]
                         CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 0 + fenrirType,
                                     p_o[i], 100.f);
                         CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 4 + fenrirType,
                                     p_o[i], 80.f);
+                        // [VEYLORA-CUSTOM END]
                     }
                 }
 
@@ -4809,8 +5093,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 b->TransformPosition(o->BoneTransform[c->Weapon[0].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 0);
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->Weapon[1].Type != MODEL_BOLT &&
                 (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
+            // [VEYLORA-CUSTOM END]
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[1].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 1);
@@ -4860,7 +5146,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             break;
         case AT_SKILL_FLAME_STRIKE:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // DeleteEffect(MODEL_EFFECT_FLAME_STRIKE, o, 0);
+            // [VEYLORA-CUSTOM END]
             CreateEffect(MODEL_EFFECT_FLAME_STRIKE, o->Position, o->Angle, o->Light, 0, o);
             PlayBuffer(SOUND_SKILL_FLAME_STRIKE);
         }
@@ -4918,8 +5206,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         if (c->TargetCharacter == -1)
         {
             BYTE Skill = 0;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->Skill == AT_SKILL_TRIPLE_SHOT || c->Skill == AT_SKILL_TRIPLE_SHOT_STR ||
                 c->Skill == AT_SKILL_TRIPLE_SHOT_MASTERY)
+            // [VEYLORA-CUSTOM END]
                 Skill = 1;
             if ((o->Type == MODEL_PLAYER && Engine::Object::IsBowAttackAction(o->CurrentAction)) ||
                 (o->Type != MODEL_PLAYER && o->Kind == KIND_PLAYER))
@@ -4928,8 +5218,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CreateArrows(c, o, NULL, FindHotKey((c->Skill)), Skill, (c->Skill));
             }
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (o->Type == MODEL_HUNTER || o->Type == MODEL_VALKYRIE || o->Type == MODEL_SOLDIER ||
                 o->Type == MODEL_ORC_ARCHER)
+            // [VEYLORA-CUSTOM END]
             {
                 CreateArrows(c, o, NULL, 0, 0);
             }
@@ -5032,8 +5324,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             case AT_SKILL_ATTACK:
             case AT_SKILL_ATTACK_STR:
             case AT_SKILL_ATTACK_MASTERY:
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (g_isCharacterBuff(o, eBuff_Cloaking))
                     break;
+                // [VEYLORA-CUSTOM END]
                 CreateEffect(BITMAP_MAGIC + 1, to->Position, to->Angle, to->Light, 3, to);
                 if (c->SkillSuccess)
                 {
@@ -5066,8 +5360,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 }
                 else
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (g_isCharacterBuff(to, eBuff_Cloaking))
                         break;
+                    // [VEYLORA-CUSTOM END]
                     g_CharacterRegisterBuff(to, eBuff_WizDefense);
 
                     PlayBuffer(SOUND_SOULBARRIER);
@@ -5154,8 +5450,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             case AT_SKILL_FIREBURST_STR:
             case AT_SKILL_FIREBURST_MASTERY:
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle = {0.f, 0.f, o->Angle[2]};
                 vec3_t Pos = {0.f, 0.f, (to->BoundingBoxMax[2] / 1.f)};
+                // [VEYLORA-CUSTOM END]
 
                 Vector(40.f, 0.f, 10.f, p);
                 b->TransformPosition(o->BoneTransform[0], p, Position, true);
@@ -5264,8 +5562,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 {
                     Vector(0.8f, 0.5f, 0.2f, vLight);
                 }
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (iSkillIndex == AT_SKILL_ALICE_SLEEP || iSkillIndex == AT_SKILL_ALICE_THORNS ||
                     iSkillIndex == AT_SKILL_ALICE_SLEEP_STR)
+                // [VEYLORA-CUSTOM END]
                 {
                     CreateEffect(BITMAP_MAGIC + 1, o->Position, o->Angle, vLight, 11, o);
                 }
@@ -5307,8 +5607,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 OBJECT* pSourceObj = o;
                 pSourceObj->Owner = &(pTargetChar->Object);
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 CreateEffect(MODEL_ALICE_DRAIN_LIFE, pSourceObj->Position, pSourceObj->Angle, pSourceObj->Light, 0,
                              pSourceObj);
+                // [VEYLORA-CUSTOM END]
                 PlayBuffer(SOUND_SKILL_DRAIN_LIFE);
             }
             break;
@@ -5415,10 +5717,12 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
     if (c->Dead > 0)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (g_isCharacterBuff(o, eBuff_BlessPotion))
             g_CharacterUnRegisterBuff(o, eBuff_BlessPotion);
         if (g_isCharacterBuff(o, eBuff_SoulPotion))
             g_CharacterUnRegisterBuff(o, eBuff_SoulPotion);
+        // [VEYLORA-CUSTOM END]
     }
 }
 
@@ -5447,7 +5751,9 @@ static bool FullSetOf(const CHARACTER* c, int& levelSet, bool& addDefense)
 {
     int tmpLevel = 10;
     bool Success = true;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int start = 5, end = 1;
+    // [VEYLORA-CUSTOM END]
 
     levelSet = 0;
 
@@ -5566,6 +5872,7 @@ static bool FullSetOf(const CHARACTER* c, int& levelSet, bool& addDefense)
 
         if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK && Success)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->BodyPart[BODYPART_ARMOR].Type != ITEM_STORM_CROW_ARMOR &&
                 c->BodyPart[BODYPART_ARMOR].Type != ITEM_THUNDER_HAWK_ARMOR &&
                 c->BodyPart[BODYPART_ARMOR].Type != ITEM_HURRICANE_ARMOR &&
@@ -5573,6 +5880,7 @@ static bool FullSetOf(const CHARACTER* c, int& levelSet, bool& addDefense)
                 c->BodyPart[BODYPART_ARMOR].Type != ITEM_VALIANT_ARMOR &&
                 c->BodyPart[BODYPART_ARMOR].Type != ITEM_DESTORY_ARMOR &&
                 c->BodyPart[BODYPART_ARMOR].Type != ITEM_PHANTOM_ARMOR)
+            // [VEYLORA-CUSTOM END]
             {
                 addDefense = false;
             }
@@ -5757,10 +6065,12 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                     Vector(Luminosity, Luminosity * 0.8f, Luminosity * 0.5f, Light);
                     AddTerrainLight(o->Position[0], o->Position[1], Light, 3, PrimaryTerrainLight);
                 }
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 else if (c->Weapon[j].Type == MODEL_DIVINE_SWORD_OF_ARCHANGEL ||
                          c->Weapon[j].Type == MODEL_DIVINE_CB_OF_ARCHANGEL ||
                          c->Weapon[j].Type == MODEL_DIVINE_STAFF_OF_ARCHANGEL ||
                          c->Weapon[j].Type == MODEL_DIVINE_SCEPTER_OF_ARCHANGEL)
+                // [VEYLORA-CUSTOM END]
                 {
                     Vector(Luminosity * 0.8f, Luminosity * 0.5f, Luminosity * 0.3f, Light);
                     AddTerrainLight(o->Position[0], o->Position[1], Light, 2, PrimaryTerrainLight);
@@ -5774,8 +6084,10 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                 Vector(o->Position[0] + (float)(Random::Rand() % 100 - 50),
                        o->Position[1] + (float)(Random::Rand() % 100 - 50),
                        o->Position[2] + (float)(Random::Rand() % 180), Position);
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 // CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light);
                 // CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light,1);
+                // [VEYLORA-CUSTOM END]
             }
             if (c->FreezeType == BITMAP_BURN)
             {
@@ -5788,8 +6100,10 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                         // CreateParticle(BITMAP_FIRE+1,p,o->Angle,o->Light,Random::Rand()%4);
                     }
                     int d = (int)(4.f / c->Freeze);
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     if (d < 1)
                         d = 1;
+                    // [VEYLORA-CUSTOM END]
                     i += d;
                 }
             }
@@ -5805,9 +6119,11 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         switch (o->Type)
         {
         case MODEL_PLAYER:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (SceneFlag == MAIN_SCENE &&
                 (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
                 (int)WorldTime % 10000 < 1000 && rand_fps_check(1))
+            // [VEYLORA-CUSTOM END]
             {
                 Vector(0.f, 20.f, -10.f, p);
                 b->TransformPosition(o->BoneTransform[b->BoneHead], p, Position, true);
@@ -5828,8 +6144,10 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                     CreateParticle(BITMAP_RAIN_CIRCLE + 1, Position, o->Angle, Light);
                 }
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN ||
                 o->CurrentAction == PLAYER_SKILL_HELL_START && rand_fps_check(1))
+            // [VEYLORA-CUSTOM END]
             {
                 if (o->BoneTransform != NULL)
                 {
@@ -5843,8 +6161,10 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
 
                             for (int j = 0; j < o->m_bySkillCount + 1; ++j)
                             {
+                                // [VEYLORA-CUSTOM START: Veylora modification]
                                 CreateParticle(BITMAP_LIGHT, Position, o->Angle, Light, 6,
                                                1.3f + (o->m_bySkillCount * 0.08f));
+                                // [VEYLORA-CUSTOM END]
                             }
                         }
                     }
@@ -5941,18 +6261,22 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         case MODEL_MUTANT:
             MoveEye(o, b, 8, 9);
             MonsterMoveSandSmoke(o);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // MonsterDieSandSmoke(o);
             break;
         case MODEL_BEAM_KNIGHT: //
+            // [VEYLORA-CUSTOM END]
             MoveEye(o, b, 8, 9);
             if (c->MonsterIndex == MONSTER_DEATH_BEAM_KNIGHT)
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 wchar_t body[2] = {30, 0};
                 char head = 1;
                 vec3_t vec[35];
                 vec3_t angle;
                 vec3_t dist;
                 vec3_t p;
+                // [VEYLORA-CUSTOM END]
 
                 Vector(0.f, 0.f, 0.f, angle);
                 Vector(0.f, 0.f, 0.f, p);
@@ -6030,7 +6354,9 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
             else
             {
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t pos, angle;
+                // [VEYLORA-CUSTOM END]
                 Vector(0.f, 0.f, 0.f, angle);
 
                 Luminosity = (float)sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
@@ -6060,9 +6386,11 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         case MODEL_BLOODY_WOLF:
             MoveEye(o, b, 11, 12);
             MonsterMoveSandSmoke(o);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // MonsterDieSandSmoke(o);
             break;
         case MODEL_TANTALLOS: //
+            // [VEYLORA-CUSTOM END]
             MoveEye(o, b, 24, 25);
             if (o->SubType == 1)
             {
@@ -6294,6 +6622,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
             break;
         case MODEL_BULL_FIGHTER:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (o->CurrentAction == MONSTER01_STOP1 && (o->AnimationFrame >= 15.f && o->AnimationFrame <= 20.f))
                 Smoke = true;
             if (o->CurrentAction == MONSTER01_STOP2 && (o->AnimationFrame >= 20.f && o->AnimationFrame <= 25.f))
@@ -6301,6 +6630,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             if (o->CurrentAction == MONSTER01_WALK && ((o->AnimationFrame >= 2.f && o->AnimationFrame <= 3.f) ||
                                                        (o->AnimationFrame >= 5.f && o->AnimationFrame <= 6.f)))
                 Smoke = true;
+            // [VEYLORA-CUSTOM END]
             if (Smoke)
             {
                 if (rand_fps_check(2))
@@ -6313,6 +6643,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             break;
         default:
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (MoveHellasMonsterVisual(o, b))
                 break;
             if (battleCastle::MoveBattleCastleMonsterVisual(o, b))
@@ -6353,17 +6684,20 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                 break;
             if (TheMapProcess().MoveMonsterVisual(o, b) == true)
                 break;
+            // [VEYLORA-CUSTOM END]
         }
         break;
         }
 
         if (o->Type == MODEL_PLAYER && c == Hero)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((o->CurrentAction >= PLAYER_WALK_MALE && o->CurrentAction <= PLAYER_RUN_RIDE_WEAPON) ||
                 (o->CurrentAction == PLAYER_WALK_TWO_HAND_SWORD_TWO ||
                  o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO) ||
                 (o->CurrentAction == PLAYER_RUN_RIDE_HORSE) ||
                 (o->CurrentAction == PLAYER_RAGE_UNI_RUN || o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT))
+            // [VEYLORA-CUSTOM END]
             {
                 Vector(0.f, 0.f, 0.f, p);
                 if (o->AnimationFrame >= 1.5f && !c->Foot[0])
@@ -6379,6 +6713,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if ((o->CurrentAction == PLAYER_RUN_RIDE || o->CurrentAction == PLAYER_RAGE_UNI_RUN ||
              o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT || o->CurrentAction == PLAYER_RUN_RIDE_WEAPON ||
              o->CurrentAction == PLAYER_RUN_SWIM || o->CurrentAction == PLAYER_WALK_SWIM ||
@@ -6390,6 +6725,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             VectorCopy(o->Position, Position);
 
             float Matrix[3][4];
+        // [VEYLORA-CUSTOM END]
 
             Vector(0.f, -40.f, 0.f, p);
 
@@ -6443,6 +6779,7 @@ float CharacterMoveSpeed(CHARACTER* c)
             c->Run = 40;
             Speed = 17;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
                    c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
                  (c->Wing.Type != -1 ||
@@ -6450,6 +6787,7 @@ float CharacterMoveSpeed(CHARACTER* c)
                  !c->SafeZone && !isholyitem)
         {
             if (c->Wing.Type == MODEL_WINGS_OF_DRAGON || c->Wing.Type == MODEL_WING_OF_STORM)
+        // [VEYLORA-CUSTOM END]
             {
                 c->Run = 40;
                 Speed = 16;
@@ -6474,7 +6812,9 @@ float CharacterMoveSpeed(CHARACTER* c)
         c->Run = 40;
         Speed = 15;
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // GUILD_WAR_EVENT
+// [VEYLORA-CUSTOM END]
 
     if (g_isCharacterBuff((&c->Object), eDeBuff_Freeze))
     {
@@ -6562,8 +6902,10 @@ bool StartObservedWalk(CHARACTER* c)
 
 void MoveMonsterClient(CHARACTER* c, OBJECT* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c == Hero)
         return;
+    // [VEYLORA-CUSTOM END]
 
     if (c->Dead == 0)
     {
@@ -6574,18 +6916,22 @@ void MoveMonsterClient(CHARACTER* c, OBJECT* o)
 
         if (!c->Movement)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (c->Appear == 0 && o->Type != MODEL_GHOST &&
                 ((c->PositionX) != c->TargetX || (c->PositionY) != c->TargetY))
+            // [VEYLORA-CUSTOM END]
             {
                 StartObservedWalk(c);
             }
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (o->Type == MODEL_DARK_SKULL_SOLDIER_5 &&
                 (o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2 ||
                  o->CurrentAction == MONSTER01_ATTACK3 || o->CurrentAction == MONSTER01_ATTACK4 ||
                  o->CurrentAction == MONSTER01_ATTACK5))
+            // [VEYLORA-CUSTOM END]
             {
                 c->Movement = true;
                 SetAction(o, o->CurrentAction);
@@ -6640,8 +6986,10 @@ void MoveCharactersClient()
 {
     for (int i = 0; i < TERRAIN_SIZE * TERRAIN_SIZE; i++)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if ((TerrainWall[i] & TW_CHARACTER) == TW_CHARACTER)
             TerrainWall[i] -= TW_CHARACTER;
+        // [VEYLORA-CUSTOM END]
     }
 
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -6692,8 +7040,10 @@ void UpdateCharactersAnimationParallel(std::span<CHARACTER> characters)
     g_LastActiveCharacterCount = activeChars.size();
     g_LastAnimationWasParallel = false;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (activeChars.empty())
         return;
+    // [VEYLORA-CUSTOM END]
 
     extern bool g_bDisableAnimationTaskPool;
     constexpr size_t PARALLEL_ANIMATION_THRESHOLD = 20;
@@ -6714,8 +7064,10 @@ void UpdateCharactersAnimationParallel(std::span<CHARACTER> characters)
 void AnimateCharacterBones(OBJECT* o)
 {
     BMD* model = &Models[o->Type];
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (model->NumBones <= 0)
         return;
+    // [VEYLORA-CUSTOM END]
 
     // Model space: the model's BodyOrigin and BodyScale belong to whichever object set them last.
     if (!Engine::Object::Pose::IsCurrent(o, model, false))
@@ -6729,8 +7081,10 @@ bool IsClientCharacterObject(const OBJECT* o)
 {
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (&CharactersClient[i].Object == o)
             return true;
+        // [VEYLORA-CUSTOM END]
     }
     return false;
 }
@@ -6766,10 +7120,12 @@ void RecordPrepassBones(const float (*prepass)[3][4], const float (*rendered)[3]
             for (int c = 0; c < 4; ++c)
                 delta = std::max(delta, std::abs(prepass[bone][r][c] - rendered[bone][r][c]));
     ++g_PrepassBoneCheck.checked;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (player)
         ++g_PrepassBoneCheck.players;
     if (delta > 0.01f)
         ++g_PrepassBoneCheck.mismatched;
+    // [VEYLORA-CUSTOM END]
     g_PrepassBoneCheck.maxDelta = std::max(g_PrepassBoneCheck.maxDelta, delta);
 }
 #endif
@@ -6780,7 +7136,9 @@ void WaitCharactersAnimation()
     AnimationTaskPool::Instance().Wait();
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 extern thread_local float ParentMatrix[3][4];
+// [VEYLORA-CUSTOM END]
 
 void RenderGuild(const OBJECT* o, int Type, vec3_t vPos)
 {
@@ -6799,11 +7157,15 @@ void RenderGuild(const OBJECT* o, int Type, vec3_t vPos)
     Matrix[1][3] = -5.f;
     if (Type == MODEL_THUNDER_HAWK_ARMOR && Type != -1)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Matrix[2][3] = -18.f; //-5
+        // [VEYLORA-CUSTOM END]
     }
     else
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Matrix[2][3] = -10.f; //-5
+        // [VEYLORA-CUSTOM END]
     }
 
     if (vPos != NULL)
@@ -6903,9 +7265,11 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             Matrix[2][3] = 0.f;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if ((Type >= MODEL_CROSSBOW && Type < MODEL_ARROWS) ||
                  (Type >= MODEL_SAINT_CROSSBOW && Type < MODEL_CELESTIAL_BOW) ||
                  (Type >= MODEL_DIVINE_CB_OF_ARCHANGEL && Type < MODEL_ARROW_VIPER_BOW))
+        // [VEYLORA-CUSTOM END]
         {
             Vector(0.f, 20.f, 180.f, Angle);
             AngleMatrix(Angle, Matrix);
@@ -6913,11 +7277,13 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             Matrix[1][3] = 8.f;
             Matrix[2][3] = 40.f;
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (Type == MODEL_15GRADE_ARMOR_OBJ_ARMLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_ARMRIGHT ||
                  Type == MODEL_15GRADE_ARMOR_OBJ_BODYLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BODYRIGHT ||
                  Type == MODEL_15GRADE_ARMOR_OBJ_BOOTLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BOOTRIGHT ||
                  Type == MODEL_15GRADE_ARMOR_OBJ_HEAD || Type == MODEL_15GRADE_ARMOR_OBJ_PANTLEFT ||
                  Type == MODEL_15GRADE_ARMOR_OBJ_PANTRIGHT)
+        // [VEYLORA-CUSTOM END]
         {
             switch (Type)
             {
@@ -6928,8 +7294,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 30.f;
                 Matrix[1][3] = 0.f;
                 Matrix[2][3] = 20.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_ARMRIGHT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6937,8 +7305,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 30.f;
                 Matrix[1][3] = 0.f;
                 Matrix[2][3] = -20.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_BODYLEFT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6946,8 +7316,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 5.f;
                 Matrix[1][3] = -20.f;
                 Matrix[2][3] = 0.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_BODYRIGHT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6955,8 +7327,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 5.f;
                 Matrix[1][3] = -20.f;
                 Matrix[2][3] = 0.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_BOOTLEFT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6964,8 +7338,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 20.f;
                 Matrix[1][3] = 15.f;
                 Matrix[2][3] = -10.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_BOOTRIGHT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6973,6 +7349,7 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 20.f;
                 Matrix[1][3] = 15.f;
                 Matrix[2][3] = 10.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
             case MODEL_15GRADE_ARMOR_OBJ_HEAD:
@@ -6984,6 +7361,7 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[2][3] = 0.f;
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_PANTLEFT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6991,8 +7369,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 25.f;
                 Matrix[1][3] = 5.f;
                 Matrix[2][3] = -5.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             case MODEL_15GRADE_ARMOR_OBJ_PANTRIGHT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -7000,8 +7380,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 25.f;
                 Matrix[1][3] = 5.f;
                 Matrix[2][3] = 5.f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             }
             break;
+            // [VEYLORA-CUSTOM END]
             }
         }
         else
@@ -7025,6 +7407,7 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[1][3] = 20.f;
                 Matrix[2][3] = 0.f;
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             else if (Type == MODEL_STINGER_BOW)
             {
                 Vector(-60.f, 0.f, -80.f, Angle);
@@ -7084,9 +7467,11 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                     Matrix[0][3] = -15.f;
                     Matrix[1][3] = 0.f;
                     Matrix[2][3] = -25.f;
+            // [VEYLORA-CUSTOM END]
                 }
                 else
                 {
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     Matrix[0][3] = -10.f;
                     Matrix[1][3] = 0.f;
                     Matrix[2][3] = 0.f;
@@ -7098,6 +7483,7 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[1][3] = 5.f;
                 Matrix[2][3] = 40.f;
             }
+                    // [VEYLORA-CUSTOM END]
         }
 
         if (g_CMonkSystem.IsRagefighterCommonWeapon(c->Class, Type))
@@ -7107,8 +7493,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             placement.scale = 0.9f;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (bRightHandItem == false && !(Type >= MODEL_SHIELD && Type < MODEL_SHIELD + MAX_ITEM_INDEX) &&
             Type != MODEL_ARROW_VIPER_BOW)
+        // [VEYLORA-CUSTOM END]
         {
             vec3_t vNewAngle;
             float mNewRot[3][4];
@@ -7428,11 +7816,13 @@ vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const P
     else
         b->Transform(bones, Temp, Temp, &OBB, Translate);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Type != MODEL_CAPE_OF_LORD       // Cape of Lord
         && Type != MODEL_CAPE_OF_FIGHTER // Cape of Fighter
         && Type != MODEL_WING + 130      // Small Cape of Lord
         && Type != MODEL_WING + 135      // Small Cape of Fighter
     )
+    // [VEYLORA-CUSTOM END]
     {
         std::optional<Render::Drawing::ScopedNoSunCasters> noSunShadow;
         if (IsWingShadowDisabledDebug() && LinkedPartShadowOf(Type, *o) != LinkedPartShadow::None)
@@ -7766,20 +8156,26 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(1.0f, 0.1f, 0.0f, Light);
         Vector(0.f, 0.f, 0.f, p);
         b->TransformPosition(bones[1], p, Position, true);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         CreateSprite(BITMAP_LIGHT, Position, 1.0f, Light, o); // flare01.jpg
+        // [VEYLORA-CUSTOM END]
 
         fScale = (float)(Random::Rand() % 30) / 60.0f + 0.2f;
         fLight = (float)sinf((WorldTime) * 0.7f) * 0.2f + 0.3f;
         fRotation = (WorldTime * 0.0006f) * 360.0f;
         Vector(0.1f + fLight, 0.2f, 0.0f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         CreateSprite(BITMAP_LIGHT + 3, Position, fScale, Light, o, fRotation); // impact01.jpg
+        // [VEYLORA-CUSTOM END]
 
         Vector(1.0f - fLight, 0.0f, 0.0f, Light);
         if (fPosition >= 20.0f)
         {
             iRandom = Random::Rand() % 5 + 2; // 2 ~ 6
             fPosition = 0.0f;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // Vector(1.0f, 0.0f, 0.0f, Light);
+            // [VEYLORA-CUSTOM END]
         }
         else
             fPosition += 1.5f;
@@ -7799,8 +8195,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_LIGHT, Position, 1.1f, Light, o);
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN &&
             rand_fps_check(2))
+        // [VEYLORA-CUSTOM END]
         {
             if (!g_Direction.m_CKanturu.IsMayaScene())
             {
@@ -7811,7 +8209,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 Position[1] += Random::Rand() % 30 - 15.f;
                 Position[2] += 20.f;
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle;
+                // [VEYLORA-CUSTOM END]
                 for (int i = 0; i < 4; i++)
                 {
                     Vector((float)(Random::Rand() % 60 + 60 + 90), 0.f, o->Angle[2],
@@ -8011,8 +8411,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_LIGHT, Position, 2.f, Light, o);
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (((o->CurrentAction < PLAYER_WALK_MALE || o->CurrentAction > PLAYER_RUN_RIDE_WEAPON) &&
              (o->CurrentAction < PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction > PLAYER_ATTACK_SKILL_SWORD5)))
+        // [VEYLORA-CUSTOM END]
         {
             vec3_t pos, delta, angle;
 
@@ -8105,7 +8507,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             Vector(Luminosity * 0.6f, Luminosity * 0.8f, Luminosity * 1.f, Light);
             Vector(-10.f, 0.f, 0.f, p);
             b->TransformPosition(bones[i + 1], p, Position, true);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             CreateSprite(BITMAP_LIGHT, Position, /*Luminosity**/ 1.f, Light, o);
+            // [VEYLORA-CUSTOM END]
 
             if (i == 3)
             {
@@ -8166,8 +8570,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     break;
     case MODEL_KNIGHT_BLADE:
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         for (int i = 0; i < 2; i++)
         {
+        // [VEYLORA-CUSTOM END]
             Vector(0.f, 0.f, 0.f, p);
             b->TransformPosition(bones[i + 1], p, Position, true);
             Luminosity = (float)sinf((WorldTime) * 0.002f) * 0.35f + 0.65f;
@@ -8204,8 +8610,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     break;
     case MODEL_DARK_REIGN_BLADE:
     case MODEL_RUNE_BLADE:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN &&
             rand_fps_check(2))
+        // [VEYLORA-CUSTOM END]
         {
             if (!g_Direction.m_CKanturu.IsMayaScene())
             {
@@ -8216,7 +8624,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 Position[1] += Random::Rand() % 30 - 15.f;
                 Position[2] += 20.f;
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle;
+                // [VEYLORA-CUSTOM END]
                 for (int i = 0; i < 4; i++)
                 {
                     Vector((float)(Random::Rand() % 60 + 60 + 90), 0.f, o->Angle[2],
@@ -8240,11 +8650,14 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     case MODEL_FLAMBERGE:
     {
         Vector(0.8f, 0.6f, 0.2f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 11); // Gold01
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_LIGHT, Position, 0.6f, Light, o);
         CreateSprite(BITMAP_LIGHT, Position, 0.6f, Light, o);
 
         Vector(0.3f, 0.8f, 0.7f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 12); // b01
         CreateSprite(BITMAP_LIGHT, Position, 0.5f, Light, o);
         b->TransformByObjectBone(Position, Object, 13); // n02
@@ -8253,9 +8666,11 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         b->TransformByObjectBone(Position, Object, 12); // n04
         CreateSprite(BITMAP_LIGHT, Position, 0.3f, Light, o);
         b->TransformByObjectBone(Position, Object, 13); // b03
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_LIGHT, Position, 0.3f, Light, o);
 
         Vector(0.9f, 0.1f, 0.1f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.8f, Light, o);
         b->TransformByObjectBone(Position, Object, 2); // Zx02
@@ -8272,10 +8687,12 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
     }
     break;
+        // [VEYLORA-CUSTOM END]
     case MODEL_SWORD_BREAKER:
     {
         Vector(0.1f, 0.9f, 0.1f, Light);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.6f, Light, o);
         b->TransformByObjectBone(Position, Object, 2); // Zx02
@@ -8289,6 +8706,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         b->TransformByObjectBone(Position, Object, 6); // Zx06
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, Light, o);
         b->TransformByObjectBone(Position, Object, 7); // Zx07
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, Light, o);
 
         for (int i = 1; i <= 7; i++)
@@ -8302,8 +8720,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             b->TransformByObjectBone(Position, Object, i);
             CreateParticle(BITMAP_WATERFALL_4, Position, Object->Angle, Light, 12, 0.5f, Object);
         }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_IMPERIAL_SWORD:
     {
         float fRendomScale = (float)((Random::Rand() % 15) / 30.0f) + 0.5f;
@@ -8320,7 +8740,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         if (rand_fps_check(1))
         {
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 17, o, 25.f);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 25.f);
+            // [VEYLORA-CUSTOM END]
         }
 
         b->TransformPosition(bones[9], Position, p, true); // Zx02
@@ -8347,8 +8769,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_LIGHTMARKS, p, 0.2f, Light, o);
         b->TransformPosition(bones[7], Position, p, true); // Zx06
         CreateSprite(BITMAP_LIGHTMARKS, p, 0.1f, Light, o);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_FROST_MACE:
     {
         vec3_t vDPos;
@@ -8436,8 +8860,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         // Zx17
         b->TransformByObjectBone(Position, Object, 23);
         CreateSprite(BITMAP_LIGHT, Position, 0.4f, Light, o);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_ABSOLUTE_SCEPTER:
     {
         float fRandomScale;
@@ -8448,8 +8874,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
 
         Vector(0.6f, 0.5f, 0.8f, vLight1);
         Vector(0.8f, 0.8f, 0.8f, vLight2);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(vPosZx01, Object, 3); // Zx01
         b->TransformByObjectBone(vPosZx02, Object, 4); // Zx02
+        // [VEYLORA-CUSTOM END]
 
         if (((int)WorldTime / 100) % 10 == 0)
         {
@@ -8463,8 +8891,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         }
         // Object->m_iAnimation Random Texture
         int iRandomTexure1, iRandomTexure2;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         iRandomTexure1 = (Object->m_iAnimation / 10) % 3; // 3개
         iRandomTexure2 = (Object->m_iAnimation) % 3;      // 3개
+        // [VEYLORA-CUSTOM END]
 
         // Zx01
         fRandomScale = (float)(Random::Rand() % 10) / 10.0f + 1.0f; //(1.0~2.0)
@@ -8481,8 +8911,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         VectorAdd(vPosZx02, Object->EyeRight2, vPosZx02);
         CreateSprite(BITMAP_LIGHTNING_MEGA1 + iRandomTexure1, vPosZx02, (((Random::Rand() % 11) - 20) / 50.f) + 0.8f,
                      vLight2, o, Random::Rand() % 380);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_STINGER_BOW:
     {
         vec3_t vZX03, vZx04;
@@ -8496,7 +8928,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             {
                 continue;
             }
+            // [VEYLORA-CUSTOM START: Veylora modification]
             b->TransformByObjectBone(Position, Object, i); //
+            // [VEYLORA-CUSTOM END]
             CreateSprite(BITMAP_LIGHT, Position, 0.8f, Light, Object);
         }
 
@@ -8510,8 +8944,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 CreateEffect(MODEL_FEATHER, vZx04, o->Angle, Light, 1, NULL, -1, 0, 0, 0, 0.6f);
             }
         }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_DEADLY_STAFF:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8548,8 +8984,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         {
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 47, o, 25.f);
         }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_IMPERIAL_STAFF:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8575,19 +9013,25 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         {
             CreateParticle(BITMAP_SPARK + 1, p, o->Angle, Light, 11, 2.0f);
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 17, o, 30.f);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // vec3_t vColor;
             // Vector(0.f, 0.f, 0.9f, vColor);
             // CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 30.f);
+            // [VEYLORA-CUSTOM END]
         }
 
         // 잔상
+        // [VEYLORA-CUSTOM START: Veylora modification]
 
+        // [VEYLORA-CUSTOM END]
         VectorCopy(p, o->EyeLeft);
 
         Vector(0.7f, 0.7f, 0.7f, Light);
         CreateSprite(BITMAP_SHINY + 2, p, 2.f, Light, o);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_STAFF + 32:
     {
         float fRandomScale;
@@ -8595,7 +9039,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.9f, 0.7f, 0.4f, vLight1);
         Vector(0.9f, 0.1f, 0.3f, vLight2);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 1); // Zx01
+        // [VEYLORA-CUSTOM END]
         Vector(1.0f, 0.1f, 0.2f, Light);
         CreateSprite(BITMAP_SHINY + 6, Position, 0.7f, Light, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.6f, Light, o);
@@ -8624,19 +9070,24 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         fRandomScale = (float)(Random::Rand() % 5) / 25.0f + 0.3f; // (0.3~0.4)
         CreateSprite(BITMAP_LIGHTMARKS, Position, fRandomScale, Light, o);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 2); // Zx02
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_SHINY + 6, Position, 0.3f, vLight1, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.4f, vLight2, o);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 3); // Zx03
         CreateSprite(BITMAP_SHINY + 6, Position, 0.2f, vLight1, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, vLight2, o);
     }
     break;
+        // [VEYLORA-CUSTOM END]
     case MODEL_CRIMSONGLORY:
     {
         vec3_t vDLight;
         Vector(0.8f, 0.6f, 0.2f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 4); // Zx03
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
         b->TransformByObjectBone(Position, Object, 5); // Zx04
@@ -8650,10 +9101,12 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         b->TransformByObjectBone(Position, Object, 9); // Zx08
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
         b->TransformByObjectBone(Position, Object, 10); // Zx09
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
 
         float fLumi = absf((sinf(WorldTime * 0.0005f)));
         Vector(fLumi * 1.f, fLumi * 1.f, fLumi * 1.f, vDLight);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_FLARE_RED, Position, 0.5f, vDLight, o);
         b->TransformByObjectBone(Position, Object, 2); // Zx02
@@ -8662,10 +9115,13 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_FLARE_RED, Position, 0.3f, vDLight, o);
     }
     break;
+        // [VEYLORA-CUSTOM END]
     case MODEL_SALAMANDER_SHIELD:
     {
         Vector(0.9f, 0.f, 0.2f, Light);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         b->TransformByObjectBone(Position, Object, 1); // Zx01
+        // [VEYLORA-CUSTOM END]
         CreateSprite(BITMAP_LIGHT, Position, 2.0f, Light, o);
 
         if (rand_fps_check(1))
@@ -8684,8 +9140,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 break;
             }
         }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_GUARDIAN_SHILED:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8709,8 +9167,10 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_LIGHT, p, 1.5f, Light, o);
         b->TransformPosition(bones[9], Position, p, true); // Object03
         CreateSprite(BITMAP_LIGHT, p, 1.5f, Light, o);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     }
     break;
+    // [VEYLORA-CUSTOM END]
     case MODEL_CROSS_SHIELD:
     {
         vec3_t vPos, vLight;
@@ -8760,7 +9220,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.8f, 0.8f, 0.2f, vLight);
         CreateSprite(BITMAP_SHINY + 1, vPos, 1.0f, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // 작은 구슬
+        // [VEYLORA-CUSTOM END]
         for (int i = 1; i < 8; i++)
         {
             b->TransformByObjectBone(vPos, Object, i);
@@ -8776,7 +9238,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     {
         vec3_t vPos, vLight;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx01
+        // [VEYLORA-CUSTOM END]
         b->TransformByObjectBone(vPos, Object, 1);
         Vector(0.4f, 0.2f, 1.0f, vLight);
         CreateSprite(BITMAP_SHINY + 6, vPos, 1.4f, vLight, Object);
@@ -8800,12 +9264,16 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.1f + 0.7f * theta, 0.1f * theta, 0.1f + 0.3f * theta, vLight);
         CreateSprite(BITMAP_MAGIC, vPos, fSize, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx02
+        // [VEYLORA-CUSTOM END]
         Vector(0.9f, 0.0f, 0.1f, vLight);
         b->TransformByObjectBone(vPos, Object, 2);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx03
+        // [VEYLORA-CUSTOM END]
         Vector(0.9f, 0.4f, 0.7f, vLight);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.6f, vLight, Object);
@@ -8815,7 +9283,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     {
         vec3_t vPos, vLight;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx01, zx02
+        // [VEYLORA-CUSTOM END]
         Vector(0.9f, 0.2f, 0.7f, vLight);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
@@ -8824,7 +9294,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.3f, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // bone02
+        // [VEYLORA-CUSTOM END]
         Vector(0.2f, 0.9f, 0.1f, vLight);
         b->TransformByObjectBone(vPos, Object, 5);
         CreateSprite(BITMAP_LIGHT, vPos, 1.5f, vLight, Object);
@@ -8835,7 +9307,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         vec3_t vPos, vLight;
         float fSize = 0.0f;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // rx01
+        // [VEYLORA-CUSTOM END]
         b->TransformByObjectBone(vPos, Object, 5);
         Vector(0.5f, 0.8f, 0.9f, vLight);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
@@ -8846,19 +9320,25 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         if (int(WorldTime) % 14 == 0)
             CreateParticle(BITMAP_SHINY + 6, vPos, o->Angle, vLight, 1);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // rx02
+        // [VEYLORA-CUSTOM END]
         Vector(0.5f, 0.6f, 0.9f, vLight);
         b->TransformByObjectBone(vPos, Object, 6);
         CreateSprite(BITMAP_SHINY + 1, vPos, 1.1f, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx 01, 02
+        // [VEYLORA-CUSTOM END]
         Vector(0.8f, 0.5f, 0.2f, vLight);
         b->TransformByObjectBone(vPos, Object, 2);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx03
+        // [VEYLORA-CUSTOM END]
         Vector(1.0f, 1.0f, 1.0f, vLight);
         b->TransformByObjectBone(vPos, Object, 4);
         fSize = 0.5f * absf((sinf(WorldTime * 0.0015f)));
@@ -8870,9 +9350,11 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         vec3_t vPos, vLight;
         float quarterAngle, theta, fSize;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // zx02, 03
         Vector(0.2f, 0.8f, 0.5f, vLight);
         int iBoneNum[2] = {7, 11};
+        // [VEYLORA-CUSTOM END]
 
         for (int i = 0; i < 2; i++)
         {
@@ -8894,7 +9376,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_SHOCK_WAVE, vPos, fSize, vLight, Object);
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // model_bow action, frame
+        // [VEYLORA-CUSTOM END]
         if (Engine::Object::IsAttackAction(o->CurrentAction))
         {
             Vector(0.2f, 0.8f, 0.5f, vLight);
@@ -8947,11 +9431,15 @@ void SpawnEyeLights(OBJECT* o, int Left, int Right, float fSize = 1.0f)
     Vector(Luminosity, Luminosity, Luminosity, Light);
     Vector(5.f, 0.f, 0.f, p);
     b->TransformPosition(o->BoneTransform[Left], p, Position, true);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     // CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
+    // [VEYLORA-CUSTOM END]
     CreateSprite(BITMAP_SHINY + 3, Position, fSize, Light, NULL);
     Vector(-5.f, 0.f, 0.f, p);
     b->TransformPosition(o->BoneTransform[Right], p, Position, true);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     // CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
+    // [VEYLORA-CUSTOM END]
     CreateSprite(BITMAP_SHINY + 3, Position, fSize, Light, NULL);
     VectorCopy(Position, o->EyeLeft);
 }
@@ -9897,6 +10385,8 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
     {
         return;
     }
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
 
     BMD* b = &Models[o->Type];
     if (Models[o->Type].NumActions == 0)
@@ -10454,6 +10944,8 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
         }
     }
 
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     if (DrawsNextGradeObjects(c))
         NextGradeObjectRender(c);
 
@@ -11226,8 +11718,10 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
             c->ExtendStateTime += REFERENCE_FRAME_STEP;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (fullset && g_pOption->GetRenderLevel() >= 2 &&
             !(EquipmentLevelSet == 15 && GameConfig::GetInstance().GetHidePlus15Effect()))
+        // [VEYLORA-CUSTOM END]
         {
             PartObjectColor(c->BodyPart[5].Type, o->Alpha, 0.5f, Light);
 
@@ -11323,8 +11817,10 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                         b->TransformPosition(o->BoneTransform[0], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     else if (EquipmentLevelSet == 15 && rand_fps_check(1) &&
                              !GameConfig::GetInstance().GetHidePlus15Effect())
+                    // [VEYLORA-CUSTOM END]
                     {
                         Vector(0.0f, -20.0f, 50.0f, p);
                         b->TransformPosition(o->BoneTransform[0], p, Position, true);
@@ -11404,7 +11900,9 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                             CreateJoint(BITMAP_FLARE + 1, o->Position, o->Position, o->Angle, 7, o, 20, 40, 1);
                         }
                     }
+                    // [VEYLORA-CUSTOM START: Veylora modification]
                     else if (EquipmentLevelSet == 15 && !GameConfig::GetInstance().GetHidePlus15Effect())
+                    // [VEYLORA-CUSTOM END]
                     {
                         if (Random::Rand() % 6 == 0)
                         {
@@ -11421,8 +11919,10 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                     VectorCopy(Light, o->Light);
                 }
 
+                // [VEYLORA-CUSTOM START: Veylora modification]
                 if (EquipmentLevelSet == 15 && g_pOption->GetRenderLevel() >= 4 &&
                     !GameConfig::GetInstance().GetHidePlus15Effect())
+                // [VEYLORA-CUSTOM END]
                 {
                     // left
                     const bool spawnTrails = rand_fps_check(1);
@@ -12797,8 +13297,10 @@ void CreateCharacterPointer(CHARACTER* c, int Type, unsigned char PositionX, uns
     c->Level = 0;
     c->Item = -1;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     for (int i = 0; i < 32; ++i)
         c->OwnerID[i] = 0;
+    // [VEYLORA-CUSTOM END]
 
     o->BlendMesh = -1;
     o->BlendMeshLight = 1.f;
@@ -12892,10 +13394,12 @@ void SetCharacterScale(CHARACTER* c)
     if (c->Change)
         return;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (c->BodyPart[BODYPART_HELM].Type == MODEL_HELM || c->BodyPart[BODYPART_HELM].Type == MODEL_PAD_HELM ||
         c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 63 || c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 68 ||
         c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 65 || c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 70 ||
         (c->BodyPart[BODYPART_HELM].Type >= MODEL_VINE_HELM && c->BodyPart[BODYPART_HELM].Type <= MODEL_SPIRIT_HELM))
+    // [VEYLORA-CUSTOM END]
     {
         c->BodyPart[BODYPART_HEAD].Type = static_cast<int>(MODEL_BODY_HELM) + c->SkinIndex;
     }
@@ -12908,12 +13412,14 @@ void SetCharacterScale(CHARACTER* c)
     {
         switch (gCharacterManager.GetBaseClass(c->Class))
         {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         case CLASS_RAGEFIGHTER:
             c->Object.Scale = 1.35f;
             break;
         default:
             c->Object.Scale = 1.2f;
             break;
+        // [VEYLORA-CUSTOM END]
         }
     }
     else
@@ -12922,6 +13428,7 @@ void SetCharacterScale(CHARACTER* c)
         {
             switch (gCharacterManager.GetBaseClass(c->Class))
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case CLASS_WIZARD:
                 c->Object.Scale = 0.9f;
                 break;
@@ -12943,6 +13450,7 @@ void SetCharacterScale(CHARACTER* c)
             case CLASS_RAGEFIGHTER:
                 c->Object.Scale = 1.03f;
                 break;
+            // [VEYLORA-CUSTOM END]
             // The other values, listed without a default: a value added later fails the build here.
             case CLASS_SOULMASTER:
             case CLASS_BLADEKNIGHT:
@@ -12963,6 +13471,7 @@ void SetCharacterScale(CHARACTER* c)
         {
             switch (gCharacterManager.GetBaseClass(c->Class))
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case CLASS_WIZARD:
                 c->Object.Scale = 0.93f;
                 break;
@@ -12984,6 +13493,7 @@ void SetCharacterScale(CHARACTER* c)
             case CLASS_RAGEFIGHTER:
                 c->Object.Scale = 1.03f;
                 break;
+            // [VEYLORA-CUSTOM END]
             // The other values, listed without a default: a value added later fails the build here.
             case CLASS_SOULMASTER:
             case CLASS_BLADEKNIGHT:
@@ -13267,6 +13777,8 @@ CHARACTER* FindCharacterByID(wchar_t* szName)
     return NULL;
 }
 
+// [VEYLORA-CUSTOM START: Removed stock block]
+// [VEYLORA-CUSTOM END]
 CHARACTER* FindCharacterByKey(int Key)
 {
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -13284,6 +13796,7 @@ int LevelConvert(BYTE Level)
 {
     switch (Level)
     {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     case 0:
         return 0;
         break;
@@ -13308,6 +13821,7 @@ int LevelConvert(BYTE Level)
     case 7:
         return 15;
         break;
+    // [VEYLORA-CUSTOM END]
     }
     return 0;
 }
@@ -13482,6 +13996,7 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             short _type = 0;
             switch (_temp)
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case MONSTER_STONE_GOLEM:
                 _type = 64;
                 break;
@@ -13500,6 +14015,7 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             case MONSTER_CHIEF_SKELETON_WARRIOR_3:
                 _type = 123;
                 break;
+            // [VEYLORA-CUSTOM END]
             }
 
             c->Helper.Type = Data::Items::ToModelSlot(ITEM_HELPER + _type);
@@ -13513,6 +14029,7 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             BOOL bCreateHelper = TRUE;
             switch (Type)
             {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             case 0:
                 HelperType = MODEL_HELPER;
                 break;
@@ -13525,6 +14042,7 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             default:
                 bCreateHelper = FALSE;
                 break;
+            // [VEYLORA-CUSTOM END]
             }
             if (bCreateHelper == TRUE)
             {
@@ -13624,6 +14142,8 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
         c->BodyPart[BODYPART_HELM].Level = LevelConvert((ItemLevels >> 6) & 7);
         c->BodyPart[BODYPART_HELM].ExcellentFlags = (Equipment[9] & 128) / 128;
         c->BodyPart[BODYPART_HELM].AncientDiscriminator = (Equipment[10] & 128) / 128;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     }
 
     ExtType = (Equipment[2] & 15) + ((Equipment[8] >> 6) & 1) * 16 + ((Equipment[13] >> 4) & 15) * 32;
@@ -13800,7 +14320,9 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
     {
         c->Wing.Type = -1;
         c->Wing.Level = 0;
+        // [VEYLORA-CUSTOM START: Veylora modification]
 
+        // [VEYLORA-CUSTOM END]
         if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
         {
             short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
@@ -13836,7 +14358,9 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
         {
             short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
+            // [VEYLORA-CUSTOM START: Veylora modification]
             short itemNumber = number & (MAX_ITEM_INDEX - 1);
+            // [VEYLORA-CUSTOM END]
             HelperVariant = (Equipment[offset] & 0xE) >> 1;
             BYTE group = (Equipment[offset] & 0xF0) >> 4;
             c->Helper.Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, itemNumber));
@@ -13855,6 +14379,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         switch (c->Helper.Type)
         {
         case MODEL_GUARDIAN_ANGEL:
+            // [VEYLORA-CUSTOM START: Veylora modification]
             modelType = MODEL_HELPER;
             break;
         case MODEL_HORN_OF_UNIRIA:
@@ -13863,6 +14388,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         case MODEL_HORN_OF_DINORANT:
             modelType = MODEL_PEGASUS;
             break;
+            // [VEYLORA-CUSTOM END]
         }
 
         if (pHelper == NULL)
@@ -13887,6 +14413,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         break;
     case MODEL_HORN_OF_FENRIR:
         int type = MODEL_FENRIR_RED;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         switch (HelperVariant)
         {
         case 1:
@@ -13898,6 +14425,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         case 3:
             type = MODEL_FENRIR_GOLD;
             break;
+        // [VEYLORA-CUSTOM END]
         }
         if (pHelper == NULL)
             CreateMount(type, o->Position, o);
@@ -13969,6 +14497,7 @@ CHARACTER* CreateMonster(EMonsterType Type, int PositionX, int PositionY, int Ke
 
 void RemakeMonstersWhoseFilesArrived()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     GameLogic::Monsters::Packs::Pump(
         [](const GameLogic::Monsters::Packs::Waiting& monster)
         {
@@ -13987,6 +14516,7 @@ void RemakeMonstersWhoseFilesArrived()
                               monster.key);
             }
         });
+    // [VEYLORA-CUSTOM END]
 }
 
 CHARACTER* CreateHero(int Index, CLASS_TYPE Class, int Skin, float x, float y, float Rotate)
@@ -14021,7 +14551,9 @@ CHARACTER* CreateHero(int Index, CLASS_TYPE Class, int Skin, float x, float y, f
         c->Weapon[0].Level = 13;
         c->Wing.Type = MODEL_CAPE_OF_LORD;
         c->Helper.Type = MODEL_DARK_HORSE_ITEM;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // c->Helper.Level = 13;
+        // [VEYLORA-CUSTOM END]
     }
     else
     {
@@ -14092,9 +14624,11 @@ bool AreWeaponsOnBack(const CHARACTER* c, const OBJECT* o)
     {
         bBindBack = true;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
          gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
         (o->CurrentAction == PLAYER_WALK_SWIM || o->CurrentAction == PLAYER_RUN_SWIM))
+    // [VEYLORA-CUSTOM END]
     {
         bBindBack = true;
     }

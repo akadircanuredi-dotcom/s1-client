@@ -34,14 +34,18 @@ extern "C" bool DevEditor_ShouldRenderWeatherEffects();
 float RainTarget = 0;
 float RainCurrent = 0.f;
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 static int RainSpeed = 30;
 static int RainAngle = 0;
+// [VEYLORA-CUSTOM END]
 // float, not int -- RainSpeed/RainAngle above are recomputed from WorldTime each call (no carry-
 // over needed), but RainPosition accumulates (+=) every frame; at high/uncapped FPS
 // FPS_ANIMATION_FACTOR collapses toward 0, and an int accumulator truncates a sub-1.0 per-call
 // delta straight back to the same value forever, freezing the rain/leaf scroll (same root cause
 // CCreditWin's alpha fade had -- see that fix's own comment).
+// [VEYLORA-CUSTOM START: Veylora modification]
 static float RainPosition = 0.f;
+// [VEYLORA-CUSTOM END]
 
 void CreateBonfire(vec3_t Position, vec3_t Angle)
 {
@@ -100,9 +104,11 @@ void CheckSkull(OBJECT* o)
 {
     vec3_t Position;
     VectorCopy(Hero->Object.Position, Position);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Hero->Object.CurrentAction >= PLAYER_WALK_MALE && Hero->Object.CurrentAction <= PLAYER_RUN_RIDE_WEAPON ||
         (Hero->Object.CurrentAction == PLAYER_RAGE_UNI_RUN ||
          Hero->Object.CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT))
+    // [VEYLORA-CUSTOM END]
     {
         if (o->Direction[0] < 0.1f)
         {
@@ -126,7 +132,9 @@ void CheckSkull(OBJECT* o)
 
 bool CreateDevilSquareRain(PARTICLE* o, int Index)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InDevilSquare() == false && gMapManager.WorldActive != WD_34CRYWOLF_1ST)
+    // [VEYLORA-CUSTOM END]
     {
         return false;
     }
@@ -140,16 +148,20 @@ bool CreateDevilSquareRain(PARTICLE* o, int Index)
         const float randomX = Random::RangeFloat(-800, 799);
         const float randomY = Random::RangeFloat(-500, 899);
         const float randomZ = Random::RangeFloat(300, 499);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Vector(Hero->Object.Position[0] + randomX, Hero->Object.Position[1] + randomY,
                Hero->Object.Position[2] + randomZ, o->Position);
+        // [VEYLORA-CUSTOM END]
     }
     else
     {
         const float randomX = Random::RangeFloat(-800, 799);
         const float randomY = Random::RangeFloat(1000, 1299) - RainPosition;
         const float randomZ = Random::RangeFloat(300, 499);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Vector(Hero->Object.Position[0] + randomX, Hero->Object.Position[1] + randomY,
                Hero->Object.Position[2] + randomZ, o->Position);
+        // [VEYLORA-CUSTOM END]
     }
 
     if (rand_fps_check(2))
@@ -172,8 +184,10 @@ bool CreateDevilSquareRain(PARTICLE* o, int Index)
 
 bool CreateChaosCastleRain(PARTICLE* o, int Index)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InChaosCastle() == false)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     o->Type = BITMAP_RAIN;
     o->TurningForce[0] = 1.f;
@@ -184,16 +198,20 @@ bool CreateChaosCastleRain(PARTICLE* o, int Index)
         const float randomX = Random::RangeFloat(-800, 799);
         const float randomY = Random::RangeFloat(-500, 899);
         const float randomZ = Random::RangeFloat(300, 499);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Vector(Hero->Object.Position[0] + randomX, Hero->Object.Position[1] + randomY,
                Hero->Object.Position[2] + randomZ, o->Position);
+        // [VEYLORA-CUSTOM END]
     }
     else
     {
         const float randomX = Random::RangeFloat(-800, 799);
         const float randomY = Random::RangeFloat(1000, 1299) - RainPosition;
         const float randomZ = Random::RangeFloat(300, 499);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Vector(Hero->Object.Position[0] + randomX, Hero->Object.Position[1] + randomY,
                Hero->Object.Position[2] + randomZ, o->Position);
+        // [VEYLORA-CUSTOM END]
     }
     if (rand_fps_check(2))
     {
@@ -214,14 +232,18 @@ bool CreateChaosCastleRain(PARTICLE* o, int Index)
 
 bool CreateLorenciaLeaf(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_0LORENCIA)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     o->Type = BITMAP_LEAF1;
     vec3_t Position;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Vector(Hero->Object.Position[0] + (Random::RangeFloat(-800, 799)),
            Hero->Object.Position[1] + (Random::RangeFloat(-500, 899)),
            Hero->Object.Position[2] + (Random::RangeFloat(50, 349)), Position);
+    // [VEYLORA-CUSTOM END]
     VectorCopy(Position, o->Position);
     VectorCopy(Position, o->StartPosition);
     o->Velocity[0] = -Random::RangeFloat(64, 127) * 0.1f;
@@ -251,16 +273,20 @@ bool CreateHeavenRain(PARTICLE* o, int index)
         return false;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_10HEAVEN)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     int Rainly = RainCurrent * MAX_LEAVES / 100;
     if (index < Rainly)
     {
         o->Type = BITMAP_RAIN;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         Vector(Hero->Object.Position[0] + Random::RangeFloat(-800, 799),
                Hero->Object.Position[1] + Random::RangeFloat(-500, 899),
                Hero->Object.Position[2] + Random::RangeFloat(200, 399), o->Position);
+        // [VEYLORA-CUSTOM END]
         Vector(-30.f, 0.f, 0.f, o->Angle);
         vec3_t Velocity;
         Vector(0.f, 0.f, -Random::RangeFloat(20, 43), Velocity);
@@ -273,6 +299,7 @@ bool CreateHeavenRain(PARTICLE* o, int index)
 
 bool CreateDeviasSnow(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_2DEVIAS)
         return false;
 
@@ -287,6 +314,7 @@ bool CreateDeviasSnow(PARTICLE* o)
            Hero->Object.Position[1] + Random::RangeFloat(-500, 899),
            Hero->Object.Position[2] + Random::RangeFloat(200, 399), o->Position);
     Vector(Random::RangeFloat(-36.f, -24.f), 0.f, 0.f, o->Angle);
+    // [VEYLORA-CUSTOM END]
     vec3_t Velocity;
     Vector(0.f, 0.f, -Random::RangeFloat(8, 23), Velocity);
     float Matrix[3][4];
@@ -298,19 +326,25 @@ bool CreateDeviasSnow(PARTICLE* o)
 
 bool CreateAtlanseLeaf(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_3NORIA && gMapManager.WorldActive != WD_7ATLANSE)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     o->Type = BITMAP_LEAF1;
     vec3_t Position;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Vector(Hero->Object.Position[0] + Random::RangeFloat(-800, 799),
            Hero->Object.Position[1] + Random::RangeFloat(-500, 899),
            Hero->Object.Position[2] + Random::RangeFloat(50, 349), Position);
+    // [VEYLORA-CUSTOM END]
     VectorCopy(Position, o->Position);
     VectorCopy(Position, o->StartPosition);
     o->Velocity[0] = -Random::RangeFloat(64, 127) * 0.1f;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (Position[1] < g_Camera.Position[1] + 400.f)
         o->Velocity[0] = -o->Velocity[0] + 3.2f;
+    // [VEYLORA-CUSTOM END]
     o->Velocity[1] = Random::RangeFloat(-16, 15) * 0.1f;
     o->Velocity[2] = Random::RangeFloat(-16, 15) * 0.1f;
     o->TurningForce[0] = Random::RangeFloat(-8, 7) * 0.1f;
@@ -322,8 +356,10 @@ bool CreateAtlanseLeaf(PARTICLE* o)
 
 bool MoveDevilSquareRain(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InDevilSquare() == false && gMapManager.WorldActive != WD_34CRYWOLF_1ST)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     //	if(o->Type != BITMAP_RAIN)
     if (gMapManager.WorldActive == WD_34CRYWOLF_1ST && weather != 1)
@@ -345,8 +381,10 @@ bool MoveDevilSquareRain(PARTICLE* o)
 
 bool MoveChaosCastleRain(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InChaosCastle() == false)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     VectorAddScaled(o->Position, o->Velocity, o->Position, FPS_ANIMATION_FACTOR);
     float Height = RequestTerrainHeight(o->Position[0], o->Position[1]);
@@ -364,8 +402,10 @@ bool MoveChaosCastleRain(PARTICLE* o)
 
 bool MoveHeavenRain(PARTICLE* o)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.WorldActive != WD_10HEAVEN)
         return false;
+    // [VEYLORA-CUSTOM END]
 
     if (o->Type == BITMAP_RAIN)
     {
@@ -398,8 +438,10 @@ bool MoveHeavenRain(PARTICLE* o)
         vec3_t Range;
         VectorSubtract(o->StartPosition, o->Position, Range);
         float Length = Range[0] * Range[0] + Range[1] * Range[1] + Range[2] * Range[2];
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (Length >= 200000.f)
             o->Live = false;
+        // [VEYLORA-CUSTOM END]
     }
 
     return true;
@@ -456,12 +498,14 @@ bool MoveLeaves()
     {
         if (weather == 1)
             iMaxLeaves = 60;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         else if (weather == 2)
             iMaxLeaves = 50;
     }
     else if (gMapManager.WorldActive == WD_2DEVIAS)
     {
         iMaxLeaves = MAX_LEAVES_DOUBLE;
+        // [VEYLORA-CUSTOM END]
     }
     if (RainCurrent > RainTarget)
         RainCurrent -= FPS_ANIMATION_FACTOR;
@@ -485,12 +529,15 @@ bool MoveLeaves()
         PARTICLE* o = &Leaves[i];
         if (!o->Live)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (!renderWeather)
                 continue; // Skip creating new weather particles
+            // [VEYLORA-CUSTOM END]
 
             Vector(1.f, 1.f, 1.f, o->Light);
             o->Live = true;
 
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (CreateDevilSquareRain(o, i))
                 continue;
             if (CreateChaosCastleRain(o, i))
@@ -530,9 +577,11 @@ bool MoveLeaves()
                 continue;
             if (g_UnitedMarketPlace.CreateRain(o))
                 continue;
+            // [VEYLORA-CUSTOM END]
         }
         else
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if (!renderWeather)
             {
                 o->Live = false;
@@ -547,6 +596,7 @@ bool MoveLeaves()
                 continue;
             if (g_UnitedMarketPlace.MoveRain(o))
                 continue;
+            // [VEYLORA-CUSTOM END]
             MoveEtcLeaf(o);
         }
     }
@@ -562,10 +612,12 @@ void RenderLeaves()
         return;
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_2DEVIAS || gMapManager.WorldActive == WD_7ATLANSE ||
         gMapManager.WorldActive == WD_10HEAVEN || IsIceCity() || IsSantaTown() || gMapManager.IsPKField() ||
         IsDoppelGanger2() || gMapManager.IsEmpireGuardian1() || gMapManager.IsEmpireGuardian2() ||
         gMapManager.IsEmpireGuardian3() || IsUnitedMarketPlace())
+    // [VEYLORA-CUSTOM END]
         out.SetState({.blend = Blend::Glow});
     else if (gMapManager.InChaosCastle() == true)
         out.SetState({.blend = Blend::AlphaTest});
@@ -580,6 +632,7 @@ void RenderLeaves()
         out.SetState({.blend = Blend::AlphaTest});
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     int iMaxLeaves = (gMapManager.WorldActive == WD_2DEVIAS) ? MAX_LEAVES_DOUBLE : MAX_LEAVES;
 #ifdef DEVIAS_XMAS_EVENT
     if (World == WD_2DEVIAS)
@@ -589,6 +642,7 @@ void RenderLeaves()
     {
         const PARTICLE* o = &Leaves[i];
         if (o->Live && Bitmaps.FindTexture(o->Type))
+    // [VEYLORA-CUSTOM END]
         {
             out.SetState({.texture = o->Type});
             if (gMapManager.WorldActive == WD_2DEVIAS || IsIceCity() || IsSantaTown())

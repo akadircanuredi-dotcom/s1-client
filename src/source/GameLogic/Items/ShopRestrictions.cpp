@@ -46,15 +46,19 @@ namespace GameLogic::Items
     {
         const int Level = pItem->Level;
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (pItem->bPeriodItem)
+        // [VEYLORA-CUSTOM END]
         {
             return false;
         }
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         // Rena +1 (Stone), Wizard's Ring +1 and +2, and Remedy of Love +1 to +5.
         if ((pItem->Type == ITEM_RENA && Level == 1) ||
             (pItem->Type == ITEM_WIZARDS_RING && (Level == 1 || Level == 2)) ||
             (pItem->Type == ITEM_REMEDY_OF_LOVE && Level >= 1 && Level <= 5))
+        // [VEYLORA-CUSTOM END]
         {
             return true;
         }

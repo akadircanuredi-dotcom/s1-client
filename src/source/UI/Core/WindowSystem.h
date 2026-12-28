@@ -67,7 +67,9 @@
 #include "UI/Combat/DuelWatchUserListWindow.h"
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "GameShop/InGameShop.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
 #include "UI/Events/DoppelGangerWindow.h"
 #include "UI/Events/DoppelGangerFrame.h"
 #include "UI/Quests/QuestProgress.h"
@@ -86,10 +88,13 @@
 #include "UI/MuHelper/MuHelperDetailWindow.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Dialogs/GenericMenuDialog.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "UI/Dialogs/JewelBankWindow.h"
+// [VEYLORA-CUSTOM END]
 
 namespace mu::ui::window
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 class CSystem
 {
     CManager* m_pNewUIMng;
@@ -324,6 +329,7 @@ public:
     CMuHelperSkillPicker* GetUI_MuHelperSkillPicker() const;
 };
 } // namespace mu::ui::window
+// [VEYLORA-CUSTOM END]
 
 #define g_pNewUISystem mu::ui::window::CSystem::GetInstance()
 #define g_pNewUIMng mu::ui::window::CSystem::GetInstance()->GetNewUIManager()
@@ -339,7 +345,9 @@ public:
 #define g_pMyInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewMyInventory()
 #define g_pMyInventoryExt mu::ui::window::CSystem::GetInstance()->GetUI_NewMyInventoryExt()
 #define g_pNPCShop mu::ui::window::CSystem::GetInstance()->GetUI_NewNpcShop()
+// [VEYLORA-CUSTOM START: Veylora modification]
 #define g_pPetInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPetInfoWindow()
+// [VEYLORA-CUSTOM END]
 #define g_pMixInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewMixInventory()
 #define g_pCastleWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCastleWindow()
 #define g_pGuardWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewGuardWindow()
@@ -353,8 +361,10 @@ public:
 #define g_pPurchaseShopInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewPurchaseShopInventory()
 #define g_pCharacterInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCharacterInfoWindow()
 #define g_pMyQuestInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewMyQuestInfoWindow()
+// [VEYLORA-CUSTOM START: Veylora modification]
 #define g_pPartyInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyInfoWindow()
 #define g_pPartyListWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyListWindow()
+// [VEYLORA-CUSTOM END]
 #define g_pNPCQuest mu::ui::window::CSystem::GetInstance()->GetUI_NewNPCQuest()
 #define g_pEnterBloodCastle mu::ui::window::CSystem::GetInstance()->GetUI_NewEnterBloodCastle()
 #define g_pEnterDevilSquare mu::ui::window::CSystem::GetInstance()->GetUI_NewEnterDevilSquare()
@@ -366,7 +376,9 @@ public:
 #define g_pChaosCastleTime mu::ui::window::CSystem::GetInstance()->GetUI_NewChaosCastleTime()
 #define g_pBattleSoccerScore mu::ui::window::CSystem::GetInstance()->GetUI_NewBattleSoccerScore()
 #define g_pChatCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewChatCommandWindow()
+// [VEYLORA-CUSTOM START: Veylora modification]
 #define g_pJewelBankWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewJewelBankWindow()
+// [VEYLORA-CUSTOM END]
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu mu::ui::window::CSystem::GetInstance()->GetUI_NewWindowMenu()
 #define g_pOption mu::ui::window::CSystem::GetInstance()->GetUI_NewOptionWindow()
@@ -395,7 +407,9 @@ public:
 #define g_pDuelWatchUserList mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchUserList()
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #define g_pInGameShop mu::ui::window::CSystem::GetInstance()->GetUI_pNewInGameShop()
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+// [VEYLORA-CUSTOM END]
 #define g_pDoppelGangerWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDoppelGangerWindow()
 #define g_pDoppelGangerFrame mu::ui::window::CSystem::GetInstance()->GetUI_pNewDoppelGangerFrame()
 #define g_pNPCDialogue mu::ui::window::CSystem::GetInstance()->GetUI_NewNPCDialogue()
@@ -405,7 +419,9 @@ public:
 #define g_pEmpireGuardianTimer mu::ui::window::CSystem::GetInstance()->GetUI_pNewEmpireGuardianTimer()
 #define g_pNewUIMiniMap mu::ui::window::CSystem::GetInstance()->GetUI_pNewUIMiniMap()
 #define g_pNewUIGensRanking mu::ui::window::CSystem::GetInstance()->GetUI_NewGensRanking()
+// [VEYLORA-CUSTOM START: Veylora modification]
 #define g_pLuckyItemWnd mu::ui::window::CSystem::GetInstance()->Get_pNewUILuckyItemWnd()
+// [VEYLORA-CUSTOM END]
 #define g_pMuHelperConfig mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperConfig()
 #define g_pMuHelperDetail mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperDetail()
 #define g_pMuHelperSkillPicker mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperSkillPicker()

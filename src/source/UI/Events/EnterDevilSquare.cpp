@@ -174,8 +174,10 @@ void CEnterDevilSquare::OpenningProcess()
 
     m_iNumActiveBtn = CheckLimitLV(iLimitLVIndex);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     // Every button locked (grey, never hovered) but the hero's band (hide DS 7 Master Level in Season 1).
     std::vector<EventEntryView::Button> buttons(MAX_ENTER_GRADE - 1);
+    // [VEYLORA-CUSTOM END]
     wchar_t sztext[255] = { 0, };
     for (int i = 0; i < MAX_ENTER_GRADE - 1; i++)
     {
@@ -184,10 +186,12 @@ void CEnterDevilSquare::OpenningProcess()
                     m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
         buttons[i].label = sztext;
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (m_iNumActiveBtn >= 0 && m_iNumActiveBtn < static_cast<int>(buttons.size()))
     {
         buttons[m_iNumActiveBtn].enabled = true;
     }
+    // [VEYLORA-CUSTOM END]
 
     SetViewContent(buttons);
 }

@@ -7,8 +7,10 @@
 #include "CameraManager.h"
 #include "Camera/CameraMove.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Scenes/SceneCore.h"
 #include "UI/Core/WindowSystem.h"
+// [VEYLORA-CUSTOM END]
 
 // External variable declarations
 extern short g_shCameraLevel;
@@ -22,6 +24,7 @@ extern float g_fSpecialHeight;
 static void HandleCameraHotkeys()
 {
     if (Core::Input::IsActionPressed(Core::Input::KeyAction::CameraNextMode))
+    // [VEYLORA-CUSTOM START: Veylora modification]
     {
         CameraManager::Instance().CycleToNextMode();
         const bool isOrbital = CameraManager::Instance().GetCurrentMode() == CameraMode::Orbital;
@@ -46,6 +49,7 @@ static void HandleCameraHotkeys()
     {
         CameraManager::Instance().ToggleZoomLock();
     }
+    // [VEYLORA-CUSTOM END]
 }
 
 /**

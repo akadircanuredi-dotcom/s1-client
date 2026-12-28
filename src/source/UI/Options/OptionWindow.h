@@ -212,7 +212,9 @@ namespace mu::ui::window
         void RmlToggleDisableBoids();
         void RmlToggleDisableWingShadow();
         void RmlToggleDisableBodyShadows();
+        // [VEYLORA-CUSTOM START: Veylora modification]
         void RmlToggleHidePlus15Effect();
+        // [VEYLORA-CUSTOM END]
         // The look preset is read live (SyncRmlModel), since `$look classic|enhanced` changes it
         // outside this window too.
         void RmlToggleEnhancedGraphics();
@@ -382,9 +384,11 @@ namespace mu::ui::window
             Rml::String windowModeValueLabel;
             Rml::String windowModeTooltip;
             // The display mode and resolution rows show. A platform whose window always fills the screen
+            // [VEYLORA-CUSTOM START: Veylora modification]
             // at its resolution sets them false before the model is bound, and a theme hides the rows.
             // rml-contract-unused: window_mode_shown: the shipped themes show the row on every platform they run on
             // rml-contract-unused: resolution_shown: the shipped themes show the row on every platform they run on
+            // [VEYLORA-CUSTOM END]
             bool windowModeShown = true;
             bool resolutionShown = true;
             std::vector<Rml::String> languageLabels;
@@ -428,8 +432,10 @@ namespace mu::ui::window
             Rml::String disableWingShadowLabel;
             bool disableBodyShadows = false;
             Rml::String disableBodyShadowsLabel;
+            // [VEYLORA-CUSTOM START: Veylora modification]
             bool hidePlus15Effect = false;
             Rml::String hidePlus15EffectLabel;
+            // [VEYLORA-CUSTOM END]
             // A row another setting already covers shows ticked and ignores clicks: Disable Effects
             // skips skill effect models and wildlife; without full effects, or with every body
             // shadow off, no wing shadow is drawn either.
@@ -647,7 +653,9 @@ namespace mu::ui::window
         bool m_bDisableBoids;
         bool m_bDisableWingShadow;
         bool m_bDisableBodyShadows;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         bool m_bHidePlus15Effect = false;
+        // [VEYLORA-CUSTOM END]
 
         // Interface/UI tab -- selection indexes the displayed theme snapshot.
         // Show FPS Counter/Show Debug Info need no members -- SyncRmlModel()

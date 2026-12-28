@@ -9,15 +9,18 @@
 #include <SDL3/SDL.h>
 
 #include <atomic>
+// [VEYLORA-CUSTOM START: Veylora modification]
 #ifdef _WIN32
 #include <windows.h>
 #endif
+// [VEYLORA-CUSTOM END]
 
 namespace Core::Platform
 {
 namespace
 {
 std::atomic<bool> s_quitRequested = false;
+// [VEYLORA-CUSTOM START: Veylora modification]
 
 #ifdef _WIN32
 std::wstring Utf8ToWide(const std::string& utf8)
@@ -37,6 +40,7 @@ std::wstring Utf8ToWide(const std::string& utf8)
 }
 #endif
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 void RequestQuit()
 {
@@ -72,6 +76,7 @@ void ShowFatalError(const wchar_t* title, const wchar_t* message)
     ShowFatalError(title != nullptr ? mu_wchar_to_utf8(title) : std::string("Error"), mu_wchar_to_utf8(message));
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void ShowNativeWarningAndQuit(const std::string& title, const std::string& message)
 {
     MU_LOG_ERROR(mu::log::Get("core"), "{}: {}", title, message);
@@ -91,6 +96,7 @@ void ShowNativeWarningAndQuit(const std::string& title, const std::string& messa
     RequestQuit();
 }
 
+// [VEYLORA-CUSTOM END]
 void ShowError(const std::string& title, const std::string& message)
 {
     MU_LOG_ERROR(mu::log::Get("core"), "{}: {}", title, message);

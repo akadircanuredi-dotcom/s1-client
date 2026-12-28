@@ -1,6 +1,8 @@
 #include "UI/HUD/MiniMapLayout.h"
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include <algorithm>
+// [VEYLORA-CUSTOM END]
 #include <cmath>
 
 namespace
@@ -115,6 +117,7 @@ UI::MiniMap::Quad UI::MiniMap::RotatedQuad(const Screen& screen, float x, float 
     quad.topRight = corner(w * 0.5f, h * 0.5f);
     return quad;
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 
 bool UI::MiniMap::ScreenToMapTile(const Screen& screen, float heroX, float heroY, float length, float rotation,
                                   float mouseX, float mouseY, int& outTileX, int& outTileY)
@@ -152,3 +155,4 @@ UI::MiniMap::Quad UI::MiniMap::NavPinQuad(const Screen& screen, float heroX, flo
     quad.topRight = FromCentre(screen, Point{centre.x + half, centre.y + half});
     return quad;
 }
+// [VEYLORA-CUSTOM END]

@@ -16,7 +16,9 @@
 #include "Core/Platform/UserFolder.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Platform/WinCompat.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Platform/WinIni.h" // private-profile (.ini) API
+// [VEYLORA-CUSTOM END]
 #include "Core/Platform/PlatformCrypto.h"
 
 GameConfig& GameConfig::GetInstance()
@@ -48,7 +50,9 @@ GameConfig::GameConfig()
         lastSlash = lastBackslash ? lastBackslash : lastForwardSlash;
     if (lastSlash)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         *(lastSlash + 1) = L'\0'; // Keep the trailing separator
+        // [VEYLORA-CUSTOM END]
     }
 
 #ifdef MU_ENABLE_CONTROL_SOCKET
@@ -96,15 +100,19 @@ void GameConfig::Load()
     using namespace CfgKeys;
     using namespace CfgDefaults;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_windowWidth = ReadInt(CfgSectionWindow, CfgKeyWidth, CfgDefaultWindowWidth);
+    // [VEYLORA-CUSTOM END]
     m_windowHeight = ReadInt(CfgSectionWindow, CfgKeyHeight, CfgDefaultWindowHeight);
     m_windowMode = ReadWindowMode();
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_soundVolume = ReadInt(CfgSectionAudio, CfgKeySoundVolume, CfgDefaultSoundVolume);
     m_musicVolume = ReadInt(CfgSectionAudio, CfgKeyMusicVolume, CfgDefaultMusicVolume);
 
     m_rememberMe = ReadBool(CfgSectionLogin, CfgKeyRememberMe, CfgDefaultRememberMe);
     m_savePassword = ReadBool(CfgSectionLogin, CfgKeySavePassword, CfgDefaultSavePassword);
+    // [VEYLORA-CUSTOM END]
     m_languageSelection = ReadString(CfgSectionLogin, CfgKeyLanguage, CfgDefaultLanguage);
     m_encryptedUsername = ReadString(CfgSectionLogin, CfgKeyEncryptedUsername, CfgDefaultEncryptedUsername);
     m_encryptedPassword = ReadString(CfgSectionLogin, CfgKeyEncryptedPassword, CfgDefaultEncryptedPassword);
@@ -138,8 +146,10 @@ void GameConfig::Load()
     m_enableAnimationTaskPool =
         ReadBool(CfgSectionUI, CfgKeyEnableAnimationTaskPool, CfgDefaultEnableAnimationTaskPool);
     SetBuffCountdownSeconds(ReadInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, CfgDefaultBuffCountdownSeconds));
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_fpsHudPosX = ReadInt(CfgSectionUI, CfgKeyFpsHudPosX, CfgDefaultFpsHudPosX);
     m_fpsHudPosY = ReadInt(CfgSectionUI, CfgKeyFpsHudPosY, CfgDefaultFpsHudPosY);
+    // [VEYLORA-CUSTOM END]
 
     m_zoom = ReadInt(CfgSectionCamera, CfgKeyZoom, CfgDefaultZoom);
     LoadRenderSettings();
@@ -150,6 +160,7 @@ void GameConfig::Load()
     // files don't accumulate orphans. Append one line per retired key — no
     // central registry of valid keys to keep in sync.
     RemoveObsoleteKey(CfgSectionGraphics, L"RenderTextType");
+    // [VEYLORA-CUSTOM START: Veylora modification]
     RemoveObsoleteKey(CfgSectionGraphics,
                       L"ColorDepth"); // 16/32bpp toggle, dead since fullscreen uses GetDesktopBitsPerPel
     RemoveObsoleteKey(CfgSectionAudio, L"SoundEnabled"); // replaced by SoundVolume==0
@@ -160,6 +171,7 @@ void GameConfig::Load()
     RemoveObsoleteKey(CfgSectionRender, L"CoreProfile"); // OpenGL context flag, unused since SDL GPU
     RemoveObsoleteSection(CfgSectionGraphics);           // empty after RenderTextType + ColorDepth removal
     RemoveObsoleteSection(L"PARTITION");                 // launcher metadata, never read by client
+    // [VEYLORA-CUSTOM END]
 }
 
 void GameConfig::Save()
@@ -197,8 +209,10 @@ void GameConfig::Save()
     WriteInt(CfgSectionUI, CfgKeyUIScalePercent, m_uiScalePercent);
     WriteInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, m_buffCountdownSeconds);
     WriteInt(CfgSectionUI, CfgKeyTextScalePercent, m_textScalePercent);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     WriteInt(CfgSectionUI, CfgKeyFpsHudPosX, m_fpsHudPosX);
     WriteInt(CfgSectionUI, CfgKeyFpsHudPosY, m_fpsHudPosY);
+    // [VEYLORA-CUSTOM END]
 
     WriteInt(CfgSectionCamera, CfgKeyZoom, m_zoom);
     SaveRenderSettings();
@@ -243,7 +257,9 @@ void GameConfig::LoadRenderSettings()
     m_disableBoids = ReadBool(CfgSectionRender, CfgKeyDisableBoids, CfgDefaultDisableBoids);
     m_disableWingShadow = ReadBool(CfgSectionRender, CfgKeyDisableWingShadow, CfgDefaultDisableWingShadow);
     m_disableBodyShadows = ReadBool(CfgSectionRender, CfgKeyDisableBodyShadows, CfgDefaultDisableBodyShadows);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_hidePlus15Effect = ReadBool(CfgSectionRender, CfgKeyHidePlus15Effect, CfgDefaultHidePlus15Effect);
+    // [VEYLORA-CUSTOM END]
     m_fpsCap = ReadInt(CfgSectionRender, CfgKeyFpsCap, CfgDefaultFpsCap);
     m_texturePack = ReadString(CfgSectionRender, CfgKeyTexturePack, CfgDefaultTexturePack);
     m_useS6PlayerModels = ReadBool(CfgSectionRender, CfgKeyUseS6PlayerModels, CfgDefaultUseS6PlayerModels);
@@ -278,7 +294,9 @@ void GameConfig::SaveRenderSettings()
     WriteBool(CfgSectionRender, CfgKeyDisableBoids, m_disableBoids);
     WriteBool(CfgSectionRender, CfgKeyDisableWingShadow, m_disableWingShadow);
     WriteBool(CfgSectionRender, CfgKeyDisableBodyShadows, m_disableBodyShadows);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     WriteBool(CfgSectionRender, CfgKeyHidePlus15Effect, m_hidePlus15Effect);
+    // [VEYLORA-CUSTOM END]
     WriteInt(CfgSectionRender, CfgKeyFpsCap, m_fpsCap);
     WriteString(CfgSectionRender, CfgKeyTexturePack, m_texturePack);
     WriteBool(CfgSectionRender, CfgKeyUseS6PlayerModels, m_useS6PlayerModels);
@@ -431,11 +449,13 @@ void GameConfig::SetDisableBodyShadows(bool disabled)
     m_disableBodyShadows = disabled;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void GameConfig::SetHidePlus15Effect(bool hide)
 {
     m_hidePlus15Effect = hide;
 }
 
+// [VEYLORA-CUSTOM END]
 void GameConfig::SetFpsCap(int fps)
 {
     m_fpsCap = fps;
@@ -495,12 +515,14 @@ void GameConfig::SetBuffCountdownSeconds(int seconds)
         std::clamp(seconds, CfgDefaults::CfgMinBuffCountdownSeconds, CfgDefaults::CfgMaxBuffCountdownSeconds);
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void GameConfig::SetFpsHudPos(int x, int y)
 {
     m_fpsHudPosX = x;
     m_fpsHudPosY = y;
 }
 
+// [VEYLORA-CUSTOM END]
 void GameConfig::SetUIScalePercent(int percent)
 {
     // Clamped, not validated-and-rejected: every writer (the options window's UI-scale row, the
@@ -565,12 +587,14 @@ std::vector<BYTE> GameConfig::HexToBinary(const std::wstring& hex)
 
     binary.reserve(hex.length() / 2);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     auto hex_char_to_byte = [](wchar_t c) -> BYTE
     {
         if (c >= L'0' && c <= L'9')
             return (c - L'0');
         if (c >= L'a' && c <= L'f')
             return (c - L'a' + 10);
+    // [VEYLORA-CUSTOM END]
         return (c - L'A' + 10);
     };
 
@@ -594,25 +618,31 @@ std::vector<BYTE> GameConfig::HexToBinary(const std::wstring& hex)
 void GameConfig::DecryptCredentials(wchar_t* outUser, wchar_t* outPass, size_t userBufSize, size_t passBufSize)
 {
     // Start empty so a missing username/password never leaves stale text behind.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (outUser && userBufSize)
         outUser[0] = L'\0';
     if (outPass && passBufSize)
         outPass[0] = L'\0';
+    // [VEYLORA-CUSTOM END]
 
     // Decrypt Username
     std::wstring user = DecryptSetting(GetEncryptedUsername());
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!user.empty() && outUser && userBufSize)
     {
+    // [VEYLORA-CUSTOM END]
         wcsncpy_s(outUser, userBufSize, user.c_str(), _TRUNCATE);
     }
 
     // Decrypt Password only when the player consented to storing it; otherwise
     // only the username is remembered.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (m_savePassword)
     {
         std::wstring pass = DecryptSetting(GetEncryptedPassword());
         if (!pass.empty() && outPass && passBufSize)
         {
+    // [VEYLORA-CUSTOM END]
             wcsncpy_s(outPass, passBufSize, pass.c_str(), _TRUNCATE);
         }
     }
@@ -653,8 +683,10 @@ std::wstring GameConfig::ReadString(const wchar_t* section, const wchar_t* key, 
     std::vector<wchar_t> buffer(2048);
     while (true)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         DWORD charsRead = GetPrivateProfileStringW(section, key, defaultValue.c_str(), buffer.data(),
                                                    static_cast<DWORD>(buffer.size()), m_configPath.wstring().c_str());
+        // [VEYLORA-CUSTOM END]
         if (charsRead < buffer.size() - 1)
         {
             return std::wstring(buffer.data());
@@ -682,22 +714,28 @@ void GameConfig::RemoveObsoleteSection(const wchar_t* section)
 
 std::wstring GameConfig::DecryptSetting(const std::wstring& hexInput)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (hexInput.empty())
         return L"";
+    // [VEYLORA-CUSTOM END]
 
     // Convert Hex String back to Binary Blob
     std::vector<BYTE> encryptedData = HexToBinary(hexInput);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (encryptedData.empty())
         return L"";
+    // [VEYLORA-CUSTOM END]
 
     std::vector<std::uint8_t> decryptedData;
     if (mu_decrypt_blob(encryptedData.data(), encryptedData.size(), decryptedData) ||
         mu_decrypt_legacy_blob(encryptedData.data(), encryptedData.size(), decryptedData))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         std::wstring result(reinterpret_cast<const wchar_t*>(decryptedData.data()),
                             decryptedData.size() / sizeof(wchar_t));
         if (!result.empty() && result.back() == L'\0')
         {
+        // [VEYLORA-CUSTOM END]
             result.pop_back();
         }
         return result;
@@ -708,8 +746,10 @@ std::wstring GameConfig::DecryptSetting(const std::wstring& hexInput)
 
 std::wstring GameConfig::EncryptSetting(const wchar_t* input)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (!input || wcslen(input) == 0)
         return L"";
+    // [VEYLORA-CUSTOM END]
 
     const std::size_t inputSize = (wcslen(input) + 1) * sizeof(wchar_t);
     std::vector<std::uint8_t> encryptedData;

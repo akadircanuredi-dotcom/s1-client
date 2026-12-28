@@ -46,9 +46,11 @@ void InitializeDotNetBridge(const DotNetBridge::ManagedSymbolSource& source);
 // The WebSocket relay the connections opened from now on go through ({host} and {port} filled in), or empty for TCP.
 void SetConnectionRelay(const char16_t* relay);
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Registers the shared VeyloraGuard key for VLP1 transport packet encryption (null/0 disables).
 void SetConnectionGuardKey(const BYTE* key, int32_t length);
 
+// [VEYLORA-CUSTOM END]
 class Connection
 {
 private:

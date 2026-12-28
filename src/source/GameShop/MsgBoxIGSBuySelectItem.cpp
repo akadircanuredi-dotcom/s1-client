@@ -69,8 +69,10 @@ void CMsgBoxIGSBuySelectItem::Initialize(CShopPackage* pPackage)
     ZeroMemory(m_szDescription, sizeof(wchar_t) * UIMAX_TEXT_LINE * MAX_TEXT_LENGTH);
 
     g_pRenderText->SetFont(g_hFont);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_iDescriptionLine = ::DivideStringByPixel(&m_szDescription[0][0], UIMAX_TEXT_LINE, MAX_TEXT_LENGTH,
                                                pPackage->Description, IGS_TEXT_DISCRIPTION_WIDTH, false, '#');
+    // [VEYLORA-CUSTOM END]
 
     pPackage->SetProductSeqFirst();
     if (pPackage->GetProductSeqNext(iProductSeq) == false)
@@ -80,8 +82,10 @@ void CMsgBoxIGSBuySelectItem::Initialize(CShopPackage* pPackage)
     pPackage->SetPriceSeqFirst();
     while (pPackage->GetPriceSeqNext(iPriceSeq))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         AddData(pPackage->PackageProductSeq, pPackage->ProductDisplaySeq, iPriceSeq, iProductSeq,
                 pPackage->PricUnitName, pPackage->CashType);
+        // [VEYLORA-CUSTOM END]
     }
 }
 
@@ -173,6 +177,8 @@ void CMsgBoxIGSBuySelectItem::SyncRmlModel()
                                                   {StringUtils::WideToNarrow(I18N::Game::Cancel), true}});
 
     std::vector<Rml::String> debugLines;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     SyncField(binder, &BuySelectRmlModel::debugLines, "debug_lines", std::move(debugLines));
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);
@@ -189,8 +195,10 @@ void CMsgBoxIGSBuySelectItem::RenderItem()
     if (m_wItemCode == 65535)
         return;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     Rml::Element* itemBox =
         m_RmlView.Document() != nullptr ? m_RmlView.Document()->GetElementById("igs_item_box") : nullptr;
+    // [VEYLORA-CUSTOM END]
     Rml::Vector2f offset;
     Rml::Vector2f size;
     if (itemBox != nullptr && UI::RmlBridge::DrawnBox(*itemBox, Rml::BoxArea::Border, offset, size))
@@ -211,9 +219,11 @@ CALLBACK_RESULT CMsgBoxIGSBuySelectItem::BuyBtnDown(class CMessageBoxBase* pOwne
     if (pItem == nullptr)
         return CALLBACK_BREAK; // no option offered or none picked: nothing to buy
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     ShowIGSBuyConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, pItem->m_iPriceSeq,
                             pOwnMsgBox->m_wItemCode, pItem->m_iCashType, pItem->m_szItemName, pItem->m_szItemPrice,
                             pItem->m_szItemPeriod);
+    // [VEYLORA-CUSTOM END]
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -230,8 +240,10 @@ CALLBACK_RESULT CMsgBoxIGSBuySelectItem::PresentBtnDown(class CMessageBoxBase* p
 
     CMsgBoxIGSSendGift* pMsgBox = NULL;
     CreateMessageBox(MSGBOX_LAYOUT_CLASS(CMsgBoxIGSSendGiftLayout), &pMsgBox);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     pMsgBox->Initialize(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, pItem->m_iPriceSeq, pItem->m_wItemCode,
                         pItem->m_iCashType, pOwnMsgBox->m_szPackageName, pItem->m_szItemPrice, pItem->m_szItemPeriod);
+    // [VEYLORA-CUSTOM END]
 
     PlayBuffer(SOUND_CLICK01);
     g_MessageBox->SendEvent(pOwner, MSGBOX_EVENT_DESTROY);
@@ -247,6 +259,7 @@ CALLBACK_RESULT CMsgBoxIGSBuySelectItem::CancelBtnDown(class CMessageBoxBase* pO
     return CALLBACK_BREAK;
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPriceSeq, int iProductSeq,
                                       wchar_t* pszPriceUnit, int iCashType)
 {
@@ -254,6 +267,7 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
     wchar_t szText[MAX_TEXT_LENGTH] = {
         '\0',
     };
+// [VEYLORA-CUSTOM END]
 
     GameShop::BuyOption Item;
     Item = GameShop::BuyOption{};
@@ -262,6 +276,7 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
     Item.m_iPriceSeq = iPriceSeq;
     Item.m_iCashType = iCashType;
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq,
                                                    CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_ITEMCODE, iValue, szText);
     Item.m_wItemCode = iValue;
@@ -276,6 +291,7 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
 
     g_InGameShopSystem->GetProductInfoFromPriceSeq(
         iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_USE_LIMIT_PERIOD, iValue, szText);
+    // [VEYLORA-CUSTOM END]
     if (iValue > 0)
     {
         mu_swprintf(Item.m_szItemPeriod, L"%d %ls", iValue, szText);
@@ -285,8 +301,10 @@ void CMsgBoxIGSBuySelectItem::AddData(int iPackageSeq, int iDisplaySeq, int iPri
         mu_swprintf(Item.m_szItemPeriod, L"-");
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     g_InGameShopSystem->GetProductInfoFromPriceSeq(iProductSeq, iPriceSeq, CInGameShopSystem::IGS_PRODUCT_ATT_TYPE_NUM,
                                                    iValue, szText);
+    // [VEYLORA-CUSTOM END]
     if (iValue > 0)
     {
         mu_swprintf(Item.m_szAttribute, I18N::Game::QuantityDDurationS, iValue, Item.m_szItemPeriod);

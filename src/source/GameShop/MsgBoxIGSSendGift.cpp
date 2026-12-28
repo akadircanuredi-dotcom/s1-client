@@ -66,8 +66,10 @@ void CMsgBoxIGSSendGift::InitInputBox()
     }
 }
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 void CMsgBoxIGSSendGift::Initialize(int iPackageSeq, int iDisplaySeq, int iPriceSeq, DWORD wItemCode, int iCashType,
                                     const wchar_t* pszName, const wchar_t* pszPrice, const wchar_t* pszPeriod)
+// [VEYLORA-CUSTOM END]
 {
     m_iPackageSeq = iPackageSeq;
     m_iDisplaySeq = iDisplaySeq;
@@ -79,9 +81,11 @@ void CMsgBoxIGSSendGift::Initialize(int iPackageSeq, int iDisplaySeq, int iPrice
     mu_swprintf(m_szPrice, I18N::Game::PriceS, pszPrice);
     mu_swprintf(m_szPeriod, I18N::Game::DurationS, pszPeriod);
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     m_iNumNoticeLine =
         ::DivideStringByPixel(&m_szNotice[0][0], NUM_LINE_CMB, MAX_TEXT_LENGTH,
                               I18N::Game::GiftedItemsCannotBeReturnedDeliverTheGiftS, IGS_TEXT_NOTICE_WIDTH);
+    // [VEYLORA-CUSTOM END]
 }
 
 void CMsgBoxIGSSendGift::Release()
@@ -141,10 +145,12 @@ CALLBACK_RESULT CMsgBoxIGSSendGift::OKButtonDown(class CMessageBoxBase* pOwner, 
     }
     else
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         ShowIGSSendGiftConfirmDialog(pOwnMsgBox->m_iPackageSeq, pOwnMsgBox->m_iDisplaySeq, pOwnMsgBox->m_iPriceSeq,
                                      pOwnMsgBox->m_wItemCode, pOwnMsgBox->m_iCashType, pOwnMsgBox->m_szID,
                                      pOwnMsgBox->m_szMessage, pOwnMsgBox->m_szName, pOwnMsgBox->m_szPrice,
                                      pOwnMsgBox->m_szPeriod);
+        // [VEYLORA-CUSTOM END]
     }
 
     PlayBuffer(SOUND_CLICK01);
@@ -197,8 +203,10 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
 
     const auto narrow = [](const wchar_t* text) { return StringUtils::WideToNarrow(text); };
     SyncField(binder, &SendGiftRmlModel::title, "title", narrow(I18N::Game::SendGiftItems));
+    // [VEYLORA-CUSTOM START: Veylora modification]
     SyncField(binder, &SendGiftRmlModel::recipientLabel, "recipient_label",
               narrow(I18N::Game::RecipientSCharacterName));
+    // [VEYLORA-CUSTOM END]
     SyncField(binder, &SendGiftRmlModel::messageLabel, "message_label", narrow(I18N::Game::MessageToTheRecipient));
     SyncField(binder, &SendGiftRmlModel::itemLines, "item_lines",
               std::vector<Rml::String>{narrow(m_szName), narrow(m_szPrice), narrow(m_szPeriod)});
@@ -210,6 +218,8 @@ void CMsgBoxIGSSendGift::SyncRmlModel()
               std::vector<GameShop::DialogButton>{{narrow(I18N::Game::OK), true}, {narrow(I18N::Game::Cancel), true}});
 
     std::vector<Rml::String> debugLines;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     SyncField(binder, &SendGiftRmlModel::debugLines, "debug_lines", std::move(debugLines));
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);

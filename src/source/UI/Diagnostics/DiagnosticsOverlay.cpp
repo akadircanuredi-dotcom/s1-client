@@ -2,16 +2,20 @@
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/Diagnostics/DiagnosticsModel.h"
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Platform/GameWindow.h"
+// [VEYLORA-CUSTOM END]
 #include "Core/Utilities/FrameProfiler.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/RmlBridge/RmlWorkspaceParticipant.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "VeyloraModules/FpsHud.h"
 
 #include <SDL3/SDL_video.h>
+// [VEYLORA-CUSTOM END]
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -25,6 +29,7 @@ using View = UI::RmlBridge::ThemedView<DiagnosticsModel>;
 std::unique_ptr<View> g_view;
 constexpr auto RefreshInterval = std::chrono::milliseconds(250);
 auto g_nextRefresh = std::chrono::steady_clock::time_point{};
+// [VEYLORA-CUSTOM START: Veylora modification]
 constexpr auto TitleRefreshInterval = std::chrono::milliseconds(500);
 auto g_nextTitleRefresh = std::chrono::steady_clock::time_point{};
 int g_lastTitleFps = -1;
@@ -71,6 +76,7 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
                                           std::snprintf(text, sizeof(text), "%.0f", args.front().Get<double>());
                                           return Rml::Variant(Rml::String(text));
                                       });
+// [VEYLORA-CUSTOM END]
     auto columns = constructor.RegisterStruct<DiagnosticsModel::PassColumns>();
     columns.RegisterMember("names", &DiagnosticsModel::PassColumns::names);
     columns.RegisterMember("ms", &DiagnosticsModel::PassColumns::milliseconds);
@@ -122,7 +128,9 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("passes_left", &model.passesLeft);
     constructor.Bind("passes_right", &model.passesRight);
     constructor.Bind("history", &model.history);
+    // [VEYLORA-CUSTOM START: Veylora modification]
     VeyloraModules::FpsHud::BindModel(constructor, model);
+    // [VEYLORA-CUSTOM END]
 }
 
 bool EnsureView()
@@ -131,10 +139,12 @@ bool EnsureView()
     {
         UI::RmlBridge::ThemedViewOptions options;
         options.afterBuild = [] { UI::Placement::Invalidate(); };
+        // [VEYLORA-CUSTOM START: Veylora modification]
         g_view = std::make_unique<View>(
             "diagnostics", RegisterModel,
             std::vector<UI::RmlBridge::ThemedDocumentSpec>{{"Data/Interface/RmlUi/diagnostics.rml"}},
             std::move(options));
+        // [VEYLORA-CUSTOM END]
     }
     return g_view->Ensure();
 }
@@ -179,6 +189,8 @@ void UpdateCounters(DiagnosticsModel& model)
     const auto batchVertices = FrameProfiler::CompletedCounter(Counter::BatchVertices);
     model.batchDraws = static_cast<int>(batchDraws);
     model.verticesPerBatch = batchDraws > 0 ? static_cast<float>(batchVertices) / static_cast<float>(batchDraws) : 0.f;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     constexpr int PassCount = static_cast<int>(FrameProfiler::Pass::Count_);
     model.passesLeft = {};
     model.passesRight = {};
@@ -201,8 +213,10 @@ void UpdateCounters(DiagnosticsModel& model)
         std::snprintf(text, sizeof(text), "%u", FrameProfiler::CompletedCounter(pass, Counter::MergedDraws));
         addLine(columns.merged, text);
         constexpr float BytesPerKilobyte = 1024.f;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         std::snprintf(text, sizeof(text), "%.2f",
                       FrameProfiler::CompletedCounter(pass, Counter::VertexBytes) / BytesPerKilobyte);
+        // [VEYLORA-CUSTOM END]
         addLine(columns.vertexKB, text);
     }
 }
@@ -218,6 +232,8 @@ void UpdateSummary(DiagnosticsModel& model, const FrameSummary& summary)
     model.cpu = summary.cpu;
     model.cpuAvailable = summary.cpu >= 0;
     model.vsync = summary.vsync;
+    // [VEYLORA-CUSTOM START: Removed stock block]
+    // [VEYLORA-CUSTOM END]
     const size_t samples = summary.history.size();
     model.history.assign(GraphBars, 0.f);
     for (size_t i = 0; i < samples; ++i)
@@ -226,24 +242,30 @@ void UpdateSummary(DiagnosticsModel& model, const FrameSummary& summary)
         bar = std::max(bar, summary.history[(summary.oldestSample + i) % samples]);
     }
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 } // namespace
 
 void RecordExperienceGain(std::int64_t gained)
 {
     VeyloraModules::FpsHud::RecordExperienceGain(gained);
+// [VEYLORA-CUSTOM END]
 }
 
 void Initialize()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     UI::RmlBridge::RegisterWorkspaceDocument(
         "diagnostics", [] { return g_view ? g_view->Document() : nullptr; }, "panel");
+    // [VEYLORA-CUSTOM END]
 }
 
 void Update(const FrameSummary& summary)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     UpdateWindowTitleFps(summary.fps);
     const bool rawShown = summary.details || summary.counters || summary.fpsOnly;
     const bool shown = VeyloraModules::FpsHud::ShouldShow(rawShown);
+    // [VEYLORA-CUSTOM END]
     FrameProfiler::g_TimingForOverlay = shown;
     if (!shown && !g_view)
         return;
@@ -251,16 +273,21 @@ void Update(const FrameSummary& summary)
         return;
     auto& model = g_view->GetModel();
     const bool changed = model.details != summary.details || model.counters != summary.counters ||
+                         // [VEYLORA-CUSTOM START: Veylora modification]
                          model.fpsOnly != summary.fpsOnly || VeyloraModules::FpsHud::ConsumeCollapsedChanged();
+                         // [VEYLORA-CUSTOM END]
     model.details = summary.details;
     model.counters = summary.counters;
     model.fpsOnly = summary.fpsOnly;
     UI::RmlBridge::SyncDocumentVisibilityInFront(g_view->Document(), shown);
     const auto now = std::chrono::steady_clock::now();
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (shown && (changed || VeyloraModules::FpsHud::ConsumeDirty() || now >= g_nextRefresh))
+    // [VEYLORA-CUSTOM END]
     {
         UpdateSummary(model, summary);
         UpdateTimings(model);
+        // [VEYLORA-CUSTOM START: Veylora modification]
         VeyloraModules::FpsHud::UpdateMetrics(model, now);
         if (summary.counters)
             UpdateCounters(model);
@@ -310,6 +337,7 @@ void Update(const FrameSummary& summary)
                                                  "exp_window_label",
                                                  "exp_rate_text",
                                                  "fps_collapsed"};
+        // [VEYLORA-CUSTOM END]
         for (const char* field : Fields)
             g_view->MarkDirty(field);
         g_view->MarkDirty("cpu_available");
@@ -317,17 +345,23 @@ void Update(const FrameSummary& summary)
     }
     if (changed)
         UI::Placement::Invalidate();
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (shown || changed)
         UI::Placement::Update();
     if (shown)
         VeyloraModules::FpsHud::ApplyPositionAndDrag(g_view->Document(), model);
+    // [VEYLORA-CUSTOM END]
 }
 
 void Release()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     VeyloraModules::FpsHud::Reset();
+    // [VEYLORA-CUSTOM END]
     UI::Placement::UnregisterParticipant("diagnostics");
     g_view.reset();
     g_nextRefresh = {};
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 } // namespace UI::Diagnostics
+// [VEYLORA-CUSTOM END]

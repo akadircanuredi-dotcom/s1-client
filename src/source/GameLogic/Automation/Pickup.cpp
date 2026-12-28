@@ -55,9 +55,11 @@ PickupResult PickUpItem(int itemIndex, int maximumDistance)
 
     if (!CheckTile(Hero, &Hero->Object, PickupReach))
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY) ||
             !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path) ||
             Hero->Path.PathNum > maximumDistance + 2)
+        // [VEYLORA-CUSTOM END]
         {
             return PickupResult::NoPath;
         }

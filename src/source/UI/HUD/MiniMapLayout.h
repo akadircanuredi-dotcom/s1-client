@@ -73,6 +73,7 @@ Marker MarkerQuad(const Screen& screen, float heroX, float heroY, float pointX, 
 // turned by `rotation` degrees (the side border lines).
 Quad RotatedQuad(const Screen& screen, float x, float y, float width, float height, float rotation);
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Converts a physical window pixel back into map tile coordinates (0..255, X/Y swapped to match
 // MiniMap.cpp's heroX=PositionY, heroY=PositionX convention).
 bool ScreenToMapTile(const Screen& screen, float heroX, float heroY, float length, float rotation, float mouseX,
@@ -82,4 +83,5 @@ bool ScreenToMapTile(const Screen& screen, float heroX, float heroY, float lengt
 Quad NavPinQuad(const Screen& screen, float heroX, float heroY, float pointX, float pointY, float size, float length,
                 float rotation);
 
+// [VEYLORA-CUSTOM END]
 } // namespace UI::MiniMap

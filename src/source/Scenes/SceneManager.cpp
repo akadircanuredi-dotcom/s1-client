@@ -28,7 +28,9 @@
 #include "Network/RoundTripMeter.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/PlatformInfo.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include "VeyloraGuard/VeyloraGuard.h"
+// [VEYLORA-CUSTOM END]
 #include "Core/Text/Utf8.h"
 #include "Core/Text/WideString.h"
 #include "Render/Text/CUIRenderText.h"
@@ -109,6 +111,7 @@ extern bool g_LastAnimationWasParallel;
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Veylora modification]
 void ClearMousePressState()
 {
     MouseLButtonPush = false;
@@ -117,6 +120,7 @@ void ClearMousePressState()
     Core::Input::ClearPressEdges();
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 static bool g_bShowDebugInfo =
 #ifdef _DEBUG
@@ -125,7 +129,9 @@ static bool g_bShowDebugInfo =
     false;
 #endif
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 static bool g_bShowFpsCounter = true;
+// [VEYLORA-CUSTOM END]
 
 void SetShowDebugInfo(bool enabled)
 {
@@ -134,8 +140,10 @@ void SetShowDebugInfo(bool enabled)
     if (enabled && !g_bShowDebugInfo)
         ResetFrameStats();
     g_bShowDebugInfo = enabled;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (enabled)
         g_bShowFpsCounter = false;
+    // [VEYLORA-CUSTOM END]
 }
 
 bool GetShowDebugInfo()
@@ -146,8 +154,10 @@ bool GetShowDebugInfo()
 void SetShowFpsCounter(bool enabled)
 {
     g_bShowFpsCounter = enabled;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (enabled)
         g_bShowDebugInfo = false;
+    // [VEYLORA-CUSTOM END]
 }
 
 bool GetShowFpsCounter()
@@ -169,8 +179,10 @@ void SetShowGLStats(bool enabled)
 // Frame Statistics Tracker
 //=============================================================================
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 static constexpr int FRAME_HISTORY_SIZE = 300;         // ~5 seconds at 60fps
 static constexpr float MIN_FRAME_TIME_MS = 0.5f;       // clamp to 2000fps max
+// [VEYLORA-CUSTOM END]
 static constexpr double STATS_UPDATE_INTERVAL = 500.0; // ms between percentile recalculations
 static constexpr int MIN_FRAMES_FOR_STATS = 10;
 
@@ -203,12 +215,14 @@ static void UpdateFrameStats()
     if (s_lastFrameTime > 0.0)
     {
         double dt = now - s_lastFrameTime;
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (dt < MIN_FRAME_TIME_MS)
             dt = MIN_FRAME_TIME_MS;
         s_frameTimesMs[s_frameIndex] = static_cast<float>(dt);
         s_frameIndex = (s_frameIndex + 1) % FRAME_HISTORY_SIZE;
         if (s_frameCount < FRAME_HISTORY_SIZE)
             s_frameCount++;
+        // [VEYLORA-CUSTOM END]
     }
     s_lastFrameTime = now;
 
@@ -657,12 +671,15 @@ static void SetWorldClearColor()
 {
     // Convenience: build a 0-255 color at call site; dividing by 256 matches legacy values.
     constexpr float BYTE_TO_FLOAT = 1.f / 256.f;
+    // [VEYLORA-CUSTOM START: Veylora modification]
     auto rgb8 = [](int r, int g, int b)
     { SetClearAndFogColor(r * BYTE_TO_FLOAT, g * BYTE_TO_FLOAT, b * BYTE_TO_FLOAT); };
+    // [VEYLORA-CUSTOM END]
 
     const int world = gMapManager.WorldActive;
 
     if (world == WD_0LORENCIA)
+        // [VEYLORA-CUSTOM START: Veylora modification]
         rgb8(10, 20, 14); // Dark green
     else if (world == WD_2DEVIAS)
         rgb8(0, 0, 10); // Dark navy abyss
@@ -684,6 +701,7 @@ static void SetWorldClearColor()
         rgb8(148, 179, 223); // Light blue
     else
         SetClearAndFogColor(0.f, 0.f, 0.f); // Black (default)
+        // [VEYLORA-CUSTOM END]
 
     mu::GetRenderer().ClearScreen();
 }
@@ -903,6 +921,7 @@ static void PlayWorldAmbientSounds()
     switch (gMapManager.WorldActive)
     {
     case WD_0LORENCIA:
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (HeroTile == 4)
         {
             StopBuffer(SOUND_WIND01, true);
@@ -978,6 +997,7 @@ static void PlayWorldAmbientSounds()
         }
         break;
 #endif // ASG_ADD_MAP_KARUTAN
+        // [VEYLORA-CUSTOM END]
     }
 }
 
@@ -988,14 +1008,18 @@ static void PlayWorldAmbientSounds()
  */
 static void StopInactiveAmbientSounds()
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.WorldActive != WD_2DEVIAS &&
         gMapManager.WorldActive != WD_3NORIA && gMapManager.WorldActive != WD_58ICECITY_BOSS &&
         gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
+    // [VEYLORA-CUSTOM END]
     {
         StopBuffer(SOUND_WIND01, true);
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.InDevilSquare() == false &&
         gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
+    // [VEYLORA-CUSTOM END]
     {
         StopBuffer(SOUND_RAIN01, true);
     }
@@ -1040,7 +1064,9 @@ static void StopInactiveAmbientSounds()
         StopBuffer(SOUND_KARUTAN_INSECT_ENV, true);
     if (gMapManager.WorldActive != WD_81KARUTAN2)
         StopBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, true);
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
 }
 
 /**
@@ -1070,8 +1096,10 @@ static void ManageBackgroundMusic()
     {
         if (Hero->SafeZone)
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             if ((Hero->PositionX) >= 205 && (Hero->PositionX) <= 214 && (Hero->PositionY) >= 13 &&
                 (Hero->PositionY) <= 31)
+            // [VEYLORA-CUSTOM END]
             {
                 PlayMp3(MUSIC_CHURCH);
             }
@@ -1106,66 +1134,80 @@ static void ManageBackgroundMusic()
         StopMp3(MUSIC_DUNGEON);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_7ATLANSE)
     {
         PlayMp3(MUSIC_ATLANS);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_ATLANS);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_10HEAVEN)
     {
         PlayMp3(MUSIC_ICARUS);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_ICARUS);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_8TARKAN)
     {
         PlayMp3(MUSIC_TARKAN);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_TARKAN);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_4LOSTTOWER)
     {
         PlayMp3(MUSIC_LOSTTOWER_A);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_LOSTTOWER_A);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.InHellas(gMapManager.WorldActive))
     {
         PlayMp3(MUSIC_KALIMA);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_KALIMA);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_31HUNTING_GROUND)
     {
         PlayMp3(MUSIC_BC_HUNTINGGROUND);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_BC_HUNTINGGROUND);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_33AIDA)
     {
         PlayMp3(MUSIC_BC_ADIA);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_BC_ADIA);
     }
 
@@ -1185,21 +1227,25 @@ static void ManageBackgroundMusic()
         g_CursedTemple->PlayBGM();
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_51HOME_6TH_CHAR)
     {
         PlayMp3(MUSIC_ELBELAND);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_ELBELAND);
     }
 
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (gMapManager.WorldActive == WD_56MAP_SWAMP_OF_QUIET)
     {
         PlayMp3(MUSIC_SWAMP_OF_QUIET);
     }
     else
     {
+    // [VEYLORA-CUSTOM END]
         StopMp3(MUSIC_SWAMP_OF_QUIET);
     }
 
@@ -1214,7 +1260,9 @@ static void ManageBackgroundMusic()
     g_UnitedMarketPlace.PlayBGM();
 #ifdef ASG_ADD_MAP_KARUTAN
     g_Karutan1.PlayBGM();
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // ASG_ADD_MAP_KARUTAN
+// [VEYLORA-CUSTOM END]
 }
 
 /**
@@ -1263,6 +1311,7 @@ static void LogFrameTiming()
         FrameProfiler::CompletedCounter(Counter::GpuSkinningSubmissions),
         FrameProfiler::CompletedCounter(Counter::CpuSkinningIneligible),
         FrameProfiler::CompletedCounter(Counter::GpuSkinningFailures));
+    // [VEYLORA-CUSTOM START: Veylora modification]
     logger->info("[FRAME timing] terrain={:.2f}ms objects={:.2f}ms characters={:.2f}ms items={:.2f}ms "
                  "effects={:.2f}ms other={:.2f}ms sprites={:.2f}ms particles={:.2f}ms joints={:.2f}ms "
                  "skin_gpu={} skin_cpu_ineligible={} skin_failed={}",
@@ -1274,6 +1323,7 @@ static void LogFrameTiming()
                  FrameProfiler::CompletedCounter(Counter::GpuSkinningSubmissions),
                  FrameProfiler::CompletedCounter(Counter::CpuSkinningIneligible),
                  FrameProfiler::CompletedCounter(Counter::GpuSkinningFailures));
+    // [VEYLORA-CUSTOM END]
 }
 
 /**
@@ -1391,7 +1441,9 @@ void RenderScene(HDC hDC)
     // character and loading scenes on its way back into the game.
     ReconnectManager::Instance().Update();
     UpdateLoginSceneReconnect();
+    // [VEYLORA-CUSTOM START: Veylora modification]
     VeyloraGuard::Tick();
+    // [VEYLORA-CUSTOM END]
 
     g_frameTiming.MarkFrameRendered();
 

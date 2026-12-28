@@ -16,10 +16,12 @@
 #include "World/MapInfra/MapManager.h"
 #include "Camera/CameraProjection.h"
 #include "Camera/CameraState.h"
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include <algorithm>
 #include <cmath>
 #include "UI/Combat/MonsterHealthBar.h"
 #include "UI/Combat/VeyloraMonsterStatsTable.h"
+// [VEYLORA-CUSTOM END]
 #include "UI/HUD/HudStatus.h"
 #include "World/GameMaps/GMBattleCastle.h"
 #include "World/GameMaps/GMHellas.h"
@@ -40,11 +42,13 @@ namespace
 // Draws a segmented monster HP bar centered on centerX/topY; steps sets segment count, scale compresses width.
 void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
 {
+    // [VEYLORA-CUSTOM START: Veylora modification]
     const float borderHeight = 2.f;                 // vertical inset (unscaled)
     const float borderWidth = 2.f * scale;          // horizontal inset
     const float stepSeparatorWidth = 1.f * scale;   // gap between segments
     const float segmentSpan = 80.f * scale;         // total span of the segment track
     const float widthPerStep = segmentSpan / steps; // derived: fewer steps -> wider segments
+    // [VEYLORA-CUSTOM END]
     const float stepsWidth = segmentSpan - 2.f * stepSeparatorWidth;
     const float totalWidth = stepsWidth + borderWidth * 2.f;
 
@@ -60,7 +64,9 @@ void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
     RenderColorQuadARGB((float)x, (float)y, totalWidth, 5.f, 0xFF330000u);
 
     // Inner track.
+    // [VEYLORA-CUSTOM START: Veylora modification]
     RenderColorQuadARGB((float)(x + borderWidth), (float)(y + borderHeight), stepsWidth, 1.f, 0xFF320A00u);
+    // [VEYLORA-CUSTOM END]
 
     // HealthStatus < 0 is the "unknown HP" sentinel; render a full bar for it instead of empty.
     const float clampedHealth = (health < 0.f) ? 1.f : health;
@@ -69,11 +75,14 @@ void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
     // Filled health segments.
     for (int k = 0; k < stepHP; ++k)
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         RenderColorQuadARGB((float)(x + borderWidth + (k * widthPerStep)), (float)(y + borderHeight),
                             widthPerStep - stepSeparatorWidth, 2.f, 0xFFFA0A00u);
+        // [VEYLORA-CUSTOM END]
     }
     DisableAlphaBlend();
 }
+// [VEYLORA-CUSTOM START: Veylora modification]
 // Formatted number helper with comma grouping (e.g. 45200 -> 45,200).
 void FormatWithCommas(int value, wchar_t* outBuf, size_t outCap)
 {
@@ -92,6 +101,7 @@ void FormatWithCommas(int value, wchar_t* outBuf, size_t outCap)
     outBuf[pos] = L'\0';
 }
 } // namespace
+// [VEYLORA-CUSTOM END]
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -288,7 +298,9 @@ void mu::ui::window::CNameWindow::RenderName()
     {
         return;
     }
+// [VEYLORA-CUSTOM START: Veylora modification]
 #endif // GUILD_WAR_EVENT
+// [VEYLORA-CUSTOM END]
 
     // The selected NPC's and player's names are chat tags (RefreshNameTags); a monster's is drawn here.
     if (SelectedNpc == -1 && SelectedCharacter != -1)
@@ -296,6 +308,7 @@ void mu::ui::window::CNameWindow::RenderName()
         const CHARACTER* c = &CharactersClient[SelectedCharacter];
         if (c->Object.Kind == KIND_MONSTER && mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()))
         {
+            // [VEYLORA-CUSTOM START: Veylora modification]
             const auto* stats = UI::Combat::FindMonsterBaseStats(static_cast<int>(c->MonsterIndex));
 
             wchar_t titleBuf[128];
@@ -335,6 +348,7 @@ void mu::ui::window::CNameWindow::RenderName()
                 g_pRenderText->SetTextColor(255, 240, 190, 255);
                 g_pRenderText->SetBgColor(0, 0, 0, 175);
                 g_pRenderText->RenderText(320, 22, hpBuf, 0, 0, RT3_WRITE_CENTER);
+            // [VEYLORA-CUSTOM END]
             }
         }
     }
@@ -395,7 +409,9 @@ void mu::ui::window::CNameWindow::RenderMonsterHealthBars()
 
         CameraProjection::WorldToScreen(g_Camera, Position, &ScreenX, &ScreenY);
 
+        // [VEYLORA-CUSTOM START: Veylora modification]
         if (ScreenX < -100 || ScreenY < -100 || ScreenX > (REFERENCE_WIDTH + 100) || ScreenY > (REFERENCE_HEIGHT + 100))
+        // [VEYLORA-CUSTOM END]
             continue;
 
         // Fixed at ~3/7 width with 8 segments so each stays close to the original thickness.

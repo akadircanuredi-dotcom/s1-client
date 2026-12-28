@@ -117,6 +117,7 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
             break;
         }
     }
+    // [VEYLORA-CUSTOM START: Veylora modification]
     if (pItem->ExcellentFlags > 0)
         m_dwSpecialItem |= RCP_SP_EXCELLENT;
     const bool isEquipRange = pItem->Type >= ITEM_SWORD && pItem->Type <= ITEM_BOOTS + MAX_ITEM_INDEX - 1;
@@ -127,6 +128,7 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
     }
     if (pItem->AncientDiscriminator > 0)
         m_dwSpecialItem |= RCP_SP_SETITEM;
+    // [VEYLORA-CUSTOM END]
     m_b380AddedItem = pItem->option_380;
 
     if (pItem->Type >= ITEM_SWORD && pItem->Type <= ITEM_BOOTS + MAX_ITEM_INDEX - 1)
@@ -162,7 +164,9 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
             m_bySocketSeedID[i] = pItem->SocketSeedID[i];
             m_bySocketSphereLv[i] = pItem->SocketSphereLv[i];
         }
+        // [VEYLORA-CUSTOM START: Veylora modification]
         m_dwSpecialItem &= ~RCP_SP_ADD380ITEM;
+        // [VEYLORA-CUSTOM END]
     }
     m_bySeedSphereID = g_SocketItemMgr.GetSeedShpereSeedID(pItem);
 

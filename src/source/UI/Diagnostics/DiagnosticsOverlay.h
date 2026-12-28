@@ -1,6 +1,8 @@
 #pragma once
 
+// [VEYLORA-CUSTOM START: Veylora modification]
 #include <cstdint>
+// [VEYLORA-CUSTOM END]
 #include <span>
 #include <string>
 #include <vector>
@@ -26,7 +28,9 @@ struct FrameSummary
 };
 
 void Initialize();
+// [VEYLORA-CUSTOM START: Veylora modification]
 void RecordExperienceGain(std::int64_t gained);
 void Update(const FrameSummary& summary);
 void Release();
 } // namespace UI::Diagnostics
+// [VEYLORA-CUSTOM END]

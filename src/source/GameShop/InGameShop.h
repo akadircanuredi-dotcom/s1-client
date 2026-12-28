@@ -61,7 +61,9 @@ public:
     bool UpdateKeyEvent() override;
     float GetLayerDepth() override
     {
+        // [VEYLORA-CUSTOM START: Veylora modification]
         return 10.8f;
+        // [VEYLORA-CUSTOM END]
     }
 
     void OpeningProcess();
