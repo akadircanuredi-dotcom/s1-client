@@ -69,6 +69,7 @@ jobs:
             /src/bin/Data/
             !/src/bin/Data/*
             /src/bin/Data/Interface/
+            /src/bin/Data/Effects/
             /src/bin/Data/Dec2.dat
 
       # Commits, tags and file lists for the diffs and release check, without every past asset version; git fetches
