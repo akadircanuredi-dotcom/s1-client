@@ -179,6 +179,8 @@ void EventScheduleHud::LoadSchedule()
 void EventScheduleHud::BindModel(Rml::DataModelConstructor& c, EventScheduleRmlModel& model)
 {
     c.Bind("expanded", &model.expanded);
+    // rml-contract-unused: left: anchored via RCSS right/bottom
+    // rml-contract-unused: top: anchored via RCSS right/bottom
     c.Bind("left", &model.left);
     c.Bind("top", &model.top);
     c.Bind("summary_text", &model.summaryText);

@@ -85,9 +85,9 @@
 #frame_right {
 	position: absolute;
 	left: 0dp;
-	top: 0dp;
+	top: 30dp;
 	width: 640dp;
-	height: 72dp;
+	height: 42dp;
 	z-index: 0;
 	pointer-events: auto;
 	background-color: transparent;

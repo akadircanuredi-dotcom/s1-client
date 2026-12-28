@@ -7,6 +7,8 @@ body {
 .inv-root {
 	display: block;
 	position: absolute;
+	right: 12dp;
+	bottom: 48dp;
 	font-family: "token(font-body)";
 	pointer-events: none;
 }
@@ -22,7 +24,7 @@ body {
 	background-color: rgba(10, 12, 18, 220);
 	border: 1px rgba(196, 158, 84, 215);
 	border-radius: 11px;
-	cursor: move;
+	cursor: pointer;
 	pointer-events: auto;
 }
 
