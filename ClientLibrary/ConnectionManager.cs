@@ -41,10 +41,12 @@ public unsafe partial class ConnectionManager
     /// </summary>
     private static volatile string? _relay;
 
+    // [VEYLORA-CUSTOM START: Shared VeyloraGuard key for VLP1 transport crypto]
     /// <summary>
     /// The shared VeyloraGuard key enabling VLP1 X25519 + AES-256-GCM transport encryption when configured.
     /// </summary>
     private static volatile byte[]? _guardKey;
+    // [VEYLORA-CUSTOM END]
 
     /// <summary>
     /// Registers the native logger used by managed diagnostics.
@@ -68,6 +70,7 @@ public unsafe partial class ConnectionManager
         _relay = string.IsNullOrWhiteSpace(relay) ? null : relay.Trim();
     }
 
+    // [VEYLORA-CUSTOM START: Native export to pass VeyloraGuard key]
     /// <summary>
     /// Registers the shared VeyloraGuard key used to authenticate VLP1 packet encryption handshakes.
     /// </summary>
@@ -86,6 +89,7 @@ public unsafe partial class ConnectionManager
         new ReadOnlySpan<byte>(keyPtr, keyLength).CopyTo(copy);
         _guardKey = copy;
     }
+    // [VEYLORA-CUSTOM END]
 
     /// <summary>
     /// Starts connecting to the specified host and port and returns the handle at once. Packets sent with the handle
@@ -195,6 +199,7 @@ public unsafe partial class ConnectionManager
     private static int BeginConnectInner(string host, int port, bool isEncrypted, delegate* unmanaged<int, int, byte*, void> onPacketReceived, delegate* unmanaged<int, void> onDisconnected, delegate* unmanaged<int, void> onOpened)
     {
         var pipe = new DeferredTcpPipe();
+        // [VEYLORA-CUSTOM START: Wrap encrypted transport with VLP1 crypto session]
         var rawInput = pipe.Input;
         var rawOutput = pipe.Output;
         if (isEncrypted && _guardKey is { Length: >= 16 } authKey)
@@ -205,6 +210,7 @@ public unsafe partial class ConnectionManager
             rawInput = transportDecryptor.Reader;
             rawOutput = transportEncryptor.Writer;
         }
+        // [VEYLORA-CUSTOM END]
 
         var encryptor = isEncrypted ? new PipelinedXor32Encryptor(new PipelinedSimpleModulusEncryptor(rawOutput, PipelinedSimpleModulusEncryptor.DefaultClientKey).Writer) : null;
         var decryptor = isEncrypted ? new PipelinedSimpleModulusDecryptor(rawInput, PipelinedSimpleModulusDecryptor.DefaultClientKey) : null;
