@@ -14459,6 +14459,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
             CreateMountSub(MODEL_DARK_HORSE, o->Position, o, pHelper);
         break;
     case MODEL_HORN_OF_FENRIR:
+    {
         int type = MODEL_FENRIR_RED;
         // [VEYLORA-CUSTOM START: Veylora modification]
         switch (HelperVariant)
@@ -14479,6 +14480,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         else
             CreateMountSub(type, o->Position, o, pHelper);
         break;
+    }
     // [VEYLORA-CUSTOM START: Spawn custom mounts (13-200, 13-201) from full equipment update]
     default:
         if (VeyloraModules::CustomItems::IsCustomMountModel(c->Helper.Type))
