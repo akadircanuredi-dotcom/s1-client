@@ -2162,11 +2162,11 @@ void ShowCheatTerminationNotice(uint8_t reason)
     else if (reason == 5)
     {
         msg = "[TR] Oyun yalnizca Veylora Launcher uzerinden baslatilabilir. Lutfen oyunu Launcher ile acin.\n"
-              "[EN] The game must be started via the Veylora Launcher. Please launch the game from the Launcher.\n"
-              "[RU] Запуск игры возможен только через Veylora Launcher. Пожалуйста, запустите игру через Launcher.\n"
+              "[EN] The game can only be started via Veylora Launcher. Please launch the game using the Launcher.\n"
+              "[RU] Запуск игры возможен только через Veylora Launcher. Пожалуйста, откройте игру через Launcher.\n"
               "[PL] Gre mozna uruchomic wylacznie przez Veylora Launcher. Uruchom gre za pomoca Launchera.\n"
-              "[ES] El juego solo puede iniciarse mediante Veylora Launcher. Inicie el juego desde el Launcher.\n"
-              "[PT] O jogo so pode ser iniciado pelo Veylora Launcher. Inicie o jogo pelo Launcher.";
+              "[ES] El juego solo puede iniciarse mediante Veylora Launcher. Por favor, abrelo desde el Launcher.\n"
+              "[PT] O jogo so pode ser iniciado pelo Veylora Launcher. Por favor, abra o jogo pelo Launcher.";
     }
     else if (reason == 6)
     {
@@ -2252,167 +2252,55 @@ bool VerifyLauncherTokenAndFiles()
     }
 
     const std::string token(tokenBuf, tokenLen);
-    const auto tokenHash = VeyloraCrypto::Sha256::Hash(token.data(), token.size());
 
-    if (token.rfind("v2:", 0) == 0)
-    {
-        // Format: v2:<expiryUnixSec>:<nonceHex32>:<sha256Hex64>:<hmacHex64>
-        const size_t p1 = token.find(':', 3);
-        const size_t p2 = p1 != std::string::npos ? token.find(':', p1 + 1) : std::string::npos;
-        const size_t p3 = p2 != std::string::npos ? token.find(':', p2 + 1) : std::string::npos;
-        if (p1 == std::string::npos || p2 == std::string::npos || p3 == std::string::npos ||
-            token.find(':', p3 + 1) != std::string::npos)
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        const std::string expStr = token.substr(3, p1 - 3);
-        const std::string nonceHex = token.substr(p1 + 1, p2 - p1 - 1);
-        const std::string digestHex = token.substr(p2 + 1, p3 - p2 - 1);
-        const std::string hmacHex = token.substr(p3 + 1);
-        if (nonceHex.size() != 32 || digestHex.size() != 64 || hmacHex.size() != 64)
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        char* expEnd = nullptr;
-        const long long expiry = std::strtoll(expStr.c_str(), &expEnd, 10);
-        if (expEnd == expStr.c_str() || *expEnd != '\0')
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        const long long nowSec =
-            std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
-                .count();
-        if (nowSec > expiry + 5 || expiry - nowSec > 120)
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        std::array<uint8_t, 32> providedMac{};
-        std::array<uint8_t, kDigestLength> expectedSha{};
-        if (!ParseHexExact(hmacHex, providedMac.data(), providedMac.size()) ||
-            !ParseHexExact(digestHex, expectedSha.data(), expectedSha.size()))
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        const std::string launchSecret = VEYLORA_OBF_A("VeyloraMU_LaunchGuard_v2_2026!");
-        const std::string signedPayload = "v2:" + expStr + ":" + nonceHex + ":" + digestHex;
-        const auto* secPtr = reinterpret_cast<const uint8_t*>(launchSecret.data());
-        const auto* payPtr = reinterpret_cast<const uint8_t*>(signedPayload.data());
-        const auto expectedMac = VeyloraCrypto::HmacSha256(secPtr, launchSecret.size(), payPtr, signedPayload.size());
-        if (!ConstantTimeEqual(expectedMac.data(), providedMac.data(), expectedMac.size()))
-        {
-            ShowCheatTerminationNotice(5);
-            return false;
-        }
-
-        const auto [actualFnv, actualSha] = ComputeCriticalFilesDigests();
-        if (actualFnv == 0 || !ConstantTimeEqual(actualSha.data(), expectedSha.data(), kDigestLength))
-        {
-            g_filesOk.store(false, std::memory_order_release);
-            ShowCheatTerminationNotice(4);
-            return false;
-        }
-
-        g_expectedFilesDigest = actualFnv;
-        g_expectedFilesSha256 = actualSha;
-        g_hasExpectedFilesSha256 = true;
-        {
-            std::lock_guard<std::mutex> lock(g_digestMutex);
-            g_filesSha256 = actualSha;
-            g_hasFilesSha256 = true;
-            g_launcherTokenHash = tokenHash;
-            g_hasLauncherTokenHash = true;
-        }
-        return true;
-    }
-
-    // Legacy FNV-1a token accepted only when explicitly enabled for rollback/backward compatibility.
-    char legacyBuf[16]{};
-    const DWORD legacyLen = GetEnvironmentVariableA("VEYLORA_ALLOW_LEGACY_LAUNCH_TOKEN", legacyBuf, sizeof(legacyBuf));
-    if (legacyLen == 0 || legacyBuf[0] != '1')
+    // Format: v3:<ticketHex64>:<filesDigestHex64>
+    // The 32-byte Launch Ticket v3 is HMAC-signed solely on the server (zero secrets in client/launcher).
+    if (token.rfind("v3:", 0) != 0)
     {
         ShowCheatTerminationNotice(5);
         return false;
     }
 
-    const size_t p1 = token.find(':');
-    const size_t p2 = p1 != std::string::npos ? token.find(':', p1 + 1) : std::string::npos;
-    if (p1 == std::string::npos || p2 == std::string::npos || token.find(':', p2 + 1) != std::string::npos)
+    const size_t sep = token.find(':', 3);
+    if (sep == std::string::npos || token.find(':', sep + 1) != std::string::npos)
     {
         ShowCheatTerminationNotice(5);
         return false;
     }
 
-    const std::string tsStr = token.substr(0, p1);
-    const std::string digestHex = token.substr(p1 + 1, p2 - p1 - 1);
-    const std::string sigHex = token.substr(p2 + 1);
-    if (digestHex.size() != 16 || sigHex.size() != 16)
+    const std::string ticketHex = token.substr(3, sep - 3);
+    const std::string digestHex = token.substr(sep + 1);
+    if (ticketHex.size() != 64 || digestHex.size() != 64)
     {
         ShowCheatTerminationNotice(5);
         return false;
     }
 
-    char* tsEnd = nullptr;
-    const long long ts = std::strtoll(tsStr.c_str(), &tsEnd, 10);
-    if (tsEnd == tsStr.c_str() || *tsEnd != '\0')
-    {
-        ShowCheatTerminationNotice(5);
-        return false;
-    }
-
-    const long long nowSec =
-        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    if (nowSec - ts > 300 || ts - nowSec > 300)
-    {
-        ShowCheatTerminationNotice(5);
-        return false;
-    }
-
-    const std::string payload = tsStr + ":" + digestHex + ":" + VEYLORA_OBF_A("VeyloraMU_LaunchGuard_2026");
-    uint64_t expectedSig = 14695981039346656037ULL;
-    Fnv1aUpdate(expectedSig, payload.data(), payload.size());
-
-    char* sigEnd = nullptr;
-    const uint64_t providedSig = std::strtoull(sigHex.c_str(), &sigEnd, 16);
-    if (sigEnd == sigHex.c_str() || *sigEnd != '\0' || providedSig != expectedSig)
-    {
-        ShowCheatTerminationNotice(5);
-        return false;
-    }
-
-    char* digestEnd = nullptr;
-    const uint64_t expectedDigest = std::strtoull(digestHex.c_str(), &digestEnd, 16);
-    if (digestEnd == digestHex.c_str() || *digestEnd != '\0' || expectedDigest == 0)
+    std::array<uint8_t, kDigestLength> ticketBytes{};
+    std::array<uint8_t, kDigestLength> expectedSha{};
+    if (!ParseHexExact(ticketHex, ticketBytes.data(), ticketBytes.size()) || ticketBytes[0] != 0x03u ||
+        !ParseHexExact(digestHex, expectedSha.data(), expectedSha.size()))
     {
         ShowCheatTerminationNotice(5);
         return false;
     }
 
     const auto [actualFnv, actualSha] = ComputeCriticalFilesDigests();
-    if (actualFnv == 0 || actualFnv != expectedDigest)
+    if (actualFnv == 0 || !ConstantTimeEqual(actualSha.data(), expectedSha.data(), kDigestLength))
     {
         g_filesOk.store(false, std::memory_order_release);
         ShowCheatTerminationNotice(4);
         return false;
     }
 
-    g_expectedFilesDigest = expectedDigest;
+    g_expectedFilesDigest = actualFnv;
     g_expectedFilesSha256 = actualSha;
     g_hasExpectedFilesSha256 = true;
     {
         std::lock_guard<std::mutex> lock(g_digestMutex);
         g_filesSha256 = actualSha;
         g_hasFilesSha256 = true;
-        g_launcherTokenHash = tokenHash;
+        g_launcherTokenHash = ticketBytes;
         g_hasLauncherTokenHash = true;
     }
     return true;
@@ -2725,7 +2613,7 @@ void SendSessionSignalsIfReady()
     std::memcpy(macInput.data(), nonce.data(), kNonceLength);
     std::memcpy(macInput.data() + kNonceLength, g_hwidBytes12.data(), 12);
     uint8_t* body = macInput.data() + kNonceLength + 12;
-    body[0] = 1; // version
+    body[0] = 2; // version 2: body[44..75] holds raw 32-byte server-signed Launch Ticket v3
     body[1] = g_hwidPresentMask;
     body[2] = g_hwidSpoofMask;
     body[3] = envFlags;
