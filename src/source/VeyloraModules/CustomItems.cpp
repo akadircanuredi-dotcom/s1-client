@@ -155,9 +155,15 @@ void RenderCustomMount(const OBJECT* o, bool cloakedOutline)
         return;
     }
 
-    Calc_ObjectAnimation(o, false, 0);
+    if (!Calc_RenderObject(o, false, 0, nullptr, nullptr))
+    {
+        return;
+    }
+
+    const bool useGlobalTransform = !o->EnableBoneMatrix || o->BoneTransform == nullptr;
     vec3_t light = {1.f, 1.f, 1.f};
-    RenderPartObject(o, o->Type, nullptr, light, o->Alpha, 0, 0, 0, false, false, false, 0, RENDER_TEXTURE);
+    RenderPartObject(o, o->Type, nullptr, light, o->Alpha, 0, 0, 0, useGlobalTransform, false, false, 0,
+                     RENDER_TEXTURE);
 }
 
 void SpawnCustomMountEffects(OBJECT* o)
