@@ -42,7 +42,9 @@ jobs:
       actions: read
     outputs:
       linux: ${{ steps.plan.outputs.linux }}
-      macos: ${{ steps.plan.outputs.macos }}
+      # [VEYLORA-CUSTOM START: Disable macOS native CI builds (Windows/Linux only)]
+      macos: 'false'
+      # [VEYLORA-CUSTOM END]
       windows: ${{ steps.plan.outputs.windows }}
       release: ${{ steps.plan.outputs.release }}
       caches-read-at: ${{ steps.caches_read.outputs.at }}
