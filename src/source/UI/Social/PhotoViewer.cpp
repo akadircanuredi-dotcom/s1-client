@@ -619,6 +619,9 @@ void CUIPhotoViewer::SetEquipmentPacket(BYTE* pbyEquip)
     //CHARACTER *c = CharactersClient;
     //CharactersClient = &m_PhotoChar;
 
+    // [VEYLORA-CUSTOM START: Do not leak local player GM CtlCode/crest onto ranking preview characters]
+    m_PhotoChar.CtlCode = 0;
+    // [VEYLORA-CUSTOM END]
     ReadEquipmentExtended(0, 0, pbyEquip, &m_PhotoChar, &m_PhotoHelper);
 
     m_fPhotoHelperScale = m_PhotoHelper.Scale * 0.7f / Hero->Object.Scale;

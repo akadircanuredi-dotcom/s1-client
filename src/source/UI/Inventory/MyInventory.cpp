@@ -1632,10 +1632,16 @@ bool CMyInventory::EquipmentWindowProcess()
                 if (sourceType == STORAGE_TYPE::INVENTORY && iSourceIndex == iTargetIndex)
                 {
                     CInventoryCtrl::BackupPickedItem();
+                    // [VEYLORA-CUSTOM START: Prevent inventory click from leaking to world movement]
+                    ResetMouseLButton();
+                    // [VEYLORA-CUSTOM END]
                 }
                 else
                 {
                     SendRequestEquipmentItem(sourceType, iSourceIndex, pItemObj, STORAGE_TYPE::INVENTORY, iTargetIndex);
+                    // [VEYLORA-CUSTOM START: Prevent wing/equip click from leaking to world movement]
+                    ResetMouseLButton();
+                    // [VEYLORA-CUSTOM END]
                     return true;
                 }
             }
@@ -1766,6 +1772,13 @@ bool CMyInventory::WindowProcess()
     {
         ResetMouseRButton();
     }
+
+    // [VEYLORA-CUSTOM START: Consume left clicks inside inventory panel so character does not walk]
+    if (IsPress(VK_LBUTTON) || IsRelease(VK_LBUTTON))
+    {
+        ResetMouseLButton();
+    }
+    // [VEYLORA-CUSTOM END]
 
     return true;
 }
