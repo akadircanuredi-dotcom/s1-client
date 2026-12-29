@@ -6,6 +6,9 @@
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
 #include "VeyloraGuard/VeyloraGuard.h" // [VEYLORA-CUSTOM]
+// [VEYLORA-CUSTOM START: CrashReporter]
+#include "VeyloraModules/CrashReporter.h"
+// [VEYLORA-CUSTOM END]
 #include "Core/Input/SyntheticInput.h"
 #include "Core/Platform/ErrorDialog.h"
 #include "Core/Platform/GameWindow.h"
@@ -2042,6 +2045,9 @@ void UpdateResolutionDependentSystems()
 
 static void WriteStartupDiagnostics(const wchar_t* executableVersion, const WORD (&fileVersion)[4])
 {
+    // [VEYLORA-CUSTOM START: CrashReporter]
+    VeyloraModules::CrashReporter::Install();
+    // [VEYLORA-CUSTOM END]
     g_ErrorReport.Write(L"\r\n");
     g_ErrorReport.WriteLogBegin();
     g_ErrorReport.AddSeparator();
