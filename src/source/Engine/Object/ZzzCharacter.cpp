@@ -9436,15 +9436,13 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_LIGHT_MARKS, Position, fSize + 0.3f, vLight, Object, Random::Rand() % 360);
         }
         break;
-    // [VEYLORA-CUSTOM START: Bone-attached flame & sparkle effects for custom wings]
-    default:
-        if (VeyloraModules::CustomItems::IsCustomWingModel(Type))
-        {
-            VeyloraModules::CustomItems::SpawnCustomWingEffects(Type, b, bones, o, Object);
-        }
-        break;
-    // [VEYLORA-CUSTOM END]
     }
+    // [VEYLORA-CUSTOM START: Bone-attached flame & sparkle effects for custom wings]
+    if (VeyloraModules::CustomItems::IsCustomWingModel(Type))
+    {
+        VeyloraModules::CustomItems::SpawnCustomWingEffects(Type, b, bones, o, Object);
+    }
+    // [VEYLORA-CUSTOM END]
 }
 } // namespace
 
