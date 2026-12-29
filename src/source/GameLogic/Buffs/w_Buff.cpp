@@ -6,9 +6,30 @@
 #include "w_Buff.h"
 #include "w_BuffScriptLoader.h"
 #include "Core/Utilities/_GlobalFunctions.h"
+// [VEYLORA-CUSTOM START: Central safety guard for Buff::m_Buff pointer integrity]
+#include <cstdint>
+#include <cstring>
+// [VEYLORA-CUSTOM END]
 
 namespace
 {
+// [VEYLORA-CUSTOM START: Verify std::map header pointer looks canonical before dereferencing]
+static bool IsBuffMapHeaderValid(const BuffStateMap& map)
+{
+#ifdef _WIN64
+    std::uintptr_t head = 0;
+    std::memcpy(&head, &map, sizeof(head));
+    // MSVC std::map's first member is _Myhead (must be a non-null canonical user-mode pointer).
+    if (head < 0x10000ULL || head >= 0x0000800000000000ULL)
+    {
+        return false;
+    }
+#else
+    (void)map;
+#endif
+    return true;
+}
+// [VEYLORA-CUSTOM END]
 void GetTokenBufflist(std::list<eBuffState>& outtokenbufflist, const eBuffState curbufftype)
 {
     if (curbufftype >= eBuff_CastleRegimentDefense && curbufftype <= eBuff_CastleRegimentAttack3)
@@ -86,6 +107,12 @@ Buff::~Buff()
 
 bool Buff::isBuff() const
 {
+    // [VEYLORA-CUSTOM START: Central safety guard against corrupted m_Buff header]
+    if (!IsBuffMapHeaderValid(m_Buff))
+    {
+        return false;
+    }
+    // [VEYLORA-CUSTOM END]
     if (m_Buff.size() != 0)
         return true;
     return false;
@@ -255,5 +282,11 @@ void Buff::UnRegisterBuff(std::list<eBuffState> buffstate)
 
 void Buff::ClearBuff()
 {
+    // [VEYLORA-CUSTOM START: Central safety guard against corrupted m_Buff header]
+    if (!IsBuffMapHeaderValid(m_Buff))
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     m_Buff.clear();
 }

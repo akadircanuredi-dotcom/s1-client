@@ -2938,6 +2938,10 @@ void Attack(CHARACTER* c)
         MouseRButtonPush = false;
         MouseRButton = false;
         MouseRButtonPress = 0;
+        // [VEYLORA-CUSTOM START: Clear left click while over UI so unequip/equip clicks do not leak to world move]
+        MouseLButtonPush = false;
+        MouseLButton = false;
+        // [VEYLORA-CUSTOM END]
 
         return;
     }

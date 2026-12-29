@@ -501,10 +501,16 @@ bool MoveLeaves()
         // [VEYLORA-CUSTOM START: Veylora modification]
         else if (weather == 2)
             iMaxLeaves = 50;
+        // [VEYLORA-CUSTOM END]
     }
     else if (gMapManager.WorldActive == WD_2DEVIAS)
     {
+        // [VEYLORA-CUSTOM START: Never exceed actual Leaves[] array size (fixes Effects[] memory corruption across all maps!)]
+#ifdef DEVIAS_XMAS_EVENT
         iMaxLeaves = MAX_LEAVES_DOUBLE;
+#else
+        iMaxLeaves = MAX_LEAVES;
+#endif
         // [VEYLORA-CUSTOM END]
     }
     if (RainCurrent > RainTarget)
@@ -632,12 +638,12 @@ void RenderLeaves()
         out.SetState({.blend = Blend::AlphaTest});
     }
 
-    // [VEYLORA-CUSTOM START: Veylora modification]
-    int iMaxLeaves = (gMapManager.WorldActive == WD_2DEVIAS) ? MAX_LEAVES_DOUBLE : MAX_LEAVES;
+    // [VEYLORA-CUSTOM START: Never exceed actual Leaves[] array size (fixes Effects[] memory corruption across all maps!)]
 #ifdef DEVIAS_XMAS_EVENT
-    if (World == WD_2DEVIAS)
-        iMaxLeaves = MAX_LEAVES_DOUBLE;
-#endif // DEVIAS_XMAS_EVENT
+    int iMaxLeaves = (gMapManager.WorldActive == WD_2DEVIAS) ? MAX_LEAVES_DOUBLE : MAX_LEAVES;
+#else
+    int iMaxLeaves = MAX_LEAVES;
+#endif
     for (int i = 0; i < iMaxLeaves; i++)
     {
         const PARTICLE* o = &Leaves[i];

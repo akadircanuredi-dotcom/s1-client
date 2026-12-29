@@ -809,6 +809,12 @@ bool CMyInventory::UpdateMouseEvent()
 
 bool CMyInventory::IsPointerOverPanel() const
 {
+    // [VEYLORA-CUSTOM START: Always treat hovered equipment slots (incl. wings) as inside the panel]
+    if (m_iPointedSlot != -1)
+    {
+        return true;
+    }
+    // [VEYLORA-CUSTOM END]
     // #panel takes no pointer events, so the grid's clicks stay native; its drawn box still holds
     // the pointer.
     Rml::ElementDocument* document = m_RmlView.Document();
