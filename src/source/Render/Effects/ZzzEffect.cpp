@@ -7778,10 +7778,44 @@ void MoveEffects()
     Render::Effects::Systems::UpdateGameSystems();
 }
 
+// [VEYLORA-CUSTOM START: Avoid OBJECT copy constructor copying Effects[]/g_SkillEffects m_BuffMap]
+static void CopyEffectForWeaponRender(OBJECT& dst, const OBJECT& src)
+{
+    dst.Live = src.Live;
+    dst.Visible = src.Visible;
+    dst.LightEnable = src.LightEnable;
+    dst.AlphaEnable = src.AlphaEnable;
+    dst.EnableShadow = src.EnableShadow;
+    dst.Type = src.Type;
+    dst.SubType = src.SubType;
+    dst.HiddenMesh = src.HiddenMesh;
+    dst.BlendMesh = src.BlendMesh;
+    dst.CurrentAction = src.CurrentAction;
+    dst.PriorAction = src.PriorAction;
+    dst.Scale = src.Scale;
+    dst.BlendMeshLight = src.BlendMeshLight;
+    dst.BlendMeshTexCoordU = src.BlendMeshTexCoordU;
+    dst.BlendMeshTexCoordV = src.BlendMeshTexCoordV;
+    dst.Gravity = src.Gravity;
+    dst.AnimationFrame = src.AnimationFrame;
+    dst.PriorAnimationFrame = src.PriorAnimationFrame;
+    dst.Alpha = src.Alpha;
+    dst.Owner = src.Owner;
+    VectorCopy(src.Light, dst.Light);
+    VectorCopy(src.Direction, dst.Direction);
+    VectorCopy(src.Position, dst.Position);
+    VectorCopy(src.Angle, dst.Angle);
+    VectorCopy(src.HeadAngle, dst.HeadAngle);
+}
+// [VEYLORA-CUSTOM END]
+
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
 void RenderWheelWeapon(const OBJECT* effect)
 {
-    OBJECT weapon = *effect;
+    // [VEYLORA-CUSTOM START: Avoid copying m_BuffMap from effect pool OBJECT]
+    OBJECT weapon;
+    CopyEffectForWeaponRender(weapon, *effect);
+    // [VEYLORA-CUSTOM END]
     const Random::DrawnAs drawnAs(&weapon, effect);
     OBJECT* o = &weapon;
     o->Angle[2] += o->Direction[2];
@@ -7810,7 +7844,10 @@ void RenderFuryStrike(const OBJECT* effect)
 {
     if (effect->LifeTime > 10.f && effect->Kind == 0)
     {
-        OBJECT weapon = *effect;
+        // [VEYLORA-CUSTOM START: Avoid copying m_BuffMap from effect pool OBJECT]
+        OBJECT weapon;
+        CopyEffectForWeaponRender(weapon, *effect);
+        // [VEYLORA-CUSTOM END]
         const Random::DrawnAs drawnAs(&weapon, effect);
         OBJECT* o = &weapon;
         vec3_t p, Light, Angle;
@@ -8171,11 +8208,12 @@ void RenderEffects(bool bRenderBlendMesh)
                 {
                     RenderObject(o);
 
-                    // Its mirror image above the gate.
-                    OBJECT mirror = *o;
-                    const Random::DrawnAs drawnAs(&mirror, o);
-                    mirror.Position[2] = o->StartPosition[2] + 400.f - (o->Position[2] - o->StartPosition[2]);
-                    RenderObject(&mirror);
+                    // [VEYLORA-CUSTOM START: Mirror gate plane in place without copying m_BuffMap]
+                    const float savedZ = o->Position[2];
+                    o->Position[2] = o->StartPosition[2] + 400.f - (savedZ - o->StartPosition[2]);
+                    RenderObject(o);
+                    o->Position[2] = savedZ;
+                    // [VEYLORA-CUSTOM END]
                 }
                 break;
 

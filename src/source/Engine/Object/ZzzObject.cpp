@@ -33,6 +33,9 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "UI/Inventory/ItemMng.h"
 #include "Render/Effects/ZzzEffect.h"
+// [VEYLORA-CUSTOM START: Needed for IsEffectPoolObject guard covering g_SkillEffects]
+#include "GameLogic/Skills/SkillEffectMgr.h"
+// [VEYLORA-CUSTOM END]
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Audio/DSPlaySound.h"
@@ -549,10 +552,19 @@ static void LittleSantaLight(int type, vec3_t light)
     }
 }
 
-// [VEYLORA-CUSTOM START: Guard buff map reads on Effects[] pool objects (avoids crash at Main.exe + 0xA8A24E)]
+// [VEYLORA-CUSTOM START: Guard buff map reads on Effects[] and g_SkillEffects pool objects (avoids crash at Main.exe + 0xA8A24E)]
 static bool IsEffectPoolObject(const OBJECT* o)
 {
-    return o != nullptr && o >= &Effects[0] && o < &Effects[MAX_EFFECTS];
+    if (o == nullptr)
+    {
+        return false;
+    }
+    if (o >= &Effects[0] && o < &Effects[MAX_EFFECTS])
+    {
+        return true;
+    }
+    const OBJECT* skillBase = g_SkillEffects.GetEffect(0);
+    return skillBase != nullptr && o >= skillBase && o < skillBase + g_SkillEffects.GetSize();
 }
 // [VEYLORA-CUSTOM END]
 
@@ -5805,7 +5817,12 @@ void ItemObjectAttribute(OBJECT* o)
     o->BlendMeshTexCoordV = 0.f;
     o->HiddenMesh = -1;
     o->Scale = 0.8f;
-    g_CharacterClearBuff(o);
+    // [VEYLORA-CUSTOM START: Skip clearing m_BuffMap on Effects[]/g_SkillEffects pool objects]
+    if (!IsEffectPoolObject(o))
+    {
+        g_CharacterClearBuff(o);
+    }
+    // [VEYLORA-CUSTOM END]
     if (o->Type >= MODEL_SPEAR && o->Type <= MODEL_PLATINA_STAFF)
         o->Scale = 0.7f;
     // The glow values of item types are their effects (Data/Effects/Effects.json, design L27).
