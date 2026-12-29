@@ -6,6 +6,7 @@
 
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/Movement/FrameTime.h"
+#include "Engine/Object/ObjectPose.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Models/ZzzBMD.h"
@@ -168,26 +169,120 @@ void RenderCustomMount(const OBJECT* o, bool cloakedOutline)
 
 void SpawnCustomMountEffects(OBJECT* o)
 {
-    if (o == nullptr || !o->Live || o->Alpha < 0.1f)
+    if (o == nullptr || !o->Live || o->Alpha < 0.1f || Models == nullptr)
+    {
+        return;
+    }
+
+    BMD* b = &Models[o->Type];
+    if (b == nullptr || b->NumBones <= 0)
+    {
+        return;
+    }
+
+    const bool isShiningTail = (Data::Items::ToItemType(o->Type) == CustomMountShiningTail);
+    const int slot = isShiningTail ? 0 : 1;
+
+    struct MountEffectBones
+    {
+        bool initialized = false;
+        int paws[4] = {-1, -1, -1, -1};
+        int head = -1;
+        int chest = -1;
+    };
+    static MountEffectBones s_bones[2];
+    MountEffectBones& bones = s_bones[slot];
+    if (!bones.initialized)
+    {
+        bones.initialized = true;
+        if (isShiningTail)
+        {
+            bones.paws[0] = b->FindBone("Bip001 L Foot");
+            bones.paws[1] = b->FindBone("Bip001 R Foot");
+            bones.paws[2] = b->FindBone("Bip001 L Hand");
+            bones.paws[3] = b->FindBone("Bip001 R Hand");
+            bones.head = b->FindBone("Bip001 Head");
+            bones.chest = b->FindBone("Bip001 Spine2");
+        }
+        else
+        {
+            bones.paws[0] = b->FindBone("Bip01 L Foot");
+            bones.paws[1] = b->FindBone("Bip01 R Foot");
+            bones.paws[2] = b->FindBone("Bip01 L Hand");
+            bones.paws[3] = b->FindBone("Bip01 R Hand");
+            bones.head = b->FindBone("Bip01 Head");
+            bones.chest = b->FindBone("Bip01 Spine2");
+        }
+    }
+
+    PlaceObjectModel(o, b);
+    const auto pose = Engine::Object::Pose::World(o, b);
+    if (pose == nullptr)
     {
         return;
     }
 
     const float pulse = 0.72f + 0.18f * std::sin(static_cast<float>(WorldTime * 0.004));
-    vec3_t light;
-    vec3_t pos;
-    VectorCopy(o->Position, pos);
-    pos[2] += 35.f * o->Scale;
+    vec3_t zero = {0.f, 0.f, 0.f};
+    vec3_t bonePos;
+    vec3_t bodyGlow;
+    vec3_t pawGlow;
+    vec3_t flameLight;
+    vec3_t sparkLight;
 
-    if (Data::Items::ToItemType(o->Type) == CustomMountShiningTail)
+    if (isShiningTail)
     {
-        Vector(pulse * 0.45f, pulse * 0.78f, pulse * 1.0f, light);
-        CreateSprite(BITMAP_LIGHT, pos, 2.2f * o->Scale, light, o);
+        Vector(pulse * 0.38f, pulse * 0.80f, pulse * 1.0f, bodyGlow);
+        Vector(pulse * 0.35f, pulse * 0.82f, pulse * 1.0f, pawGlow);
+        Vector(0.30f, 0.78f, 1.0f, flameLight);
+        Vector(0.65f, 0.92f, 1.0f, sparkLight);
     }
     else
     {
-        Vector(pulse * 0.30f, pulse * 0.65f, pulse * 1.0f, light);
-        CreateSprite(BITMAP_LIGHT, pos, 2.0f * o->Scale, light, o);
+        Vector(pulse * 0.25f, pulse * 0.60f, pulse * 1.0f, bodyGlow);
+        Vector(pulse * 0.22f, pulse * 0.58f, pulse * 1.0f, pawGlow);
+        Vector(0.18f, 0.52f, 1.0f, flameLight);
+        Vector(0.45f, 0.78f, 1.0f, sparkLight);
+    }
+
+    vec3_t bodyPos;
+    if (bones.chest >= 0 && bones.chest < b->NumBones)
+    {
+        b->TransformPosition(pose[bones.chest], zero, bodyPos);
+    }
+    else
+    {
+        VectorCopy(o->Position, bodyPos);
+        bodyPos[2] += 35.f * o->Scale;
+    }
+    CreateSprite(BITMAP_LIGHT, bodyPos, 1.85f * o->Scale, bodyGlow, o);
+
+    for (int pawIdx : bones.paws)
+    {
+        if (pawIdx < 0 || pawIdx >= b->NumBones)
+        {
+            continue;
+        }
+        b->TransformPosition(pose[pawIdx], zero, bonePos);
+        CreateSprite(BITMAP_LIGHT, bonePos, 0.90f * o->Scale, pawGlow, o);
+        if (rand_fps_check(2))
+        {
+            CreateParticle(BITMAP_FLAME, bonePos, o->Angle, flameLight, 0, 0.58f * o->Scale);
+        }
+        if (rand_fps_check(3))
+        {
+            CreateParticle(BITMAP_SPARK, bonePos, o->Angle, sparkLight, 0, 0.72f * o->Scale);
+        }
+    }
+
+    if (bones.head >= 0 && bones.head < b->NumBones)
+    {
+        b->TransformPosition(pose[bones.head], zero, bonePos);
+        CreateSprite(BITMAP_LIGHT, bonePos, 1.15f * o->Scale, pawGlow, o);
+        if (rand_fps_check(4))
+        {
+            CreateParticle(BITMAP_SPARK, bonePos, o->Angle, sparkLight, 0, 0.60f * o->Scale);
+        }
     }
 }
 } // namespace VeyloraModules::CustomItems

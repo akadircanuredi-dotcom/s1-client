@@ -127,10 +127,23 @@
 	z-index: 4;
 }
 
+@keyframes look3-orb-pulse {
+	from { opacity: 0.86; }
+	to   { opacity: 1.0; }
+}
+
 .gauge-fill-vertical { position: absolute; left: 0; bottom: 0; width: 100%; }
-.gauge-fill-hp { decorator: image(look3-orb-red cover left bottom); }
-.gauge-fill-hp.poisoned { decorator: image(look3-orb-grn cover left bottom); }
-.gauge-fill-mp { decorator: image(look3-orb-blu cover left bottom); }
+.gauge-fill-hp {
+	decorator: image(look3-orb-red cover left bottom);
+	animation: 2.2s quadratic-in-out infinite alternate look3-orb-pulse;
+}
+.gauge-fill-hp.poisoned {
+	decorator: image(look3-orb-green cover left bottom);
+}
+.gauge-fill-mp {
+	decorator: image(look3-orb-blue cover left bottom);
+	animation: 2.5s quadratic-in-out infinite alternate look3-orb-pulse;
+}
 
 /* SD fills left-to-right; AG fills right-to-left toward the Mana orb (matching Takumi Look-3). */
 #bar_sd .gauge-fill-vertical, #bar_ag .gauge-fill-vertical { display: none; }
