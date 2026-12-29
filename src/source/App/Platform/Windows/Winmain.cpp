@@ -27,6 +27,7 @@
 #define WIN32_EXTRA_LEAN
 
 #include <clocale>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <optional>
@@ -2784,4 +2785,9 @@ bool StartClient(char* szCmdLine)
 void ShutdownClient()
 {
     g_teardown.Unwind();
+    // [VEYLORA-CUSTOM START: Safe Windows exit bypassing corrupted static Effects[] destructor]
+#ifdef _WIN32
+    std::_Exit(0);
+#endif
+    // [VEYLORA-CUSTOM END]
 }

@@ -2994,12 +2994,18 @@ spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_D
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_FENRIR	CreateEffect(BITMAP_MAGIC + 1)	1	native
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	ITEM_HORN_OF_UNIRIA	CreateEffect(BITMAP_MAGIC + 1)	1	native
 spawn	UI/Inventory/MyInventory.cpp	CMyInventory::CreatePetOrMount	default	CreateEffect(BITMAP_MAGIC + 1)	1	native
-spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_FLAME)	1	native
-spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_SPARK)	1	native
-spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_SPARK)	2	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_FIRE_HIK1_MONO)	1	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_FIRE_HIK1_MONO)	2	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_FLAME)	1	removed:replaced by BITMAP_FIRE_HIK1_MONO from Takumi av-code45.pak
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_SPARK)	1	removed:replaced by BITMAP_LIGHT_MARKS from Takumi av-code45.pak
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BITMAP_SPARK)	2	removed:replaced by BITMAP_IMPACT from Takumi av-code45.pak
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_IMPACT)	1	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_IMPACT)	2	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	1	native
-spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	2	native
-spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	3	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	2	removed:replaced by BITMAP_LIGHT_MARKS from Takumi av-code45.pak
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	3	removed:replaced by BITMAP_IMPACT from Takumi av-code45.pak
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT_MARKS)	1	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT_MARKS)	2	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateParticle(BITMAP_FLAME)	1	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateParticle(BITMAP_SPARK)	1	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateSprite(BITMAP_LIGHT)	1	native
