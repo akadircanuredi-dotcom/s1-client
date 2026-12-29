@@ -8208,11 +8208,11 @@ void RenderEffects(bool bRenderBlendMesh)
                 {
                     RenderObject(o);
 
-                    // [VEYLORA-CUSTOM START: Mirror gate plane in place without copying m_BuffMap]
-                    const float savedZ = o->Position[2];
-                    o->Position[2] = o->StartPosition[2] + 400.f - (savedZ - o->StartPosition[2]);
-                    RenderObject(o);
-                    o->Position[2] = savedZ;
+                    // [VEYLORA-CUSTOM START: Mirror gate plane without copying m_BuffMap]
+                    OBJECT mirror;
+                    CopyEffectForWeaponRender(mirror, *o);
+                    mirror.Position[2] = o->StartPosition[2] + 400.f - (o->Position[2] - o->StartPosition[2]);
+                    RenderObject(&mirror);
                     // [VEYLORA-CUSTOM END]
                 }
                 break;
