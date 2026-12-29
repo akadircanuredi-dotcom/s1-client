@@ -9,6 +9,7 @@
 #include "UI/HUD/MiniMapLayout.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+#include "VeyloraModules/HudInputGuard.h"
 #include "World/MapInfra/MapManager.h"
 
 #include <algorithm>
@@ -105,6 +106,12 @@ void RadarMiniMap::HandleClick(const RadarMiniMapContext& ctx)
     if (Hero == nullptr || Hero->Dead > 0 || !ctx.onNavigate)
         return;
 
+    if (HudInputGuard::IsPointBlockedForBackgroundHud({m_posX + m_pendingClickX, m_posY + m_pendingClickY},
+                                                      HudInputGuard::kRadarHudDepth))
+    {
+        return;
+    }
+
     const float half = kRadarSize * 0.5f;
     const float dx = m_pendingClickX - half;
     const float dy = m_pendingClickY - half;
@@ -150,6 +157,12 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_toggle",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = false;
                             m_dragMoved = false;
@@ -166,6 +179,13 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_drag_start",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -178,6 +198,13 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_pill_mousedown",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -190,6 +217,12 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_zoom_in",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             AdjustZoom(0.25f);
                             PlayBuffer(SOUND_CLICK01);
@@ -197,6 +230,12 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_zoom_out",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             AdjustZoom(-0.25f);
                             PlayBuffer(SOUND_CLICK01);
@@ -204,6 +243,12 @@ void RadarMiniMap::BindModel(Rml::DataModelConstructor& c, RadarMiniMapRmlModel&
     c.BindEventCallback("radar_nav_cancel",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kRadarHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_pendingCancelNav = true;
                             PlayBuffer(SOUND_CLICK01);
@@ -277,7 +322,11 @@ void RadarMiniMap::Update(const RadarMiniMapContext& ctx)
         const float boxH = m_collapsed ? kRadarCollapsedSize : kRadarSize;
         const bool insideRadar = g_fWindowMouseX >= m_posX && g_fWindowMouseX <= (m_posX + boxW) &&
                                  g_fWindowMouseY >= m_posY && g_fWindowMouseY <= (m_posY + boxH);
-        if (!insideRadar && ctx.onCancelNav)
+        const bool blockedByUi =
+            HudInputGuard::IsPointBlockedForBackgroundHud({g_fWindowMouseX, g_fWindowMouseY},
+                                                          HudInputGuard::kRadarHudDepth) ||
+            (g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud());
+        if (!insideRadar && !blockedByUi && ctx.onCancelNav)
         {
             ctx.onCancelNav();
         }
@@ -312,10 +361,17 @@ void RadarMiniMap::Update(const RadarMiniMapContext& ctx)
     SyncField(m_impl->view->Binder(), &RadarMiniMapRmlModel::left, "left", m_posX);
     SyncField(m_impl->view->Binder(), &RadarMiniMapRmlModel::top, "top", m_posY);
 
-    if (m_collapsed)
-        return;
+    if (!m_collapsed)
+    {
+        SyncMap(ctx);
+    }
 
-    SyncMap(ctx);
+    const bool pointerBlocked =
+        !m_dragActive &&
+        HudInputGuard::IsPointBlockedForBackgroundHud({g_fWindowMouseX, g_fWindowMouseY},
+                                                      HudInputGuard::kRadarHudDepth);
+    HudInputGuard::SyncInteractivePointerEvents(
+        m_impl->view->Document(), {".radar-pill", ".radar-hit", ".radar-ctrl"}, pointerBlocked);
 }
 
 void RadarMiniMap::SyncMap(const RadarMiniMapContext& ctx)

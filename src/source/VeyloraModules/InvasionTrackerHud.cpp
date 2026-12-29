@@ -8,6 +8,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+#include "VeyloraModules/HudInputGuard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -155,6 +156,13 @@ void InvasionTrackerHud::BindModel(Rml::DataModelConstructor& c, InvasionTracker
     c.BindEventCallback("inv_tracker_pill_mousedown",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kInvasionTrackerHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -167,6 +175,13 @@ void InvasionTrackerHud::BindModel(Rml::DataModelConstructor& c, InvasionTracker
     c.BindEventCallback("inv_tracker_drag_start",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kInvasionTrackerHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -179,6 +194,12 @@ void InvasionTrackerHud::BindModel(Rml::DataModelConstructor& c, InvasionTracker
     c.BindEventCallback("inv_tracker_close",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kInvasionTrackerHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = false;
                             m_dragMoved = false;
@@ -262,6 +283,13 @@ void InvasionTrackerHud::Update(bool fullMiniMapVisible)
     SyncField(m_impl->view->Binder(), &InvasionTrackerRmlModel::expanded, "expanded", m_expanded);
     SyncField(m_impl->view->Binder(), &InvasionTrackerRmlModel::left, "left", m_posX);
     SyncField(m_impl->view->Binder(), &InvasionTrackerRmlModel::top, "top", m_posY);
+
+    const bool pointerBlocked =
+        !m_dragActive &&
+        HudInputGuard::IsPointBlockedForBackgroundHud({g_fWindowMouseX, g_fWindowMouseY},
+                                                      HudInputGuard::kInvasionTrackerHudDepth);
+    HudInputGuard::SyncInteractivePointerEvents(
+        m_impl->view->Document(), {".inv-pill", ".inv-title", ".inv-close-btn"}, pointerBlocked);
 
     std::vector<InvasionTrackerEntry> snapshot;
     unsigned long long rev = 0;

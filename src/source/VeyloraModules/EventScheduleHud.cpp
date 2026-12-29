@@ -9,6 +9,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+#include "VeyloraModules/HudInputGuard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -194,6 +195,13 @@ void EventScheduleHud::BindModel(Rml::DataModelConstructor& c, EventScheduleRmlM
     c.BindEventCallback("event_timer_pill_mousedown",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kEventScheduleHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -206,6 +214,13 @@ void EventScheduleHud::BindModel(Rml::DataModelConstructor& c, EventScheduleRmlM
     c.BindEventCallback("event_timer_drag_start",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (!HudInputGuard::IsLeftMouseEvent(event) ||
+                                HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kEventScheduleHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = true;
                             m_dragMoved = false;
@@ -218,6 +233,12 @@ void EventScheduleHud::BindModel(Rml::DataModelConstructor& c, EventScheduleRmlM
     c.BindEventCallback("event_timer_close",
                         [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                         {
+                            if (HudInputGuard::IsPointBlockedForBackgroundHud(
+                                    HudInputGuard::EventMousePoint(event, g_fWindowMouseX, g_fWindowMouseY),
+                                    HudInputGuard::kEventScheduleHudDepth))
+                            {
+                                return;
+                            }
                             event.StopPropagation();
                             m_dragActive = false;
                             m_dragMoved = false;
@@ -304,6 +325,13 @@ void EventScheduleHud::Update(bool fullMiniMapVisible)
     SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::expanded, "expanded", m_expanded);
     SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::left, "left", m_posX);
     SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::top, "top", m_posY);
+
+    const bool pointerBlocked =
+        !m_dragActive &&
+        HudInputGuard::IsPointBlockedForBackgroundHud({g_fWindowMouseX, g_fWindowMouseY},
+                                                      HudInputGuard::kEventScheduleHudDepth);
+    HudInputGuard::SyncInteractivePointerEvents(
+        m_impl->view->Document(), {".et-pill", ".et-title", ".et-close-btn"}, pointerBlocked);
 
     const std::time_t nowUtc = std::time(nullptr);
     if (static_cast<long long>(nowUtc) == m_lastSecond)

@@ -193,8 +193,10 @@ void BindModel(Rml::DataModelConstructor& constructor, UI::Diagnostics::Diagnost
     constructor.Bind("fps_collapsed", &model.fpsCollapsed);
 
     constructor.BindEventCallback("diag_drag_start",
-                                  [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                                  [](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList&)
                                   {
+                                      if (event.GetParameter<int>("button", 0) != 0)
+                                          return;
                                       if (!g_boundModel || !g_boundDoc)
                                           return;
                                       if (!g_boundModel->fpsOnly || g_boundModel->details || g_boundModel->counters)
