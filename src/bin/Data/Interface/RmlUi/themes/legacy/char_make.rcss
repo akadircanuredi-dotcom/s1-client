@@ -63,10 +63,10 @@ body.scene-dialog-scale { font-size: 1px; }
 .job-btn[job="wizard"]       { top: 131rem; }
 .job-btn[job="knight"]       { top: 157rem; }
 .job-btn[job="elf"]          { top: 183rem; }
-.job-btn[job="summoner"]     { top: 209rem; }
-.job-btn[job="rage-fighter"] { top: 246rem; }
-.job-btn[job="dark"]         { top: 272rem; }
-.job-btn[job="dark-lord"]    { top: 298rem; }
+.job-btn[job="summoner"]     { display: none; }
+.job-btn[job="rage-fighter"] { display: none; }
+.job-btn[job="dark"]         { top: 220rem; }
+.job-btn[job="dark-lord"]    { top: 246rem; }
 .job-btn.checked {
 	decorator: image(charmake-job-checked);
 	color: token(text-primary);
