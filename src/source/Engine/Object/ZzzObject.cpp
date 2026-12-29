@@ -549,11 +549,24 @@ static void LittleSantaLight(int type, vec3_t light)
     }
 }
 
+// [VEYLORA-CUSTOM START: Guard buff map reads on Effects[] pool objects (avoids crash at Main.exe + 0xA8A24E)]
+static bool IsEffectPoolObject(const OBJECT* o)
+{
+    return o != nullptr && o >= &Effects[0] && o < &Effects[MAX_EFFECTS];
+}
+// [VEYLORA-CUSTOM END]
+
 namespace
 {
 // The light of a monster's body under its debuffs: poisoned green, frozen blue.
 void TintByDebuffs(const OBJECT* o, BMD* b)
 {
+    // [VEYLORA-CUSTOM START]
+    if (o == nullptr || IsEffectPoolObject(o))
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     if (g_isCharacterBuff(o, eDeBuff_Poison) && g_isCharacterBuff(o, eDeBuff_Freeze))
     {
         Vector(0.3f, 1.f, 0.8f, b->BodyLight);
@@ -576,6 +589,12 @@ void TintByDebuffs(const OBJECT* o, BMD* b)
 // debuffs, at the monster's opacity (ML-P19): not in a light its body's drawing left behind.
 void DrawDebuffPass(const OBJECT* o, const DrawLook& look, BMD* b)
 {
+    // [VEYLORA-CUSTOM START]
+    if (o == nullptr || IsEffectPoolObject(o))
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     if (g_isCharacterBuff(o, eDeBuff_Freeze))
     {
         TintByDebuffs(o, b);
@@ -7175,48 +7194,51 @@ void RenderPartObjectEffect(const OBJECT* o, int Type, const vec3_t Light, float
     {
         float Luminosity = 1.f;
 
-        if (g_isCharacterBuff(o, eBuff_Cloaking))
+        // [VEYLORA-CUSTOM START: Skip buff map lookups for Effects[] pool objects]
+        const bool checkBuffs = !IsEffectPoolObject(o);
+        if (checkBuffs && g_isCharacterBuff(o, eBuff_Cloaking))
         {
             Alpha = 0.5f;
             Vector(1.f, 1.f, 1.f, b->BodyLight);
             b->RenderBody(RENDER_BRIGHT | RENDER_CHROME5, Alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU * 8.f, look.blendMeshV * 2.f, -1, BITMAP_CHROME2);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_Poison) && g_isCharacterBuff(o, eDeBuff_Freeze))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_Poison) && g_isCharacterBuff(o, eDeBuff_Freeze))
         {
             Vector(Luminosity * 0.3f, Luminosity * 1.f, Luminosity * 1.f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_BlowOfDestruction))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_BlowOfDestruction))
         {
             Vector(Luminosity * 0.3f, Luminosity * 1.f, Luminosity * 1.f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_Poison))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_Poison))
         {
             Vector(Luminosity * 0.3f, Luminosity * 1.f, Luminosity * 0.5f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_Stun))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_Stun))
         {
             Vector(Luminosity * 0.f, Luminosity * 0.f, Luminosity * 1.0f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_Freeze))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_Freeze))
         {
             Vector(Luminosity * 0.3f, Luminosity * 0.5f, Luminosity * 1.f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_BlowOfDestruction))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_BlowOfDestruction))
         {
             Vector(Luminosity * 0.3f, Luminosity * 0.5f, Luminosity * 1.f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
-        else if (g_isCharacterBuff(o, eDeBuff_Harden))
+        else if (checkBuffs && g_isCharacterBuff(o, eDeBuff_Harden))
         {
             Vector(Luminosity * 0.3f, Luminosity * 0.5f, Luminosity * 1.f, b->BodyLight);
             RenderPartObjectBody(b, o, look, Type, Alpha, RenderType);
         }
+        // [VEYLORA-CUSTOM END]
         else if (Level < 3)
         {
             // Some items shine below +3; their glow names the shine (design L30).

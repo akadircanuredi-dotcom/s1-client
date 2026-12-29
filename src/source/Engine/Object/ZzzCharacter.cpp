@@ -9437,12 +9437,6 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         }
         break;
     }
-    // [VEYLORA-CUSTOM START: Bone-attached flame & sparkle effects for custom wings]
-    if (VeyloraModules::CustomItems::IsCustomWingModel(Type))
-    {
-        VeyloraModules::CustomItems::SpawnCustomWingEffects(Type, b, bones, o, Object);
-    }
-    // [VEYLORA-CUSTOM END]
 }
 } // namespace
 
