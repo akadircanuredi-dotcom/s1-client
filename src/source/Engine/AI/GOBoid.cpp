@@ -327,9 +327,14 @@ bool MoveMount(OBJECT* o, bool bForceRender)
         case MODEL_FENRIR_GOLD:
             if ((TerrainWall[TERRAIN_INDEX_REPEAT((int)(o->Owner->Position[0] / TERRAIN_SCALE), (int)(o->Owner->Position[1] / TERRAIN_SCALE))] & TW_SAFEZONE) == TW_SAFEZONE && bForceRender == FALSE)
             {
-                o->Alpha = 0.f;
+                // [VEYLORA-CUSTOM START: Fenrir safe-zone follow]
+                VeyloraModules::CustomItems::UpdateSafeZoneMountFollow(o, b);
+                // [VEYLORA-CUSTOM END]
                 break;
             }
+            // [VEYLORA-CUSTOM START: Fenrir safe-zone follow]
+            o->Scale = 0.9f;
+            // [VEYLORA-CUSTOM END]
 
             if (o->Owner->Teleport == TELEPORT_BEGIN || o->Owner->Teleport == TELEPORT)
             {
