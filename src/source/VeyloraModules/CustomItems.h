@@ -36,6 +36,9 @@ void UpdateSafeZoneMountFollow(OBJECT* o, BMD* b);
 // Renders custom mounts through RenderPartObject so Data/Effects/RenderStyles.json glow layers run.
 void RenderCustomMount(const OBJECT* o, bool cloakedOutline);
 
-// Spawns soft ice-blue ambient glow sprites for custom mounts (Shining Tail / Ghost Horse).
+// Spawns soft ice-blue ambient glow sprites and bone-attached paw flames/sparkles for custom mounts.
 void SpawnCustomMountEffects(OBJECT* o);
+
+// Spawns themed bone-attached glow, flame, and sparkle effects for all 15 custom wings (12-262..267, 12-414..422).
+void SpawnCustomWingEffects(int modelType, BMD* b, float (*bones)[3][4], OBJECT* ownerObj, OBJECT* wingObj);
 } // namespace VeyloraModules::CustomItems

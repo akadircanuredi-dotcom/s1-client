@@ -3000,6 +3000,9 @@ spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateParticle(BI
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	1	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	2	native
 spawn	VeyloraModules/CustomItems.cpp	SpawnCustomMountEffects	-	CreateSprite(BITMAP_LIGHT)	3	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateParticle(BITMAP_FLAME)	1	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateParticle(BITMAP_SPARK)	1	native
+spawn	VeyloraModules/CustomItems.cpp	SpawnCustomWingEffects	-	CreateSprite(BITMAP_LIGHT)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_BLOODY_WITCH_QUEEN	CreateEffect(BITMAP_JOINT_FORCE)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_DEATH_TREE	CreateEffect(MODEL_TREE_ATTACK)	1	native
 spawn	World/GameMaps/GMAida.cpp	M33Aida::AttackEffectAidaMonster	MONSTER_HELL_MAINE	CreateEffect(MODEL_STORM)	1	native
