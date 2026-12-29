@@ -3074,6 +3074,13 @@ static void MoveJoint(JOINT* o, int iIndex)
     switch (o->Type)
     {
     case BITMAP_JOINT_LASER:
+        // [VEYLORA-CUSTOM START: Guard null o->Target in MoveJoint]
+        if (o->Target == nullptr)
+        {
+            o->Live = false;
+            break;
+        }
+        // [VEYLORA-CUSTOM END]
         VectorCopy(o->Target->Position, o->TargetPosition);
         o->TargetPosition[2] += 130.f;
 
@@ -3665,6 +3672,13 @@ static void MoveJoint(JOINT* o, int iIndex)
         }
         else if (o->SubType == 14)
         {
+            // [VEYLORA-CUSTOM START: Guard null o->Target in MoveJoint]
+            if (o->Target == nullptr)
+            {
+                o->Live = false;
+                break;
+            }
+            // [VEYLORA-CUSTOM END]
             if (o->LifeTime < 5)
             {
                 float fLumi = o->LifeTime / 5.f;
@@ -3675,6 +3689,13 @@ static void MoveJoint(JOINT* o, int iIndex)
         }
         else if (o->SubType == 15)
         {
+            // [VEYLORA-CUSTOM START: Guard null o->Target in MoveJoint]
+            if (o->Target == nullptr)
+            {
+                o->Live = false;
+                break;
+            }
+            // [VEYLORA-CUSTOM END]
             o->Velocity += FPS_ANIMATION_FACTOR * 4.f;
 
             VectorCopy(o->Target->Position, p);
@@ -3688,6 +3709,13 @@ static void MoveJoint(JOINT* o, int iIndex)
         }
         else if (o->SubType == 16)
         {
+            // [VEYLORA-CUSTOM START: Guard null o->Target in MoveJoint]
+            if (o->Target == nullptr)
+            {
+                o->Live = false;
+                break;
+            }
+            // [VEYLORA-CUSTOM END]
             o->Velocity += FPS_ANIMATION_FACTOR * 4.f;
 
             VectorCopy(o->Target->Position, p);
@@ -3736,8 +3764,17 @@ static void MoveJoint(JOINT* o, int iIndex)
                 }
                 else
                 {
-                    VectorCopy(o->Target->Position, p);
-                    p[2] += 120.f;
+                    // [VEYLORA-CUSTOM START: Guard null o->Target in MoveJoint]
+                    if (o->Target == nullptr)
+                    {
+                        VectorCopy(o->TargetPosition, p);
+                    }
+                    else
+                    {
+                        VectorCopy(o->Target->Position, p);
+                        p[2] += 120.f;
+                    }
+                    // [VEYLORA-CUSTOM END]
 
                     MoveHumming(o->Position, o->Angle, p, 10.f);
                 }

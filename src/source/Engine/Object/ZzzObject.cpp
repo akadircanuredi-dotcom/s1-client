@@ -352,6 +352,12 @@ void ObjectModelOrigin(const OBJECT* o, vec3_t origin)
 // Where an object's model stands when it is posed and drawn.
 void PlaceObjectModel(const OBJECT* o, BMD* b)
 {
+    // [VEYLORA-CUSTOM START: Guard null/out-of-range model pointer in PlaceObjectModel]
+    if (o == nullptr || b == nullptr || o->Type < 0 || o->Type >= MAX_MODELS)
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     b->BodyHeight = 0.f;
     b->BodyScale = o->Scale;
     b->CurrentAction = o->CurrentAction;

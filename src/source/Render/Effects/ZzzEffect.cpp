@@ -8984,6 +8984,13 @@ void UpdateEffectModelEffects()
         if (!o->Live || o->DrawnFrame != s_effectCullFrame ||
             !Render::Effects::PreviewSlots::Moves(Render::Effects::PreviewSlots::List::Effect, i))
             continue;
+        // [VEYLORA-CUSTOM START: Guard negative o->Type before indexing Models[o->Type]]
+        if (o->Type < 0)
+        {
+            o->Live = false;
+            continue;
+        }
+        // [VEYLORA-CUSTOM END]
         if (o->Type >= MAX_MODELS)
         {
             UpdateDrawnEffectShadowState(o);
