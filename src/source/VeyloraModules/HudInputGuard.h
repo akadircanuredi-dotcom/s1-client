@@ -1,6 +1,6 @@
 #pragma once
 
-#include "UI/Core/InterfaceList.h"
+#include "Core/Globals/InterfaceList.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/InventoryCtrl.h"
@@ -85,14 +85,18 @@ inline void SyncInteractivePointerEvents(Rml::ElementDocument* doc,
         {
             if (el == nullptr)
                 continue;
-            const bool hasLocalOverride = el->GetLocalProperty("pointer-events") != nullptr;
+            const bool hasLocalOverride = el->HasAttribute("data-hud-blocked");
             if (blocked)
             {
                 if (!hasLocalOverride)
+                {
+                    el->SetAttribute("data-hud-blocked", "1");
                     el->SetProperty("pointer-events", "none");
+                }
             }
             else if (hasLocalOverride)
             {
+                el->RemoveAttribute("data-hud-blocked");
                 el->RemoveProperty("pointer-events");
             }
         }
