@@ -7812,6 +7812,12 @@ static void CopyEffectForWeaponRender(OBJECT& dst, const OBJECT& src)
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
 void RenderWheelWeapon(const OBJECT* effect)
 {
+    // [VEYLORA-CUSTOM START: Guard null effect/Owner before reading Owner->Weapon]
+    if (effect == nullptr || effect->Owner == nullptr)
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     // [VEYLORA-CUSTOM START: Avoid copying m_BuffMap from effect pool OBJECT]
     OBJECT weapon;
     CopyEffectForWeaponRender(weapon, *effect);
@@ -7842,6 +7848,12 @@ void RenderWheelWeapon(const OBJECT* effect)
 
 void RenderFuryStrike(const OBJECT* effect)
 {
+    // [VEYLORA-CUSTOM START: Guard null effect/Owner before reading Owner->Weapon]
+    if (effect == nullptr || effect->Owner == nullptr)
+    {
+        return;
+    }
+    // [VEYLORA-CUSTOM END]
     if (effect->LifeTime > 10.f && effect->Kind == 0)
     {
         // [VEYLORA-CUSTOM START: Avoid copying m_BuffMap from effect pool OBJECT]

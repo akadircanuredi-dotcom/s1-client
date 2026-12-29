@@ -2807,6 +2807,16 @@ namespace Render::Effects::Behaviors
     // MODEL_SKILL_WHEEL2
     bool Move_MODEL_SKILL_WHEEL2(OBJECT* o, int index, float Luminosity)
     {
+        // [VEYLORA-CUSTOM START: Guard null Owner before reading Owner->Weapon / Owner->Position]
+        if (o == nullptr || o->Owner == nullptr)
+        {
+            if (o != nullptr)
+            {
+                o->Live = false;
+            }
+            return true;
+        }
+        // [VEYLORA-CUSTOM END]
         vec3_t Light;
         Vector(1.f, 1.f, 1.f, Light);
         vec3_t Angle;
