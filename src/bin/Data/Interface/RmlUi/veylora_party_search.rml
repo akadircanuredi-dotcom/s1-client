@@ -10,7 +10,6 @@
 	<div id="frame_fill"></div>
 	<div id="drag_strip"></div>
 	<div id="window_controls">
-		<button id="btn_refresh" data-event-click="ps_refresh()">R</button>
 		<button id="btn_close_x" data-event-click="ps_close()">x</button>
 	</div>
 	<div id="ps_header">
@@ -28,7 +27,7 @@
 		<div id="ps_empty" data-if="empty">{{empty_text}}</div>
 		<div class="ps-list" data-if="!empty">
 			<div class="ps-row" data-for="entry : entries">
-				<span class="c-lead">{{entry.master}}</span>
+				<span class="c-lead"><img class="ps-crown" src="../Veylora/party_leader.png"/>{{entry.master}}</span>
 				<span class="c-size">{{entry.members}}</span>
 				<span class="c-map">{{entry.map_name}}</span>
 				<span class="c-lvl" data-class-ok="entry.compatible" data-class-bad="!entry.compatible">{{entry.level_text}}</span>

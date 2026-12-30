@@ -10,7 +10,6 @@
 	<div id="frame_fill"></div>
 	<div id="drag_strip"></div>
 	<div id="window_controls">
-		<button id="btn_refresh" data-event-click="ranking_refresh()">R</button>
 		<button id="btn_close_x" data-event-click="ranking_close()">x</button>
 	</div>
 	<div id="rank_header">
