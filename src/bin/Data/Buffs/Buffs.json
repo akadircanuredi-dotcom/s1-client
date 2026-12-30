@@ -319,29 +319,21 @@
       "kind": "buff",
       "group": 6,
       "displayName": {
-        "en": "Infinity Arrow",
-        "es": "Flecha Infinita",
+        "en": "Critical Arrow",
+        "es": "Critical Arrow",
         "id": "Panah Tak Terhingga",
         "ja": "インフィニティアロー",
-        "pt": "Flecha do Infinito",
-        "ru": "Бесконечная стрела",
+        "pt": "Critical Arrow",
+        "ru": "Critical Arrow",
         "uk": "Нескінченна стріла",
         "zh-CN": "无影箭",
-        "zh-TW": "無限箭矢"
+        "zh-TW": "無限箭矢",
+        "tr": "Critical Arrow"
       },
       "description": {
-        "en": "Arrows are not consumed.",
-        "de": "Pfeile werden nicht verbraucht.",
-        "es": "Las flechas no se consumen.",
-        "id": "Panah tidak terpakai.",
-        "ja": "矢が消費されません。",
-        "pl": "Strzały nie są zużywane.",
-        "pt": "As flechas não são consumidas.",
-        "ru": "Стрелы не расходуются.",
-        "tl": "Hindi nauubos ang mga palaso.",
-        "uk": "Стріли не витрачаються.",
-        "zh-CN": "不消耗箭矢。",
-        "zh-TW": "不消耗箭矢。"
+        "en": "Critical hit chance +10%.",
+        "ru": "Шанс крит. удара +10%.",
+        "tr": "Kritik vuruş şansı +%10."
       },
       "valuesFrom": "caster",
       "duration": {
@@ -1540,7 +1532,12 @@
             "values": 15
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Attack speed +15.",
+        "ru": "Скорость атаки +15.",
+        "tr": "Saldırı hızı +15."
+      }
     },
     {
       "number": 45,
@@ -1571,7 +1568,12 @@
             "values": 60
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Defense +60.",
+        "ru": "Защита +60.",
+        "tr": "Savunma +60."
+      }
     },
     {
       "number": 46,
@@ -1605,7 +1607,12 @@
             "values": 30
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Attack power +30.",
+        "ru": "Сила атаки +30.",
+        "tr": "Saldırı gücü +30."
+      }
     },
     {
       "number": 47,
@@ -1639,7 +1646,12 @@
             "values": 30
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Wizardry damage +30.",
+        "ru": "Магический урон +30.",
+        "tr": "Büyü hasarı +30."
+      }
     },
     {
       "number": 48,
@@ -1673,7 +1685,12 @@
             "values": 200
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Max HP +200.",
+        "ru": "Макс. HP +200.",
+        "tr": "Maks. HP +200."
+      }
     },
     {
       "number": 49,
@@ -1707,7 +1724,12 @@
             "values": 300
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Max Mana +300.",
+        "ru": "Макс. MP +300.",
+        "tr": "Maks. Mana +300."
+      }
     },
     {
       "number": 50,
@@ -3019,7 +3041,12 @@
             "values": 20
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Critical damage chance +20%.",
+        "ru": "Шанс крит. удара +20%.",
+        "tr": "Kritik vuruş şansı +%20."
+      }
     },
     {
       "number": 90,
@@ -3053,7 +3080,12 @@
             "values": 20
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "Excellent damage chance +20%.",
+        "ru": "Шанс отл. (Exc) удара +20%.",
+        "tr": "Excellent vuruş şansı +%20."
+      }
     },
     {
       "number": 91,
@@ -4193,7 +4225,12 @@
             "values": 100
           }
         }
-      ]
+      ],
+      "description": {
+        "en": "HP recovery +3%.",
+        "ru": "Регенерация HP +3%.",
+        "tr": "HP yenileme +%3."
+      }
     },
     {
       "number": 129,
@@ -4860,29 +4897,21 @@
       "kind": "buff",
       "group": 6,
       "displayName": {
-        "en": "Infinity Arrow",
-        "es": "Flecha Infinita",
+        "en": "Critical Arrow",
+        "es": "Critical Arrow",
         "id": "Panah Tak Terhingga",
         "ja": "インフィニティアロー",
-        "pt": "Flecha do Infinito",
-        "ru": "Бесконечная стрела",
+        "pt": "Critical Arrow",
+        "ru": "Critical Arrow",
         "uk": "Нескінченна стріла",
         "zh-CN": "无影箭",
-        "zh-TW": "無限箭矢"
+        "zh-TW": "無限箭矢",
+        "tr": "Critical Arrow"
       },
       "description": {
-        "en": "Arrows are not consumed\nand deal more damage.",
-        "de": "Pfeile werden nicht verbraucht\nund verursachen mehr Schaden.",
-        "es": "Las flechas no se consumen\ny causan más daño.",
-        "id": "Panah tidak terpakai\ndan memberi kerusakan lebih besar.",
-        "ja": "矢が消費されず、\nダメージが上昇します。",
-        "pl": "Strzały nie są zużywane\ni zadają więcej obrażeń.",
-        "pt": "As flechas não são consumidas\ne causam mais dano.",
-        "ru": "Стрелы не расходуются\nи наносят больше урона.",
-        "tl": "Hindi nauubos ang mga palaso\nat mas malakas ang pinsala.",
-        "uk": "Стріли не витрачаються\nі завдають більше шкоди.",
-        "zh-CN": "不消耗箭矢，\n且伤害提高。",
-        "zh-TW": "不消耗箭矢，\n且傷害提高。"
+        "en": "Critical hit chance +10%.",
+        "ru": "Шанс крит. удара +10%.",
+        "tr": "Kritik vuruş şansı +%10."
       },
       "family": "infinityArrow",
       "tier": 1,

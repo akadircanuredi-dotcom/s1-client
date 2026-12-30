@@ -147,3 +147,46 @@ body {
 .et-time.open {
 	color: #6ee7b7;
 }
+
+.et-clock-pill {
+	display: block;
+	box-sizing: border-box;
+	min-width: 118px;
+	height: 18px;
+	line-height: 16px;
+	margin-top: 3px;
+	padding: 0 7px;
+	text-align: center;
+	background-color: rgba(10, 12, 18, 210);
+	border: 1px rgba(196, 158, 84, 150);
+	border-radius: 9px;
+	pointer-events: none;
+}
+
+.et-clock-pill.hidden {
+	display: none;
+}
+
+.et-clock-pill-text {
+	display: block;
+	color: #e5e7eb;
+	font-size: 9px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.et-clock-bar {
+	display: block;
+	width: 180px;
+	padding: 4px 8px 5px 8px;
+	border-top: 1px rgba(196, 158, 84, 110);
+	pointer-events: none;
+}
+
+.et-clock-row {
+	display: block;
+	position: relative;
+	width: 180px;
+	height: 17px;
+	line-height: 17px;
+}

@@ -28,7 +28,7 @@ namespace
 constexpr float kPillWidth = 118.f;
 constexpr float kPillHeight = 22.f;
 constexpr float kPanelWidth = 196.f;
-constexpr float kPanelHeight = 176.f;
+constexpr float kPanelHeight = 218.f;
 constexpr float kDragThreshold = 5.f;
 
 template <typename Model, typename T>
@@ -183,6 +183,9 @@ void EventScheduleHud::BindModel(Rml::DataModelConstructor& c, EventScheduleRmlM
     c.Bind("left", &model.left);
     c.Bind("top", &model.top);
     c.Bind("summary_text", &model.summaryText);
+    c.Bind("clock_short", &model.clockShort);
+    c.Bind("local_time_text", &model.localTimeText);
+    c.Bind("server_time_text", &model.serverTimeText);
     c.Bind("any_open", &model.anyOpen);
 
     auto entry = c.RegisterStruct<EventScheduleEntry>();
@@ -347,6 +350,27 @@ void EventScheduleHud::Update(bool fullMiniMapVisible)
 #endif
     const int curSec = utcTm.tm_hour * 3600 + utcTm.tm_min * 60 + utcTm.tm_sec;
     constexpr int kDaySec = 86400;
+
+    // [VEYLORA-CUSTOM START] Update Local Time and Server Time (UTC) clock strings (#64).
+    std::tm localTm{};
+#if defined(_WIN32)
+    localtime_s(&localTm, &nowUtc);
+#else
+    localtime_r(&nowUtc, &localTm);
+#endif
+    char shortClockBuf[64];
+    std::snprintf(shortClockBuf, sizeof(shortClockBuf), "LOC %02d:%02d | SRV %02d:%02d",
+                  localTm.tm_hour, localTm.tm_min, utcTm.tm_hour, utcTm.tm_min);
+    char locBuf[32];
+    std::snprintf(locBuf, sizeof(locBuf), "%02d:%02d:%02d",
+                  localTm.tm_hour, localTm.tm_min, localTm.tm_sec);
+    char srvBuf[32];
+    std::snprintf(srvBuf, sizeof(srvBuf), "%02d:%02d:%02d UTC",
+                  utcTm.tm_hour, utcTm.tm_min, utcTm.tm_sec);
+    SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::clockShort, "clock_short", Rml::String(shortClockBuf));
+    SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::localTimeText, "local_time_text", Rml::String(locBuf));
+    SyncField(m_impl->view->Binder(), &EventScheduleRmlModel::serverTimeText, "server_time_text", Rml::String(srvBuf));
+    // [VEYLORA-CUSTOM END]
 
     std::vector<EventScheduleEntry> entries;
     entries.reserve(m_schedule.size());

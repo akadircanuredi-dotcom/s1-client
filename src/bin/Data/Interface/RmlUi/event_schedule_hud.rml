@@ -10,6 +10,9 @@
 		<div class="et-pill" data-class-hidden="expanded" data-class-open="any_open" data-attr-data-hint="summary_text" data-event-mousedown="event_timer_pill_mousedown">
 			<span class="et-pill-text">EVENT TIME</span>
 		</div>
+		<div class="et-clock-pill" data-class-hidden="expanded">
+			<span class="et-clock-pill-text">{{clock_short}}</span>
+		</div>
 		<div class="et-panel" data-class-hidden="!expanded">
 			<div class="et-header">
 				<div class="et-title" data-event-mousedown="event_timer_drag_start">EVENTS</div>
@@ -19,6 +22,16 @@
 				<div class="et-row" data-for="row : events">
 					<span class="et-name">{{row.name}}</span>
 					<span class="et-time" data-class-open="row.open">{{row.countdown}}</span>
+				</div>
+			</div>
+			<div class="et-clock-bar">
+				<div class="et-clock-row">
+					<span class="et-name">Local Time</span>
+					<span class="et-time">{{local_time_text}}</span>
+				</div>
+				<div class="et-clock-row">
+					<span class="et-name">Server Time</span>
+					<span class="et-time">{{server_time_text}}</span>
 				</div>
 			</div>
 		</div>

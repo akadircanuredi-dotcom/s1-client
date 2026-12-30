@@ -25,6 +25,9 @@ struct EventScheduleRmlModel
     float left = 12.f;
     float top = 32.f;
     Rml::String summaryText = "EVENT TIME";
+    Rml::String clockShort = "LOC --:-- | SRV --:--";
+    Rml::String localTimeText = "--:--:--";
+    Rml::String serverTimeText = "--:--:-- UTC";
     bool anyOpen = false;
     std::vector<EventScheduleEntry> events;
 };
