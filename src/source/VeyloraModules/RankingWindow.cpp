@@ -485,9 +485,6 @@ void CRankingWindow::BindRmlModel(Rml::DataModelConstructor& c, RankingRmlModel&
     c.BindEventCallback("ranking_next",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_pendingCategory = (m_category + 1) % CategoryCount; });
-    c.BindEventCallback("ranking_refresh",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { m_pendingRefresh = true; });
     c.BindEventCallback("ranking_close",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_pendingClose = true; });

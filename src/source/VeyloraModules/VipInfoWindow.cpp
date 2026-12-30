@@ -274,9 +274,6 @@ void CVipInfoWindow::BindRmlModel(Rml::DataModelConstructor& c, VipInfoRmlModel&
     c.Bind("is_gold", &model.isGold);
     c.Bind("loading", &model.loading);
 
-    c.BindEventCallback("vip_refresh",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { m_pendingRefresh = true; });
     c.BindEventCallback("vip_close",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_pendingClose = true; });
