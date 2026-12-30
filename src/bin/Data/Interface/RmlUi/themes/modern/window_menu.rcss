@@ -10,10 +10,10 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking, Commands & VIP Info rows] */
-	top: 202px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for 11 rows (Ranking, Commands, VIP Info, Party Search, Auto Party)] */
+	top: 162px;
 	width: 112px;
-	height: 206px;
+	height: 246px;
 	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	background-color: token(surface-panel);
@@ -75,12 +75,16 @@
 .lines .line:nth-child(3) { top: 73px; }
 .lines .line:nth-child(4) { top: 93px; }
 .lines .line:nth-child(5) { top: 113px; }
-/* [VEYLORA-CUSTOM START: Extra frame tiles & separators for 9-row U menu] */
+/* [VEYLORA-CUSTOM START: Extra frame tiles & separators for 11-row U menu] */
 .frame-middles .frame-middle:nth-child(5) { top: 105px; }
 .frame-middles .frame-middle:nth-child(6) { top: 120px; }
 .frame-middles .frame-middle:nth-child(7) { top: 135px; }
 .frame-middles .frame-middle:nth-child(8) { top: 150px; }
+.frame-middles .frame-middle:nth-child(9) { top: 165px; }
+.frame-middles .frame-middle:nth-child(10) { top: 180px; }
 .lines .line:nth-child(6) { top: 133px; }
 .lines .line:nth-child(7) { top: 153px; }
 .lines .line:nth-child(8) { top: 173px; }
+.lines .line:nth-child(9) { top: 193px; }
+.lines .line:nth-child(10) { top: 213px; }
 /* [VEYLORA-CUSTOM END] */

@@ -174,9 +174,7 @@
       },
       "ground": {
         "rotation": [60, 0, -45]
-      },
-      "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "sword015_2"}
+      }
     },
     {
       "number": 14,

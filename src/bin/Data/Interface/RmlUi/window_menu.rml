@@ -18,10 +18,10 @@
 		<div id="panel">
 			<div id="back"></div>
 			<div id="frame_up"></div>
-			<!-- [VEYLORA-CUSTOM START: Extra frame tiles & separator lines for 9-row U menu] -->
-			<div class="frame-middles"><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div></div>
+			<!-- [VEYLORA-CUSTOM START: Extra frame tiles & separator lines for 11-row U menu] -->
+			<div class="frame-middles"><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div><div class="frame-middle"></div></div>
 			<div id="frame_down"></div>
-			<div class="lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+			<div class="lines"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
 			<!-- [VEYLORA-CUSTOM END] -->
 
 			<div id="rows">

@@ -12,10 +12,10 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking, Commands & VIP Info rows] */
-	top: 224px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for 11 rows (Ranking, Commands, VIP Info, Party Search, Auto Party)] */
+	top: 184px;
 	width: 112px;
-	height: 206px;
+	height: 246px;
 	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	pointer-events: auto;
@@ -26,7 +26,7 @@
 	left: 0;
 	top: 0;
 	width: 112px;
-	height: 206px; /* [VEYLORA-CUSTOM] */
+	height: 246px; /* [VEYLORA-CUSTOM] */
 	box-sizing: border-box;
 	border-width: 1px;
 	border-color: #000000;

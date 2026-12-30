@@ -22,20 +22,20 @@
 #panel {
 	position: absolute;
 	left: 528px;
-	/* [VEYLORA-CUSTOM START: Taller U menu for Ranking, Commands & VIP Info rows] */
-	top: 224px;
+	/* [VEYLORA-CUSTOM START: Taller U menu for 11 rows (Ranking, Commands, VIP Info, Party Search, Auto Party)] */
+	top: 184px;
 	width: 112px;
-	height: 206px;
+	height: 246px;
 	/* [VEYLORA-CUSTOM END] */
 	font-family: "token(font-body)";
 	pointer-events: auto;
 }
 
-#back { position: absolute; left: 0; top: 0; width: 112px; height: 205px; decorator: image(wmenu-back); } /* [VEYLORA-CUSTOM] */
+#back { position: absolute; left: 0; top: 0; width: 112px; height: 245px; decorator: image(wmenu-back); } /* [VEYLORA-CUSTOM] */
 #frame_up { position: absolute; left: 0; top: 0; width: 112px; height: 45px; decorator: image(wmenu-up); }
 .frame-middle { position: absolute; left: 0; width: 112px; height: 15px; decorator: image(wmenu-middle); }
 /* Drawn at REFERENCE_HEIGHT - 50 - 45, over the last middle tile. */
-#frame_down { position: absolute; left: 0; top: 161px; width: 112px; height: 45px; decorator: image(wmenu-down); } /* [VEYLORA-CUSTOM] */
+#frame_down { position: absolute; left: 0; top: 201px; width: 112px; height: 45px; decorator: image(wmenu-down); } /* [VEYLORA-CUSTOM] */
 .line { position: absolute; left: 15px; width: 82px; height: 2px; decorator: image(wmenu-line); }
 
 /* Rows start 20 below the top, 20 tall each, the full 112 wide -- the original's hover boxes. */
@@ -90,12 +90,16 @@
 .lines .line:nth-child(3) { top: 73px; }
 .lines .line:nth-child(4) { top: 93px; }
 .lines .line:nth-child(5) { top: 113px; }
-/* [VEYLORA-CUSTOM START: Extra frame tiles & separators for 9-row U menu] */
+/* [VEYLORA-CUSTOM START: Extra frame tiles & separators for 11-row U menu] */
 .frame-middles .frame-middle:nth-child(5) { top: 105px; }
 .frame-middles .frame-middle:nth-child(6) { top: 120px; }
 .frame-middles .frame-middle:nth-child(7) { top: 135px; }
 .frame-middles .frame-middle:nth-child(8) { top: 150px; }
+.frame-middles .frame-middle:nth-child(9) { top: 165px; }
+.frame-middles .frame-middle:nth-child(10) { top: 180px; }
 .lines .line:nth-child(6) { top: 133px; }
 .lines .line:nth-child(7) { top: 153px; }
 .lines .line:nth-child(8) { top: 173px; }
+.lines .line:nth-child(9) { top: 193px; }
+.lines .line:nth-child(10) { top: 213px; }
 /* [VEYLORA-CUSTOM END] */

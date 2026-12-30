@@ -5692,9 +5692,6 @@
       "layers": [
         {
           "kind": "texture",
-          "meshes": [
-            "armor"
-          ],
           "onlyWhen": {
             "place": "inventoryAndGround"
           }
@@ -5712,9 +5709,6 @@
       "layers": [
         {
           "kind": "texture",
-          "meshes": [
-            "armor"
-          ],
           "onlyWhen": {
             "place": "inventoryAndGround"
           }
@@ -5732,9 +5726,6 @@
       "layers": [
         {
           "kind": "texture",
-          "meshes": [
-            "armor"
-          ],
           "onlyWhen": {
             "place": "inventoryAndGround"
           }

@@ -2,6 +2,8 @@
 #include "stdafx.h"
 // [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
+#include "Engine/Object/ZzzCharacter.h"
+#include "Network/Server/WSclient.h"
 // [VEYLORA-CUSTOM END]
 #include "UI/Dialogs/WindowMenu.h"
 #include "UI/Core/WindowSystem.h"
@@ -27,11 +29,13 @@ const wchar_t* const* const kMenuLabels[] = {
     &I18N::Game::SystemEsc, &I18N::Game::HelpF1, &I18N::Game::GuildG,
     &I18N::Game::MoveM,     &I18N::Game::MapTab, &I18N::Game::GensInfoB,
 };
-// [VEYLORA-CUSTOM START: Custom labels for MENU_RANKING, MENU_COMMANDS, and MENU_VIP in U menu]
+// [VEYLORA-CUSTOM START: Custom labels for MENU_RANKING, MENU_COMMANDS, MENU_VIP, MENU_PARTY_SEARCH & MENU_AUTO_PARTY in U menu]
 const wchar_t* const kCustomMenuLabels[] = {
     L"Ranking (F7)",
     L"Commands",
     L"VIP Info",
+    L"Party Search",
+    L"Auto Party",
 };
 static_assert(std::size(kMenuLabels) + std::size(kCustomMenuLabels) == CWindowMenu::MENU_MAX_INDEX,
               "one label per menu row");
@@ -182,6 +186,22 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
     case MENU_VIP:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_VIP);
+        break;
+    case MENU_PARTY_SEARCH:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        if (Hero != nullptr && SocketClient != nullptr)
+        {
+            if (auto* gameServer = SocketClient->ToGameServer(); gameServer != nullptr)
+                gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(L"/partysearch"));
+        }
+        break;
+    case MENU_AUTO_PARTY:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        if (Hero != nullptr && SocketClient != nullptr)
+        {
+            if (auto* gameServer = SocketClient->ToGameServer(); gameServer != nullptr)
+                gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(L"/setparty"));
+        }
         break;
     // [VEYLORA-CUSTOM END]
     default:

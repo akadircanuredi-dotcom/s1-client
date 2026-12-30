@@ -169,7 +169,7 @@ void EventScheduleHud::LoadSchedule()
         };
         addDef("Blood Castle", "BC", 20, {"01:00", "05:00", "09:00", "13:00", "17:00", "21:00"});
         addDef("Devil Square", "DS", 25, {"00:00", "04:00", "08:00", "12:00", "16:00", "20:00"});
-        addDef("Chaos Castle", "CC", 15, {"12:00", "22:00"});
+        addDef("Chaos Castle", "CC", 15, {"10:00", "22:00"});
         addDef("Golden Invasion", "GOLD", 30, {"00:30", "04:30", "08:30", "12:30", "16:30", "20:30"});
         addDef("Red Dragon", "DRAG", 30, {"01:30", "05:30", "09:30", "13:30", "17:30", "21:30"});
         addDef("White Wizard", "WW", 30, {"02:30", "06:30", "10:30", "14:30", "18:30", "22:30"});
