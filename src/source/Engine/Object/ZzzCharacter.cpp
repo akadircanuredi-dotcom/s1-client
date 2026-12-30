@@ -13386,6 +13386,11 @@ CHARACTER* CreateCharacter(int Key, int Type, unsigned char PositionX, unsigned 
             // The same key made again (0x45 transforms a player in place): the
             // old character's named bones go too.
             BoneManager::UnregisterBone(c);
+            // [VEYLORA-CUSTOM START: Clean up pet, cloth, and attached parts on in-place 0x45 transform (Panda Ring / skin)]
+            DeletePet(c);
+            DeleteCloth(c, o);
+            DeleteParts(c);
+            // [VEYLORA-CUSTOM END]
             DeleteCharacterCompanions(c);
             ResetSlotLeftovers(*c);
             CreateCharacterPointer(c, Type, PositionX, PositionY, Rotation);
