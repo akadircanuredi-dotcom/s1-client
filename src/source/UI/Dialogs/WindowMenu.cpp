@@ -2,8 +2,7 @@
 #include "stdafx.h"
 // [VEYLORA-CUSTOM START: Veylora modification]
 #include "Core/Season1Config.h"
-#include "Engine/Object/ZzzCharacter.h"
-#include "Network/Server/WSclient.h"
+#include "VeyloraModules/PartyQuickActions.h"
 // [VEYLORA-CUSTOM END]
 #include "UI/Dialogs/WindowMenu.h"
 #include "UI/Core/WindowSystem.h"
@@ -189,19 +188,11 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
         break;
     case MENU_PARTY_SEARCH:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
-        if (Hero != nullptr && SocketClient != nullptr)
-        {
-            if (auto* gameServer = SocketClient->ToGameServer(); gameServer != nullptr)
-                gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(L"/partysearch"));
-        }
+        VeyloraModules::SendPartyQuickCommand(L"/partysearch");
         break;
     case MENU_AUTO_PARTY:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
-        if (Hero != nullptr && SocketClient != nullptr)
-        {
-            if (auto* gameServer = SocketClient->ToGameServer(); gameServer != nullptr)
-                gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(L"/setparty"));
-        }
+        VeyloraModules::SendPartyQuickCommand(L"/setparty");
         break;
     // [VEYLORA-CUSTOM END]
     default:

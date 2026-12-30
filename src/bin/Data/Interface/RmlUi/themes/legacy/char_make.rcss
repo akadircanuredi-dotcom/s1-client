@@ -63,10 +63,12 @@ body.scene-dialog-scale { font-size: 1px; }
 .job-btn[job="wizard"]       { top: 131rem; }
 .job-btn[job="knight"]       { top: 157rem; }
 .job-btn[job="elf"]          { top: 183rem; }
+/* [VEYLORA-CUSTOM START: Hide Summoner & Rage Fighter on Season 1 character creation] */
 .job-btn[job="summoner"]     { display: none; }
 .job-btn[job="rage-fighter"] { display: none; }
 .job-btn[job="dark"]         { top: 220rem; }
 .job-btn[job="dark-lord"]    { top: 246rem; }
+/* [VEYLORA-CUSTOM END] */
 .job-btn.checked {
 	decorator: image(charmake-job-checked);
 	color: token(text-primary);
