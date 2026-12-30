@@ -106,6 +106,8 @@
 #include "VeyloraModules/CustomItems.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/RankingWindow.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/VipInfoWindow.h" // [VEYLORA-CUSTOM]
+#include "VeyloraModules/PartySearchWindow.h" // [VEYLORA-CUSTOM]
+#include "VeyloraModules/PlayerOverheadOverlay.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
@@ -15380,11 +15382,19 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         // Received mu helper config from server
         ReceiveMuHelperConfigurationData(received_span);
         break;
-    // [VEYLORA-CUSTOM START: Handle VeyloraGuard 0xFA signature/nonce, 0xFA 0x11 Ranking, and 0xFA 0x13 VIP Info]
+    // [VEYLORA-CUSTOM START: Handle VeyloraGuard 0xFA signature/nonce, 0xFA 0x11 Ranking, 0xFA 0x13 VIP Info, 0xFA 0x15 Party Search, 0xFA 0x17 Overhead]
     case 0xFA:
         if (ReceiveBuffer[0] == 0xC2 && Size >= 8 && ReceiveBuffer[4] == 0x11)
         {
             VeyloraModules::OnRankingPacket(ReceiveBuffer, Size);
+        }
+        else if (ReceiveBuffer[0] == 0xC2 && Size >= 6 && ReceiveBuffer[4] == 0x15)
+        {
+            VeyloraModules::OnPartySearchPacket(ReceiveBuffer, Size);
+        }
+        else if (ReceiveBuffer[0] == 0xC2 && Size >= 6 && ReceiveBuffer[4] == 0x17)
+        {
+            VeyloraModules::OnOverheadInfoPacket(ReceiveBuffer, Size);
         }
         else if (ReceiveBuffer[0] == 0xC2)
         {

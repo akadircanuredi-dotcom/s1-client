@@ -188,7 +188,7 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
         break;
     case MENU_PARTY_SEARCH:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
-        VeyloraModules::SendPartyQuickCommand(L"/partysearch");
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_PARTYSEARCH);
         break;
     case MENU_AUTO_PARTY:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);

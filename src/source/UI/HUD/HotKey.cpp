@@ -271,10 +271,16 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    // [VEYLORA-CUSTOM START: Bind F7 to 3D Player Ranking window]
+    // [VEYLORA-CUSTOM START: Bind F7 to 3D Player Ranking & F6 to Party Search window]
     else if (mu::ui::window::IsPress(VK_F7))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_RANKING);
+        PlayBuffer(SOUND_CLICK01);
+        return false;
+    }
+    else if (mu::ui::window::IsPress(VK_F6))
+    {
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_PARTYSEARCH);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }

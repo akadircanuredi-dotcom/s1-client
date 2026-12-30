@@ -1,0 +1,78 @@
+/* [VEYLORA-CUSTOM] Styling for VeyloraModules::CPartySearchWindow (F6 / U Menu). */
+#panel {
+	width: 520dp; height: 340dp;
+	background-color: transparent; decorator: none; border-width: 0;
+	font-family: "token(font-body)";
+	font-size: calc(9.5dp * var(--text-scale, 1));
+	color: token(text-primary);
+}
+.modern-shell-edge, .modern-groove, .modern-joint, .modern-header-accent, #window_shell_header, .modern-header-rail, #window_shell_footer { display: none; }
+#frame_fill {
+	position: absolute; left: -8dp; top: 0; right: -8dp; bottom: -10dp;
+	background-color: rgba(15, 17, 22, 240); border: 2dp #8a6d3b; border-radius: 4dp;
+}
+#drag_strip { position: absolute; left: 0; right: 52dp; top: 0; height: 24dp; pointer-events: auto; cursor: move; }
+.window-shell-content, .window-shell-content.has-title {
+	left: 8dp; right: 8dp; top: 6dp; bottom: 8dp;
+	padding: 0; display: block; pointer-events: none;
+	background-color: transparent; border-width: 0;
+}
+#window_controls { position: absolute; right: 0; top: 2dp; z-index: 10; pointer-events: auto; }
+#window_controls button {
+	display: inline-block; width: 18dp; height: 18dp; margin-left: 3dp;
+	background-color: #2b2218; border: 1dp #8a6d3b; color: #f0d7a0; cursor: pointer;
+}
+#window_controls button:hover { background-color: #5c1f1a; color: #fff; }
+#ps_header {
+	position: absolute; left: 0; right: 52dp; top: 2dp; height: 22dp;
+	border-bottom: 1dp #8a6d3b; pointer-events: none;
+}
+#ps_title { font-weight: bold; color: #e8c468; font-size: calc(11dp * var(--text-scale, 1)); }
+#ps_table {
+	position: absolute; left: 0; right: 0; top: 30dp; bottom: 56dp;
+	background-color: rgba(10, 12, 16, 210); border: 1dp #5c4b34; pointer-events: auto;
+	overflow: hidden;
+}
+.ps-list { height: 214dp; overflow-y: auto; }
+.ps-row {
+	display: flex; align-items: center; height: 24dp; padding: 0 6dp;
+	border-bottom: 1dp rgba(255, 255, 255, 14);
+}
+.ps-row.ps-head {
+	background-color: rgba(40, 32, 20, 220); border-bottom: 1dp #8a6d3b;
+	font-weight: bold; color: #e8c468;
+}
+#ps_empty { padding: 36dp 12dp; text-align: center; color: #9ea8b8; }
+.c-lead { flex: 1.3; color: #f0f3f8; font-weight: bold; }
+.c-size { flex: 0.65; text-align: center; color: #d8dce4; }
+.c-map { flex: 1.25; color: #b8d8f8; }
+.c-lvl { flex: 0.7; text-align: center; }
+.c-lvl.ok { color: #6ee78a; font-weight: bold; }
+.c-lvl.bad { color: #8c95a5; }
+.c-stat { flex: 0.9; text-align: center; color: #ffd479; }
+.c-stat.off { color: #7ac6ff; }
+.c-act { flex: 0.8; text-align: right; }
+.btn-join {
+	padding: 2dp 8dp; background-color: #2f5b31; border: 1dp #5ea862; color: #eaffea;
+	border-radius: 2dp; cursor: pointer; font-weight: bold;
+}
+.btn-join:hover { background-color: #3f7c42; color: #ffffff; }
+#ps_controls {
+	position: absolute; left: 0; right: 0; bottom: 18dp; height: 26dp;
+	display: flex; align-items: center; gap: 5dp; pointer-events: auto;
+}
+#ps_pass {
+	flex: 1.3; height: 22dp; padding: 0 6dp; background-color: rgba(8, 10, 14, 240);
+	border: 1dp #5c4b34; color: #f0d7a0;
+}
+.ps-btn {
+	height: 22dp; padding: 0 9dp; background-color: #3a2b1c; border: 1dp #8a6d3b;
+	color: #ffe7b0; cursor: pointer; font-weight: bold;
+}
+.ps-btn.primary { background-color: #6b4b15; border-color: #e8b948; color: #fff6d0; }
+.ps-btn:hover { background-color: #6b2419; color: #ffffff; }
+#ps_footer {
+	position: absolute; left: 0; right: 0; bottom: 0; height: 15dp;
+	text-align: center; color: #9aa4b4; font-size: calc(8.2dp * var(--text-scale, 1));
+	pointer-events: none;
+}

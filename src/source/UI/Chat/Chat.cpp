@@ -28,6 +28,7 @@
 #include "Engine/Pathing/ZzzPath.h"
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
+#include "VeyloraModules/PlayerOverheadOverlay.h" // [VEYLORA-CUSTOM]
 #include "GameLogic/Events/MatchEvent.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "GameLogic/Quests/CSQuest.h"
@@ -188,6 +189,10 @@ void RenderBoolean(int x, int y, CHAT* c)
     }
 
     EnableAlphaTest();
+
+    // [VEYLORA-CUSTOM START: Render overhead Silver/Gold VIP badge & online-time title]
+    VeyloraModules::RenderOverheadBadgeAndTitle(c->Owner, x + c->Width / 2, y);
+    // [VEYLORA-CUSTOM END]
 
     POINT RenderPos = { x, y };
     SIZE RenderBoxSize = { c->Width, c->Height };
@@ -604,6 +609,10 @@ void MoveChat()
 
 void RenderBooleans()
 {
+    // [VEYLORA-CUSTOM START: Periodically refresh overhead VIP & online-time title cache]
+    VeyloraModules::TickOverheadInfoRequests();
+    // [VEYLORA-CUSTOM END]
+
     g_pRenderText->SetFont(g_hFont);
 
     for (int i = 0; i < MAX_CHAT; i++)

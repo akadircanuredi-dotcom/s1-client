@@ -93,6 +93,7 @@
 #include "VeyloraModules/CommandListWindow.h"
 #include "VeyloraModules/RankingWindow.h"
 #include "VeyloraModules/VipInfoWindow.h"
+#include "VeyloraModules/PartySearchWindow.h"
 // [VEYLORA-CUSTOM END]
 
 namespace mu::ui::window
@@ -207,6 +208,7 @@ private:
     VeyloraModules::CRankingWindow* m_pVeyloraRankingWindow;
     VeyloraModules::CCommandListWindow* m_pVeyloraCommandListWindow;
     VeyloraModules::CVipInfoWindow* m_pVeyloraVipInfoWindow;
+    VeyloraModules::CPartySearchWindow* m_pVeyloraPartySearchWindow;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* m_pNewItemExplanationWindow;
     CSetItemExplanation* m_pNewSetItemExplanation;
@@ -300,6 +302,7 @@ public:
     VeyloraModules::CRankingWindow* GetUI_VeyloraRankingWindow() const;
     VeyloraModules::CCommandListWindow* GetUI_VeyloraCommandListWindow() const;
     VeyloraModules::CVipInfoWindow* GetUI_VeyloraVipInfoWindow() const;
+    VeyloraModules::CPartySearchWindow* GetUI_VeyloraPartySearchWindow() const;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
     CSetItemExplanation* GetUI_NewSetItemExplanation() const;
@@ -394,6 +397,7 @@ public:
 #define g_pVeyloraRankingWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraRankingWindow()
 #define g_pVeyloraCommandListWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraCommandListWindow()
 #define g_pVeyloraVipInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraVipInfoWindow()
+#define g_pVeyloraPartySearchWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraPartySearchWindow()
 // [VEYLORA-CUSTOM END]
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu mu::ui::window::CSystem::GetInstance()->GetUI_NewWindowMenu()

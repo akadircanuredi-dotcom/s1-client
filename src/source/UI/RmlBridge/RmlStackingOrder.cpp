@@ -77,6 +77,7 @@ constexpr DocumentPlacement Placements[] = {
     {"veylora_ranking.rml", 4.3f, MainScene},
     {"veylora_commands.rml", 4.3f, MainScene},
     {"veylora_vip.rml", 4.3f, MainScene},
+    {"veylora_party_search.rml", 4.3f, MainScene},
     // [VEYLORA-CUSTOM END]
     {"gens_ranking.rml", 4.2f, MainScene},
     {"lucky_coin_exchange.rml", 4.2f, MainScene},

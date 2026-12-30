@@ -1,0 +1,49 @@
+<rml>
+<head>
+	<title>Party Search</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="veylora_party_search.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- [VEYLORA-CUSTOM] 6-language Party Search table window (VeyloraModules::CPartySearchWindow, U Menu / F6). -->
+<body template="window_shell" data-model="veylora_party_search">
+	<div id="frame_fill"></div>
+	<div id="drag_strip"></div>
+	<div id="window_controls">
+		<button id="btn_refresh" data-event-click="ps_refresh()">R</button>
+		<button id="btn_close_x" data-event-click="ps_close()">x</button>
+	</div>
+	<div id="ps_header">
+		<span id="ps_title">{{title}}</span>
+	</div>
+	<div id="ps_table">
+		<div class="ps-row ps-head">
+			<span class="c-lead">{{col_leader}}</span>
+			<span class="c-size">{{col_members}}</span>
+			<span class="c-map">{{col_map}}</span>
+			<span class="c-lvl">{{col_level}}</span>
+			<span class="c-stat">{{col_status}}</span>
+			<span class="c-act"></span>
+		</div>
+		<div id="ps_empty" data-if="empty">{{empty_text}}</div>
+		<div class="ps-list" data-if="!empty">
+			<div class="ps-row" data-for="entry : entries">
+				<span class="c-lead">{{entry.master}}</span>
+				<span class="c-size">{{entry.members}}</span>
+				<span class="c-map">{{entry.map_name}}</span>
+				<span class="c-lvl" data-class-ok="entry.compatible" data-class-bad="!entry.compatible">{{entry.level_text}}</span>
+				<span class="c-stat" data-class-off="entry.is_offlevel">{{entry.status_text}}</span>
+				<span class="c-act"><button class="btn-join" data-event-click="ps_join(entry.master)">{{entry.join_label}}</button></span>
+			</div>
+		</div>
+	</div>
+	<div id="ps_controls">
+		<input type="text" id="ps_pass" data-value="password_input" data-attr-placeholder="password_placeholder"/>
+		<button class="ps-btn primary" data-event-click="ps_list()">{{btn_list}}</button>
+		<button class="ps-btn" data-event-click="ps_unlist()">{{btn_unlist}}</button>
+		<button class="ps-btn" data-event-click="ps_refresh()">{{btn_refresh}}</button>
+		<button class="ps-btn" data-event-click="ps_close()">{{btn_close}}</button>
+	</div>
+	<div id="ps_footer">{{footer_hint}}</div>
+</body>
+</rml>
