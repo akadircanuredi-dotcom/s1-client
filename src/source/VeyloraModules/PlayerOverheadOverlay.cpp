@@ -187,7 +187,7 @@ void TickOverheadInfoRequests()
 
 void RenderOverheadBadgeAndTitle(const CHARACTER* owner, int centerX, int topY)
 {
-    if (owner == nullptr || owner->Object.Kind != KIND_PLAYER || owner->Object.Type != MODEL_PLAYER)
+    if (owner == nullptr || owner->Object.Kind != KIND_PLAYER)
     {
         return;
     }
@@ -223,17 +223,17 @@ void RenderOverheadBadgeAndTitle(const CHARACTER* owner, int centerX, int topY)
     g_pRenderText->RenderText(titleX, titleY, title, titleWidth, titleHeight, RT3_SORT_CENTER);
     g_pRenderText->SetFont(g_hFont);
 
-    // Draw Silver / Gold VIP winged shield emblem centered above the title (screen/window pixels: Scale=false, StartScale=false)
+    // Draw Silver / Gold VIP winged shield emblem centered above the title (virtual 640x480 space matches WorldToScreen & RenderText)
     if (entry.vipTier == 1 || entry.vipTier == 2)
     {
         const GLuint texId = entry.vipTier == 2 ? kTexVipGold : kTexVipSilver;
-        const float badgeW = 52.f;
-        const float badgeH = 26.f;
+        const float badgeW = 36.f;
+        const float badgeH = 18.f;
         const float bx = static_cast<float>(centerX) - badgeW * 0.5f;
         const float by = static_cast<float>(titleY) - badgeH - 1.f;
         EnableAlphaTest();
         glColor4f(1.f, 1.f, 1.f, 1.f);
-        RenderBitmap(texId, bx, by, badgeW, badgeH, 0.f, 0.f, 1.f, 1.f, false, false, 0.f);
+        RenderBitmap(texId, bx, by, badgeW, badgeH, 0.f, 0.f, 1.f, 1.f, true, true, 0.f);
     }
 }
 
@@ -248,7 +248,7 @@ void RenderAllOverheadBadgesAndTitles()
     {
         const CHARACTER* c = &CharactersClient[i];
         const OBJECT* o = &c->Object;
-        if (!o->Live || !o->Visible || o->Kind != KIND_PLAYER || o->Type != MODEL_PLAYER)
+        if (!o->Live || o->Kind != KIND_PLAYER)
         {
             continue;
         }
@@ -260,7 +260,7 @@ void RenderAllOverheadBadgesAndTitles()
         int sx = 0;
         int sy = 0;
         CameraProjection::WorldToScreen(g_Camera, pos, &sx, &sy);
-        if (sx < -80 || sx > static_cast<int>(WindowWidth) + 80 || sy < -80 || sy > static_cast<int>(WindowHeight) + 80)
+        if (sx < -80 || sx > 720 || sy < -80 || sy > 560)
         {
             continue;
         }

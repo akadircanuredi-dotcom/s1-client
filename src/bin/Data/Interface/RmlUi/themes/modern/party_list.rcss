@@ -30,6 +30,11 @@
 .card.absent .card-tint { display: block; background-color: rgba(162, 44, 30, 90); }
 
 .card-back, .card-flag { display: none; }
+/* [VEYLORA-CUSTOM START: Golden crown leader icon in modern party list HUD] */
+@spritesheet veylora-party-leader-sheet { src: "../../../Veylora/party_leader.tga"; veylora-leader-crown: 0px 0px 32px 32px; }
+.card.leader .card-flag { display: block; position: absolute; left: 3px; top: 4px; width: 11px; height: 11px; decorator: image(veylora-leader-crown); }
+.card.leader .card-name { left: 16px; }
+/* [VEYLORA-CUSTOM END] */
 
 .card-name {
 	display: block;

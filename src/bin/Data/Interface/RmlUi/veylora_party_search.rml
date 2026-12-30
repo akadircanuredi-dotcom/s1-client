@@ -27,7 +27,7 @@
 		<div id="ps_empty" data-if="empty">{{empty_text}}</div>
 		<div class="ps-list" data-if="!empty">
 			<div class="ps-row" data-for="entry : entries">
-				<span class="c-lead"><img class="ps-crown" src="../Veylora/party_leader.png"/>{{entry.master}}</span>
+				<span class="c-lead"><img class="ps-crown" src="../Veylora/party_leader.tga"/>{{entry.master}}</span>
 				<span class="c-size">{{entry.members}}</span>
 				<span class="c-map">{{entry.map_name}}</span>
 				<span class="c-lvl" data-class-ok="entry.compatible" data-class-bad="!entry.compatible">{{entry.level_text}}</span>
