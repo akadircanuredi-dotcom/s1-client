@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "VeyloraModules/PlayerOverheadOverlay.h"
 
+#include "Camera/CameraProjection.h"
+#include "Camera/CameraState.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Network/Server/WSclient.h"
 #include "Render/Text/CUIRenderText.h"
@@ -221,17 +223,49 @@ void RenderOverheadBadgeAndTitle(const CHARACTER* owner, int centerX, int topY)
     g_pRenderText->RenderText(titleX, titleY, title, titleWidth, titleHeight, RT3_SORT_CENTER);
     g_pRenderText->SetFont(g_hFont);
 
-    // Draw Silver / Gold VIP winged shield emblem centered above the title
+    // Draw Silver / Gold VIP winged shield emblem centered above the title (screen/window pixels: Scale=false, StartScale=false)
     if (entry.vipTier == 1 || entry.vipTier == 2)
     {
         const GLuint texId = entry.vipTier == 2 ? kTexVipGold : kTexVipSilver;
-        const float badgeW = 46.f;
-        const float badgeH = 23.f;
+        const float badgeW = 52.f;
+        const float badgeH = 26.f;
         const float bx = static_cast<float>(centerX) - badgeW * 0.5f;
         const float by = static_cast<float>(titleY) - badgeH - 1.f;
         EnableAlphaTest();
         glColor4f(1.f, 1.f, 1.f, 1.f);
-        RenderBitmap(texId, bx, by, badgeW, badgeH, 0.f, 0.f, 1.f, 1.f, true, true, 0.f);
+        RenderBitmap(texId, bx, by, badgeW, badgeH, 0.f, 0.f, 1.f, 1.f, false, false, 0.f);
+    }
+}
+
+void RenderAllOverheadBadgesAndTitles()
+{
+    if (SceneFlag != MAIN_SCENE)
+    {
+        return;
+    }
+
+    for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
+    {
+        const CHARACTER* c = &CharactersClient[i];
+        const OBJECT* o = &c->Object;
+        if (!o->Live || !o->Visible || o->Kind != KIND_PLAYER || o->Type != MODEL_PLAYER)
+        {
+            continue;
+        }
+
+        vec3_t pos;
+        VectorCopy(o->Position, pos);
+        pos[2] += o->BoundingBoxMax[2] + 60.f;
+
+        int sx = 0;
+        int sy = 0;
+        CameraProjection::WorldToScreen(g_Camera, pos, &sx, &sy);
+        if (sx < -80 || sx > static_cast<int>(WindowWidth) + 80 || sy < -80 || sy > static_cast<int>(WindowHeight) + 80)
+        {
+            continue;
+        }
+
+        RenderOverheadBadgeAndTitle(c, sx, sy - 18);
     }
 }
 } // namespace VeyloraModules

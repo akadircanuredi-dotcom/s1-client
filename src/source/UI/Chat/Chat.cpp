@@ -190,10 +190,6 @@ void RenderBoolean(int x, int y, CHAT* c)
 
     EnableAlphaTest();
 
-    // [VEYLORA-CUSTOM START: Render overhead Silver/Gold VIP badge & online-time title]
-    VeyloraModules::RenderOverheadBadgeAndTitle(c->Owner, x + c->Width / 2, y);
-    // [VEYLORA-CUSTOM END]
-
     POINT RenderPos = { x, y };
     SIZE RenderBoxSize = { c->Width, c->Height };
     const int iLineHeight = c->LineHeight;
@@ -609,8 +605,9 @@ void MoveChat()
 
 void RenderBooleans()
 {
-    // [VEYLORA-CUSTOM START: Periodically refresh overhead VIP & online-time title cache]
+    // [VEYLORA-CUSTOM START: Periodically refresh and always render overhead VIP & online-time titles]
     VeyloraModules::TickOverheadInfoRequests();
+    VeyloraModules::RenderAllOverheadBadgesAndTitles();
     // [VEYLORA-CUSTOM END]
 
     g_pRenderText->SetFont(g_hFont);

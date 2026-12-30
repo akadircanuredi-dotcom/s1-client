@@ -1,6 +1,6 @@
 /* [VEYLORA-CUSTOM] Styling for VeyloraModules::CPartySearchWindow (F6 / U Menu). */
 #panel {
-	width: 520dp; height: 340dp;
+	width: 520dp; height: 372dp;
 	background-color: transparent; decorator: none; border-width: 0;
 	font-family: "token(font-body)";
 	font-size: calc(9.5dp * var(--text-scale, 1));
@@ -29,7 +29,7 @@
 }
 #ps_title { font-weight: bold; color: #e8c468; font-size: calc(11dp * var(--text-scale, 1)); }
 #ps_table {
-	position: absolute; left: 0; right: 0; top: 30dp; bottom: 56dp;
+	position: absolute; left: 0; right: 0; top: 30dp; bottom: 84dp;
 	background-color: rgba(10, 12, 16, 210); border: 1dp #5c4b34; pointer-events: auto;
 	overflow: hidden;
 }
@@ -57,6 +57,22 @@
 	border-radius: 2dp; cursor: pointer; font-weight: bold;
 }
 .btn-join:hover { background-color: #3f7c42; color: #ffffff; }
+#ps_req_row {
+	position: absolute; left: 0; right: 0; bottom: 48dp; height: 26dp;
+	display: flex; align-items: center; gap: 6dp; pointer-events: auto;
+	background-color: rgba(20, 22, 28, 220); border: 1dp #4d3f2c; padding: 0 6dp;
+}
+#ps_req_lbl {
+	color: #e8c468; font-weight: bold; margin-right: 4dp;
+	font-size: calc(8.8dp * var(--text-scale, 1));
+}
+.ps-re-btn {
+	flex: 1; height: 20dp; padding: 0 6dp; background-color: #242730;
+	border: 1dp #5c4b34; color: #c7cdd8; cursor: pointer; font-weight: bold;
+	border-radius: 2dp; font-size: calc(8.6dp * var(--text-scale, 1));
+}
+.ps-re-btn:hover { background-color: #3a3224; color: #ffffff; }
+.ps-re-btn.active { background-color: #2f5b31; border-color: #6ee78a; color: #eaffea; }
 #ps_controls {
 	position: absolute; left: 0; right: 0; bottom: 18dp; height: 26dp;
 	display: flex; align-items: center; gap: 5dp; pointer-events: auto;

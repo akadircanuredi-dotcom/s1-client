@@ -14,4 +14,7 @@ void TickOverheadInfoRequests();
 
 // Draws the centered VIP winged shield emblem (Silver/Gold) and colored online-time title above a character's name.
 void RenderOverheadBadgeAndTitle(const CHARACTER* owner, int centerX, int topY);
+
+// Always draws VIP winged shield badges and online-time titles above all visible players on screen.
+void RenderAllOverheadBadgesAndTitles();
 } // namespace VeyloraModules

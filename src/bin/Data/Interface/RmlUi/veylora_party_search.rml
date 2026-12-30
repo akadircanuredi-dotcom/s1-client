@@ -37,6 +37,12 @@
 			</div>
 		</div>
 	</div>
+	<div id="ps_req_row">
+		<span id="ps_req_lbl">{{lbl_re_mode}}</span>
+		<button class="ps-re-btn" data-class-active="re_mode == 'auto'" data-event-click="ps_re_mode('auto')">{{btn_re_auto}}</button>
+		<button class="ps-re-btn" data-class-active="re_mode == 'on'" data-event-click="ps_re_mode('on')">{{btn_re_on}}</button>
+		<button class="ps-re-btn" data-class-active="re_mode == 'off'" data-event-click="ps_re_mode('off')">{{btn_re_off}}</button>
+	</div>
 	<div id="ps_controls">
 		<input type="text" id="ps_pass" data-value="password_input" data-attr-placeholder="password_placeholder"/>
 		<button class="ps-btn primary" data-event-click="ps_list()">{{btn_list}}</button>

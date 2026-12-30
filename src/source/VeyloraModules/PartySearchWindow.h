@@ -42,6 +42,11 @@ struct PartySearchRmlModel
     Rml::String btnClose;
     Rml::String passwordInput;
     Rml::String footerHint;
+    Rml::String lblReMode;
+    Rml::String btnReAuto;
+    Rml::String btnReOn;
+    Rml::String btnReOff;
+    Rml::String reMode = "on";
     bool empty = true;
     std::vector<PartySearchEntryRml> entries;
 };
@@ -97,6 +102,7 @@ private:
     bool m_dirty = true;
     bool m_pendingClose = false;
     bool m_pendingRefresh = false;
+    std::string m_reMode = "on";
 
     UI::RmlBridge::ThemedView<PartySearchRmlModel> m_RmlView{
         "veylora_party_search",

@@ -2107,7 +2107,8 @@ void ReceiveChat(const BYTE* ReceiveBuffer)
         }
         else
         {
-            if (wcscmp(ID, L"[POST]") == 0)
+            // [VEYLORA-CUSTOM START: Match both "[POST]" sender ID and "Name : [POST]:" message formats for item post hover tooltip]
+            if (wcscmp(ID, L"[POST]") == 0 || wcsncmp(Text, L"[POST]:", 7) == 0 || wcsncmp(Text, L"[POST] ", 7) == 0)
             {
                 std::wstring itemTag;
                 std::wstring textStr(Text);
@@ -2120,13 +2121,21 @@ void ReceiveChat(const BYTE* ReceiveBuffer)
                     wmemcpy(Text, textStr.c_str(), copyLen);
                     Text[copyLen] = L'\0';
                 }
-                const wchar_t* colon = wcsstr(Text, L": ");
-                const wchar_t* body = colon ? (colon + 2) : Text;
+                const wchar_t* body = Text;
+                if (wcsncmp(Text, L"[POST]: ", 8) == 0)
+                {
+                    body = Text + 8;
+                }
+                else if (const wchar_t* colon = wcsstr(Text, L": "))
+                {
+                    body = colon + 2;
+                }
                 const bool isSellPost = (wcsncmp(body, L"Sell ", 5) == 0 || wcsncmp(body, L"sell ", 5) == 0);
                 UI::Chat::PostChat(
                     ID, Text, isSellPost ? mu::ui::window::TYPE_POST_SELL_MESSAGE : mu::ui::window::TYPE_POST_MESSAGE,
                     mu::ui::window::TYPE_ALL_MESSAGE, itemTag);
             }
+            // [VEYLORA-CUSTOM END]
             else
             {
                 CHARACTER* pFindGm = nullptr;

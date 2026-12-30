@@ -295,6 +295,11 @@ void CPartySearchWindow::BindRmlModel(Rml::DataModelConstructor& c, PartySearchR
     c.Bind("btn_close", &model.btnClose);
     c.Bind("password_input", &model.passwordInput);
     c.Bind("footer_hint", &model.footerHint);
+    c.Bind("lbl_re_mode", &model.lblReMode);
+    c.Bind("btn_re_auto", &model.btnReAuto);
+    c.Bind("btn_re_on", &model.btnReOn);
+    c.Bind("btn_re_off", &model.btnReOff);
+    c.Bind("re_mode", &model.reMode);
     c.Bind("empty", &model.empty);
     c.Bind("entries", &model.entries);
 
@@ -326,6 +331,16 @@ void CPartySearchWindow::BindRmlModel(Rml::DataModelConstructor& c, PartySearchR
         else
             SendPartyQuickCommand((L"/joinparty " + ToWide(master) + L" " + ToWide(pass)).c_str());
     });
+    c.BindEventCallback("ps_re_mode", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
+        if (args.empty())
+            return;
+        const std::string mode = args[0].Get<std::string>();
+        if (mode != "auto" && mode != "on" && mode != "off")
+            return;
+        m_reMode = mode;
+        SendPartyQuickCommand((L"/re " + ToWide(mode)).c_str());
+        m_dirty = true;
+    });
 }
 
 void CPartySearchWindow::RebuildModel()
@@ -349,6 +364,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Yenile";
         m.btnClose = "Kapat";
         m.footerHint = "Maks. seviye farki: ±100 Lv  |  /offlevel partilere de katilabilirsin.";
+        m.lblReMode = "Istek Modu:";
+        m.btnReAuto = "Otomatik Kabul";
+        m.btnReOn = "Sor / Onayla";
+        m.btnReOff = "Reddet";
         break;
     case PsLang::Ru:
         m.title = "ПОИСК ГРУППЫ (F6)";
@@ -364,6 +383,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Обновить";
         m.btnClose = "Закрыть";
         m.footerHint = "Макс. разница уровней: ±100 ур.  |  Работает с /offlevel.";
+        m.lblReMode = "Запросы:";
+        m.btnReAuto = "Автоприём";
+        m.btnReOn = "Спрашивать";
+        m.btnReOff = "Отклонять";
         break;
     case PsLang::Pl:
         m.title = "SZUKANIE PARTY (F6)";
@@ -379,6 +402,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Odśwież";
         m.btnClose = "Zamknij";
         m.footerHint = "Maks. różnica poziomów: ±100  |  Działa z /offlevel.";
+        m.lblReMode = "Zaproszenia:";
+        m.btnReAuto = "Auto akcept";
+        m.btnReOn = "Pytaj";
+        m.btnReOff = "Odrzucaj";
         break;
     case PsLang::Es:
         m.title = "BUSCAR GRUPO (F6)";
@@ -394,6 +421,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Refrescar";
         m.btnClose = "Cerrar";
         m.footerHint = "Dif. máx. nivel: ±100  |  Compatible con /offlevel.";
+        m.lblReMode = "Solicitudes:";
+        m.btnReAuto = "Auto aceptar";
+        m.btnReOn = "Preguntar";
+        m.btnReOff = "Rechazar";
         break;
     case PsLang::Pt:
         m.title = "BUSCAR PARTY (F6)";
@@ -409,6 +440,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Atualizar";
         m.btnClose = "Fechar";
         m.footerHint = "Dif. máx. nível: ±100  |  Funciona com /offlevel.";
+        m.lblReMode = "Pedidos:";
+        m.btnReAuto = "Auto aceitar";
+        m.btnReOn = "Perguntar";
+        m.btnReOff = "Recusar";
         break;
     default:
         m.title = "PARTY SEARCH (F6)";
@@ -424,6 +459,10 @@ void CPartySearchWindow::RebuildModel()
         m.btnRefresh = "Refresh";
         m.btnClose = "Close";
         m.footerHint = "Max level diff: ±100 Lv  |  Works with /offlevel masters.";
+        m.lblReMode = "Requests:";
+        m.btnReAuto = "Auto Accept";
+        m.btnReOn = "Ask / Confirm";
+        m.btnReOff = "Reject";
         break;
     }
 
@@ -471,10 +510,12 @@ void CPartySearchWindow::RebuildModel()
         m.entries.push_back(std::move(e));
     }
 
+    m.reMode = m_reMode;
     m.empty = m.entries.empty();
     for (const char* key : {"title", "col_leader", "col_members", "col_map", "col_level", "col_status",
                             "empty_text", "password_placeholder", "btn_list", "btn_unlist", "btn_refresh",
-                            "btn_close", "footer_hint", "empty", "entries"})
+                            "btn_close", "footer_hint", "lbl_re_mode", "btn_re_auto", "btn_re_on", "btn_re_off",
+                            "re_mode", "empty", "entries"})
     {
         m_RmlView.MarkDirty(key);
     }
