@@ -138,8 +138,7 @@ const char* SkillName(int idx, RsLang lang)
 
 float PerLevelPct(int idx)
 {
-    static constexpr std::array<float, 8> kPct = {1.5f, 1.0f, 1.0f, 2.0f, 0.5f, 1.5f, 0.5f, 2.0f};
-    return (idx >= 0 && idx < 8) ? kPct[static_cast<std::size_t>(idx)] : 0.f;
+    return (idx >= 0 && idx < 8) ? 1.0f : 0.f;
 }
 } // namespace
 
