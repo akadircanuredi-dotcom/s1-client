@@ -272,7 +272,7 @@ void InvasionTrackerHud::Update(bool fullMiniMapVisible)
     {
         m_posInitialized = true;
         m_posX = std::max(0.f, static_cast<float>(WindowWidth) - kPillWidth - 16.f);
-        m_posY = std::max(0.f, static_cast<float>(WindowHeight) - 148.f);
+        m_posY = std::max(0.f, static_cast<float>(WindowHeight) - 208.f);
     }
 
     const float boxW = m_expanded ? kPanelWidth : kPillWidth;

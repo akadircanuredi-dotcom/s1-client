@@ -346,11 +346,7 @@ void CResetSkillWindow::RebuildModel()
         break;
     }
 
-    const char* auraNamesEn[4] = {"Aura: None (8 pts to unlock)", "Aura: Tier 1 (Gold)", "Aura: Tier 2 (Gold-Violet)", "Aura: Tier 3 (Gold-Violet-Crimson)"};
-    const char* auraNamesTr[4] = {"Aura: Yok (8 puan gerekli)", "Aura: Kademe 1 (Altin)", "Aura: Kademe 2 (Altin-Mor)", "Aura: Kademe 3 (Altin-Mor-Kizil)"};
-    const char* auraNamesRu[4] = {"Аура: Нет (нужно 8 очк.)", "Аура: 1 ур. (Золотая)", "Аура: 2 ур. (Золото-Фиолет)", "Аура: 3 ур. (Золото-Фиолет-Алая)"};
-    const int at = m_auraTier <= 3 ? static_cast<int>(m_auraTier) : 0;
-    m.auraText = (lang == RsLang::Tr) ? auraNamesTr[at] : (lang == RsLang::Ru) ? auraNamesRu[at] : auraNamesEn[at];
+    m.auraText.clear();
 
     m.statusText.clear();
     if (m_lastStatus == 2)

@@ -1530,18 +1530,7 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                               look.blendMeshV, look.hiddenMesh);
 
-                // [VEYLORA-CUSTOM START: Smooth 4.5s Reset Tree Dark Horse aura (#81)]
-                float auraRgb[3] = {0.f, 0.f, 0.f};
-                if (VeyloraModules::GetCharacterAuraColorByOwner(o->Owner, auraRgb) &&
-                    (auraRgb[0] + auraRgb[1] + auraRgb[2]) > 0.05f)
-                {
-                    Vector(auraRgb[0], auraRgb[1], auraRgb[2], b->BodyLight);
-                }
-                else
-                {
-                    Vector(1.f, 0.8f, 0.3f, b->BodyLight);
-                }
-                // [VEYLORA-CUSTOM END]
+                Vector(1.f, 0.8f, 0.3f, b->BodyLight);
                 b->RenderMesh(12, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                               look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                 b->RenderMesh(13, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
