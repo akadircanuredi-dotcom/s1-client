@@ -224,6 +224,14 @@ void CPartyListWindow::BindRmlModel(Rml::DataModelConstructor& c, PartyListRmlMo
                             if (event.GetTargetElement() == event.GetCurrentElement())
                                 m_HoveredCard = -1;
                         });
+    // [VEYLORA-CUSTOM START: Quick button next to party HUD opens F6 Party Config/Search (#76)]
+    c.BindEventCallback("party_open_config",
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_PARTYSEARCH);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    // [VEYLORA-CUSTOM END]
 }
 
 void CPartyListWindow::BuildRmlUi()

@@ -107,6 +107,7 @@
 #include "VeyloraModules/RankingWindow.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/VipInfoWindow.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/PartySearchWindow.h" // [VEYLORA-CUSTOM]
+#include "VeyloraModules/ResetSkillWindow.h" // [VEYLORA-CUSTOM]
 #include "VeyloraModules/PlayerOverheadOverlay.h" // [VEYLORA-CUSTOM]
 #include "UI/Core/WindowCommon.h" // ShowTrainerMenuDialog/ShowSeedMasterMenuDialog/etc.
 #include "GameLogic/Events/w_CursedTemple.h"
@@ -15412,6 +15413,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         else if (ReceiveBuffer[0] == 0xC1 && Size >= 16 && ReceiveBuffer[3] == 0x13)
         {
             VeyloraModules::OnVipInfoPacket(ReceiveBuffer, Size);
+        }
+        else if (ReceiveBuffer[0] == 0xC1 && Size >= 18 && ReceiveBuffer[3] == 0x19)
+        {
+            VeyloraModules::OnResetSkillPacket(ReceiveBuffer, Size);
         }
         else
         {

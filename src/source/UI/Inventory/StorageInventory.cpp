@@ -17,6 +17,7 @@
 #include "GameLogic/Items/TradeRestrictions.h"
 #include "GameLogic/Items/ZenAmount.h"
 #include "UI/Inventory/MyInventory.h"
+#include "VeyloraModules/PartyQuickActions.h" // [VEYLORA-CUSTOM]
 #include "Scenes/SceneCore.h" // g_iLengthAuthorityCode -- the WEBZEN password field's maxLength below
 
 // RmlUi migration -- see this class's header comment.
@@ -376,6 +377,22 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
             if (CharacterAttribute->IsVaultExtended > 0)
                 g_pNewUISystem->Toggle(INTERFACE_STORAGE_EXT);
         });
+    // [VEYLORA-CUSTOM START: Quick Vault page switching buttons 1..6 (#77)]
+    c.BindEventCallback("storage_ware_page",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+        {
+            if (args.empty())
+                return;
+            const int page = args[0].Get<int>(1);
+            if (page >= 1 && page <= 6)
+            {
+                wchar_t cmd[24]{};
+                std::swprintf(cmd, std::size(cmd), L"/ware %d", page);
+                VeyloraModules::SendPartyQuickCommand(cmd);
+                PlayBuffer(SOUND_CLICK01);
+            }
+        });
+    // [VEYLORA-CUSTOM END]
 }
 
 void CStorageInventory::BuildRmlUi()

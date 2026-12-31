@@ -33,8 +33,9 @@
 #include "Engine/Object/ZzzInventory.h"
 #include "UI/Inventory/ItemMng.h"
 #include "Render/Effects/ZzzEffect.h"
-// [VEYLORA-CUSTOM START: Needed for IsEffectPoolObject guard covering g_SkillEffects]
+// [VEYLORA-CUSTOM START: Needed for IsEffectPoolObject guard covering g_SkillEffects & Dark Horse Reset Tree aura]
 #include "GameLogic/Skills/SkillEffectMgr.h"
+#include "VeyloraModules/PlayerOverheadOverlay.h"
 // [VEYLORA-CUSTOM END]
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/ZzzOpenData.h"
@@ -1529,7 +1530,18 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                               look.blendMeshV, look.hiddenMesh);
 
-                Vector(1.f, 0.8f, 0.3f, b->BodyLight);
+                // [VEYLORA-CUSTOM START: Smooth 4.5s Reset Tree Dark Horse aura (#81)]
+                float auraRgb[3] = {0.f, 0.f, 0.f};
+                if (VeyloraModules::GetCharacterAuraColorByOwner(o->Owner, auraRgb) &&
+                    (auraRgb[0] + auraRgb[1] + auraRgb[2]) > 0.05f)
+                {
+                    Vector(auraRgb[0], auraRgb[1], auraRgb[2], b->BodyLight);
+                }
+                else
+                {
+                    Vector(1.f, 0.8f, 0.3f, b->BodyLight);
+                }
+                // [VEYLORA-CUSTOM END]
                 b->RenderMesh(12, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                               look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                 b->RenderMesh(13, RENDER_CHROME | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,

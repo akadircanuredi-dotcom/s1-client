@@ -46,6 +46,7 @@
 		<input type="text" id="ps_pass" data-value="password_input" data-attr-placeholder="password_placeholder"/>
 		<button class="ps-btn primary" data-event-click="ps_list()">{{btn_list}}</button>
 		<button class="ps-btn" data-event-click="ps_unlist()">{{btn_unlist}}</button>
+		<button class="ps-btn" data-event-click="ps_transfer()">{{btn_transfer}}</button>
 		<button class="ps-btn" data-event-click="ps_refresh()">{{btn_refresh}}</button>
 		<button class="ps-btn" data-event-click="ps_close()">{{btn_close}}</button>
 	</div>

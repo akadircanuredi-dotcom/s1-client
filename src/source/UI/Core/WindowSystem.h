@@ -94,6 +94,7 @@
 #include "VeyloraModules/RankingWindow.h"
 #include "VeyloraModules/VipInfoWindow.h"
 #include "VeyloraModules/PartySearchWindow.h"
+#include "VeyloraModules/ResetSkillWindow.h"
 // [VEYLORA-CUSTOM END]
 
 namespace mu::ui::window
@@ -209,6 +210,7 @@ private:
     VeyloraModules::CCommandListWindow* m_pVeyloraCommandListWindow;
     VeyloraModules::CVipInfoWindow* m_pVeyloraVipInfoWindow;
     VeyloraModules::CPartySearchWindow* m_pVeyloraPartySearchWindow;
+    VeyloraModules::CResetSkillWindow* m_pVeyloraResetSkillWindow;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* m_pNewItemExplanationWindow;
     CSetItemExplanation* m_pNewSetItemExplanation;
@@ -303,6 +305,7 @@ public:
     VeyloraModules::CCommandListWindow* GetUI_VeyloraCommandListWindow() const;
     VeyloraModules::CVipInfoWindow* GetUI_VeyloraVipInfoWindow() const;
     VeyloraModules::CPartySearchWindow* GetUI_VeyloraPartySearchWindow() const;
+    VeyloraModules::CResetSkillWindow* GetUI_VeyloraResetSkillWindow() const;
     // [VEYLORA-CUSTOM END]
     CItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
     CSetItemExplanation* GetUI_NewSetItemExplanation() const;
@@ -398,6 +401,7 @@ public:
 #define g_pVeyloraCommandListWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraCommandListWindow()
 #define g_pVeyloraVipInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraVipInfoWindow()
 #define g_pVeyloraPartySearchWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraPartySearchWindow()
+#define g_pVeyloraResetSkillWindow mu::ui::window::CSystem::GetInstance()->GetUI_VeyloraResetSkillWindow()
 // [VEYLORA-CUSTOM END]
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu mu::ui::window::CSystem::GetInstance()->GetUI_NewWindowMenu()

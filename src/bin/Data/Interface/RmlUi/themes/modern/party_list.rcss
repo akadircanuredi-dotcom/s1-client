@@ -34,6 +34,13 @@
 @spritesheet veylora-party-leader-sheet { src: "../../../Veylora/party_leader.tga"; veylora-leader-crown: 0px 0px 32px 32px; }
 .card.leader .card-flag { display: block; position: absolute; left: 3px; top: 4px; width: 11px; height: 11px; decorator: image(veylora-leader-crown); }
 .card.leader .card-name { left: 16px; }
+#party_cfg_btn {
+	position: absolute; left: -18px; top: 2px; width: 15px; height: 15px;
+	padding: 0; text-align: center; background-color: #241f18; border: 1px #8a6d3b;
+	border-radius: 2px; color: #f0d7a0; font-size: 9px; font-weight: bold;
+	cursor: pointer; pointer-events: auto;
+}
+#party_cfg_btn:hover { background-color: #6b4b15; border-color: #e8b948; color: #fff6d0; }
 /* [VEYLORA-CUSTOM END] */
 
 .card-name {

@@ -158,3 +158,16 @@
 /* The grid's clicks are native (CInventoryCtrl), so the placed panel takes no pointer events; its
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
+
+/* [VEYLORA-CUSTOM START: Quick Vault page buttons 1..6 (#77)] */
+#stor_ware_tabs {
+	position: absolute; left: 15px; top: -20px; height: 18px;
+	display: flex; gap: 3px; pointer-events: auto;
+}
+.ware-tab {
+	width: 24px; height: 17px; padding: 0; text-align: center;
+	background-color: #241f18; border: 1px #8a6d3b; border-radius: 2px;
+	color: #f0d7a0; font-weight: bold; font-size: 9px; cursor: pointer;
+}
+.ware-tab:hover { background-color: #6b4b15; border-color: #e8b948; color: #fff6d0; }
+/* [VEYLORA-CUSTOM END] */

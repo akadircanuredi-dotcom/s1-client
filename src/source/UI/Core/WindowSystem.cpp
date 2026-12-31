@@ -96,6 +96,7 @@ CSystem::CSystem()
     m_pVeyloraCommandListWindow = nullptr;
     m_pVeyloraVipInfoWindow = nullptr;
     m_pVeyloraPartySearchWindow = nullptr;
+    m_pVeyloraResetSkillWindow = nullptr;
     // [VEYLORA-CUSTOM END]
     m_pNewItemExplanationWindow = nullptr;
     m_pNewSetItemExplanation = nullptr;
@@ -416,6 +417,12 @@ bool CSystem::LoadMainSceneInterface()
         return false;
     }
 
+    m_pVeyloraResetSkillWindow = new VeyloraModules::CResetSkillWindow;
+    if (m_pVeyloraResetSkillWindow->Create(m_pNewUIMng) == false)
+    {
+        return false;
+    }
+
     // [VEYLORA-CUSTOM END]
     m_pNewHelpWindow = new CHelpWindow;
     if (m_pNewHelpWindow->Create(m_pNewUIMng) == false)
@@ -617,6 +624,7 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_VEYLORA_COMMANDS, "veylora_commands", m_pVeyloraCommandListWindow, "veylora_commands.rml");
     slot(INTERFACE_VEYLORA_VIP, "veylora_vip", m_pVeyloraVipInfoWindow, "veylora_vip.rml");
     slot(INTERFACE_VEYLORA_PARTYSEARCH, "veylora_party_search", m_pVeyloraPartySearchWindow, "veylora_party_search.rml");
+    slot(INTERFACE_VEYLORA_RESETSKILLS, "veylora_reset_skills", m_pVeyloraResetSkillWindow, "veylora_reset_skills.rml");
     // [VEYLORA-CUSTOM END]
     slot(INTERFACE_GOLD_BOWMAN, "gold_bowman", m_pNewGoldBowman, "gold_bowman.rml");
     slot(INTERFACE_GOLD_BOWMAN_LENA, "gold_bowman_lena", m_pNewGoldBowmanLena, "gold_bowman_lena.rml");
@@ -707,6 +715,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pVeyloraCommandListWindow);
     SAFE_DELETE(m_pVeyloraVipInfoWindow);
     SAFE_DELETE(m_pVeyloraPartySearchWindow);
+    SAFE_DELETE(m_pVeyloraResetSkillWindow);
     // [VEYLORA-CUSTOM END]
     SAFE_DELETE(m_pNewItemExplanationWindow);
     SAFE_DELETE(m_pNewSetItemExplanation);
@@ -1017,6 +1026,10 @@ void CSystem::Show(DWORD dwKey)
     else if (dwKey == INTERFACE_VEYLORA_PARTYSEARCH)
     {
         m_pVeyloraPartySearchWindow->OpenningProcess();
+    }
+    else if (dwKey == INTERFACE_VEYLORA_RESETSKILLS)
+    {
+        m_pVeyloraResetSkillWindow->OpenningProcess();
     }
     // [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_GUILDINFO)
@@ -1496,6 +1509,10 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_VEYLORA_PARTYSEARCH)
     {
         m_pVeyloraPartySearchWindow->ClosingProcess();
+    }
+    else if (dwKey == INTERFACE_VEYLORA_RESETSKILLS)
+    {
+        m_pVeyloraResetSkillWindow->ClosingProcess();
     }
     // [VEYLORA-CUSTOM END]
     else if (dwKey == INTERFACE_WINDOW_MENU)
@@ -2401,6 +2418,11 @@ VeyloraModules::CVipInfoWindow* CSystem::GetUI_VeyloraVipInfoWindow() const
 VeyloraModules::CPartySearchWindow* CSystem::GetUI_VeyloraPartySearchWindow() const
 {
     return m_pVeyloraPartySearchWindow;
+}
+
+VeyloraModules::CResetSkillWindow* CSystem::GetUI_VeyloraResetSkillWindow() const
+{
+    return m_pVeyloraResetSkillWindow;
 }
 
 // [VEYLORA-CUSTOM END]

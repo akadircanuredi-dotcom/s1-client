@@ -1,0 +1,31 @@
+<rml>
+<head>
+	<title>Reset Skill Tree</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="veylora_reset_skills.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- [VEYLORA-CUSTOM] 8-skill Reset Point passive tree window (VeyloraModules::CResetSkillWindow, F5 / U Menu). -->
+<body template="window_shell" data-model="veylora_reset_skills">
+	<div id="frame_fill"></div>
+	<div id="drag_strip"></div>
+	<div id="window_controls">
+		<button id="btn_close_x" data-event-click="rs_close()">x</button>
+	</div>
+	<div id="rs_header">
+		<span id="rs_title">{{title}}</span>
+	</div>
+	<div id="rs_summary">{{summary_text}}</div>
+	<div id="rs_aura">{{aura_text}}</div>
+	<div id="rs_list">
+		<div class="rs-row" data-for="sk : skills">
+			<span class="rs-name">{{sk.name}}</span>
+			<span class="rs-bonus">{{sk.bonus_text}}</span>
+			<span class="rs-lvl">{{sk.level_text}}</span>
+			<button class="rs-btn" data-class-disabled="!sk.can_upgrade" data-event-click="rs_upgrade(sk.index)">{{sk.btn_label}}</button>
+		</div>
+	</div>
+	<div id="rs_status">{{status_text}}</div>
+	<div id="rs_rule">{{rule_text}}</div>
+</body>
+</rml>

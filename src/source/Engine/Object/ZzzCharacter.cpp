@@ -10,6 +10,7 @@
 // [VEYLORA-CUSTOM START: Veylora modification]
 #include "Data/GameConfig/GameConfig.h"
 #include "VeyloraModules/CustomItems.h"
+#include "VeyloraModules/PlayerOverheadOverlay.h"
 // [VEYLORA-CUSTOM END]
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
@@ -7864,6 +7865,20 @@ vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const P
             RenderType | ((c->MonsterIndex == MONSTER_METAL_BALROG || c->MonsterIndex == MONSTER_ORC_ARCHER_OF_DOOM)
                               ? (RENDER_EXTRA | RENDER_TEXTURE)
                               : RENDER_TEXTURE));
+        // [VEYLORA-CUSTOM START: Smooth 4.5s Reset Tree Wing/Cape aura overlay (#81)]
+        if (Type >= MODEL_WING && Type < MODEL_WING + 250 && o->Kind == KIND_PLAYER)
+        {
+            float auraRgb[3] = {0.f, 0.f, 0.f};
+            if (VeyloraModules::GetCharacterAuraColor(static_cast<std::uint16_t>(c->Key), auraRgb) &&
+                (auraRgb[0] + auraRgb[1] + auraRgb[2]) > 0.05f)
+            {
+                vec3_t auraLight;
+                Vector(auraRgb[0], auraRgb[1], auraRgb[2], auraLight);
+                RenderPartObjectEffect(Object, Type, auraLight, o->Alpha, Level, Option1, false, 0,
+                                       RENDER_CHROME | RENDER_BRIGHT);
+            }
+        }
+        // [VEYLORA-CUSTOM END]
     }
 
     // Restore the caller's active bone transform — the linked item render above overwrote

@@ -9,6 +9,16 @@
 	<!-- CStorageInventory (StorageInventory.h): the frame, the item grid, the items C++ draws live
 	     into #item_view, the stack counts, title, money and buttons. -->
 	<div id="panel" data-style---text-px="text_px + 'px'">
+		<!-- [VEYLORA-CUSTOM START: Quick Vault page buttons 1..6 (#77)] -->
+		<div id="stor_ware_tabs">
+			<button class="ware-tab" data-event-click="storage_ware_page(1)">1</button>
+			<button class="ware-tab" data-event-click="storage_ware_page(2)">2</button>
+			<button class="ware-tab" data-event-click="storage_ware_page(3)">3</button>
+			<button class="ware-tab" data-event-click="storage_ware_page(4)">4</button>
+			<button class="ware-tab" data-event-click="storage_ware_page(5)">5</button>
+			<button class="ware-tab" data-event-click="storage_ware_page(6)">6</button>
+		</div>
+		<!-- [VEYLORA-CUSTOM END] -->
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 		<!-- The frame. -->
 		<div class="bg-panel">

@@ -13,6 +13,9 @@
 	     leave request (party_leave). The names are .sharp-text leaves at the native size, shrunk
 	     to their box like the original's (name_text_px). -->
 	<div id="panel" data-model="party_list">
+		<!-- [VEYLORA-CUSTOM START: Quick button to open F6 Party Config/Search (#76)] -->
+		<button id="party_cfg_btn" data-if="cards.size > 0" data-event-click="party_open_config">P</button>
+		<!-- [VEYLORA-CUSTOM END] -->
 		<div class="card" data-for="card : cards" data-class-leader="card.leader" data-class-absent="card.absent"
 		     data-class-defense="card.defense_buff" data-class-selected="card.selected"
 		     data-event-mouseover="party_hover(card.index)" data-event-mouseout="party_unhover">

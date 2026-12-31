@@ -40,6 +40,7 @@ struct PartySearchRmlModel
     Rml::String btnUnlist;
     Rml::String btnRefresh;
     Rml::String btnClose;
+    Rml::String btnTransfer;
     Rml::String passwordInput;
     Rml::String footerHint;
     Rml::String lblReMode;

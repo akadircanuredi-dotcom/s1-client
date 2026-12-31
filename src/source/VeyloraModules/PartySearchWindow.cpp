@@ -293,6 +293,7 @@ void CPartySearchWindow::BindRmlModel(Rml::DataModelConstructor& c, PartySearchR
     c.Bind("btn_unlist", &model.btnUnlist);
     c.Bind("btn_refresh", &model.btnRefresh);
     c.Bind("btn_close", &model.btnClose);
+    c.Bind("btn_transfer", &model.btnTransfer);
     c.Bind("password_input", &model.passwordInput);
     c.Bind("footer_hint", &model.footerHint);
     c.Bind("lbl_re_mode", &model.lblReMode);
@@ -320,6 +321,11 @@ void CPartySearchWindow::BindRmlModel(Rml::DataModelConstructor& c, PartySearchR
     c.BindEventCallback("ps_unlist", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         SendPartyQuickCommand(L"/setparty off");
         m_pendingRefresh = true;
+    });
+    c.BindEventCallback("ps_transfer", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        const auto& name = m_RmlView.GetModel().passwordInput;
+        if (!name.empty())
+            SendPartyQuickCommand((L"/partyleader " + ToWide(name)).c_str());
     });
     c.BindEventCallback("ps_join", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
         if (args.empty())
@@ -358,11 +364,12 @@ void CPartySearchWindow::RebuildModel()
         m.colLevel = "Lv";
         m.colStatus = "Durum";
         m.emptyText = "Su anda acik parti ilani yok.";
-        m.passwordPlaceholder = "Sifre (ops.)";
+        m.passwordPlaceholder = "Sifre veya Lider Nicki";
         m.btnList = "Ilan Ac";
         m.btnUnlist = "Kapat";
         m.btnRefresh = "Yenile";
         m.btnClose = "Kapat";
+        m.btnTransfer = "Lider Ver";
         m.footerHint = "Maks. seviye farki: ±100 Lv  |  /offlevel partilere de katilabilirsin.";
         m.lblReMode = "Istek Modu:";
         m.btnReAuto = "Otomatik Kabul";
@@ -377,11 +384,12 @@ void CPartySearchWindow::RebuildModel()
         m.colLevel = "Ур.";
         m.colStatus = "Статус";
         m.emptyText = "Сейчас нет открытых групп.";
-        m.passwordPlaceholder = "Пароль (необяз.)";
+        m.passwordPlaceholder = "Пароль или ник лидера";
         m.btnList = "Создать";
         m.btnUnlist = "Убрать";
         m.btnRefresh = "Обновить";
         m.btnClose = "Закрыть";
+        m.btnTransfer = "Лидер";
         m.footerHint = "Макс. разница уровней: ±100 ур.  |  Работает с /offlevel.";
         m.lblReMode = "Запросы:";
         m.btnReAuto = "Автоприём";
@@ -401,6 +409,7 @@ void CPartySearchWindow::RebuildModel()
         m.btnUnlist = "Usuń";
         m.btnRefresh = "Odśwież";
         m.btnClose = "Zamknij";
+        m.btnTransfer = "Lider";
         m.footerHint = "Maks. różnica poziomów: ±100  |  Działa z /offlevel.";
         m.lblReMode = "Zaproszenia:";
         m.btnReAuto = "Auto akcept";
@@ -420,6 +429,7 @@ void CPartySearchWindow::RebuildModel()
         m.btnUnlist = "Quitar";
         m.btnRefresh = "Refrescar";
         m.btnClose = "Cerrar";
+        m.btnTransfer = "Líder";
         m.footerHint = "Dif. máx. nivel: ±100  |  Compatible con /offlevel.";
         m.lblReMode = "Solicitudes:";
         m.btnReAuto = "Auto aceptar";
@@ -439,6 +449,7 @@ void CPartySearchWindow::RebuildModel()
         m.btnUnlist = "Remover";
         m.btnRefresh = "Atualizar";
         m.btnClose = "Fechar";
+        m.btnTransfer = "Líder";
         m.footerHint = "Dif. máx. nível: ±100  |  Funciona com /offlevel.";
         m.lblReMode = "Pedidos:";
         m.btnReAuto = "Auto aceitar";
@@ -453,11 +464,12 @@ void CPartySearchWindow::RebuildModel()
         m.colLevel = "Lv";
         m.colStatus = "Status";
         m.emptyText = "No open parties right now.";
-        m.passwordPlaceholder = "Password (opt.)";
+        m.passwordPlaceholder = "Password / Leader name";
         m.btnList = "List Party";
         m.btnUnlist = "Unlist";
         m.btnRefresh = "Refresh";
         m.btnClose = "Close";
+        m.btnTransfer = "Transfer";
         m.footerHint = "Max level diff: ±100 Lv  |  Works with /offlevel masters.";
         m.lblReMode = "Requests:";
         m.btnReAuto = "Auto Accept";
@@ -514,7 +526,7 @@ void CPartySearchWindow::RebuildModel()
     m.empty = m.entries.empty();
     for (const char* key : {"title", "col_leader", "col_members", "col_map", "col_level", "col_status",
                             "empty_text", "password_placeholder", "btn_list", "btn_unlist", "btn_refresh",
-                            "btn_close", "footer_hint", "lbl_re_mode", "btn_re_auto", "btn_re_on", "btn_re_off",
+                            "btn_close", "btn_transfer", "footer_hint", "lbl_re_mode", "btn_re_auto", "btn_re_on", "btn_re_off",
                             "re_mode", "empty", "entries"})
     {
         m_RmlView.MarkDirty(key);

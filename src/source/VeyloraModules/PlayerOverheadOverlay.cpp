@@ -12,6 +12,7 @@
 #include <array>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -25,6 +26,7 @@ struct OverheadEntry
 {
     std::uint8_t vipTier = 0;
     std::uint8_t titleTier = 0;
+    std::uint8_t auraTier = 0;
 };
 
 constexpr GLuint kTexVipSilver = 33991;
@@ -143,7 +145,7 @@ void EnsureTextures()
 
 void OnOverheadInfoPacket(const BYTE* data, int size)
 {
-    // C2 <hiLen> <loLen> 0xFA 0x17 <count> [uint16 id LE, byte vipTier, byte titleTier]...
+    // C2 <hiLen> <loLen> 0xFA 0x17 <count> [uint16 id LE, byte vipTier, byte titleTier, byte auraTier]...
     if (data == nullptr || size < 6 || data[0] != 0xC2 || data[3] != 0xFA || data[4] != 0x17)
     {
         return;
@@ -152,14 +154,15 @@ void OnOverheadInfoPacket(const BYTE* data, int size)
     const int count = static_cast<int>(data[5]);
     int offset = 6;
     std::lock_guard<std::mutex> lock(g_overheadMutex);
-    for (int i = 0; i < count && offset + 4 <= size; ++i)
+    for (int i = 0; i < count && offset + 5 <= size; ++i)
     {
         const std::uint16_t id =
             static_cast<std::uint16_t>(data[offset]) | (static_cast<std::uint16_t>(data[offset + 1]) << 8);
         const std::uint8_t vipTier = data[offset + 2];
         const std::uint8_t titleTier = data[offset + 3];
-        g_overheadMap[id] = OverheadEntry{vipTier, titleTier};
-        offset += 4;
+        const std::uint8_t auraTier = data[offset + 4];
+        g_overheadMap[id] = OverheadEntry{vipTier, titleTier, auraTier};
+        offset += 5;
     }
 }
 
@@ -267,5 +270,97 @@ void RenderAllOverheadBadgesAndTitles()
 
         RenderOverheadBadgeAndTitle(c, sx, sy - 18);
     }
+}
+
+namespace
+{
+void LerpRgb(const float a[3], const float b[3], float t, float out[3])
+{
+    const float s = 0.5f - 0.5f * std::cos(t * 3.14159265f);
+    out[0] = a[0] + (b[0] - a[0]) * s;
+    out[1] = a[1] + (b[1] - a[1]) * s;
+    out[2] = a[2] + (b[2] - a[2]) * s;
+}
+} // namespace
+
+bool GetCharacterAuraColor(std::uint16_t key, float outRgb[3])
+{
+    if (outRgb == nullptr)
+    {
+        return false;
+    }
+
+    std::uint8_t tier = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_overheadMutex);
+        const auto it = g_overheadMap.find(key);
+        if (it == g_overheadMap.end() || it->second.auraTier == 0)
+        {
+            return false;
+        }
+        tier = it->second.auraTier;
+    }
+
+    static const auto kStart = std::chrono::steady_clock::now();
+    const double elapsedSec = std::chrono::duration<double>(std::chrono::steady_clock::now() - kStart).count();
+    static constexpr double kStepSec = 4.5; // Smooth ~4.5s transition per color stage
+
+    static constexpr float kBase[3] = {0.0f, 0.0f, 0.0f};
+    static constexpr float kGold[3] = {1.0f, 0.84f, 0.22f};
+    static constexpr float kViolet[3] = {0.70f, 0.44f, 1.0f};
+    static constexpr float kCrimson[3] = {1.0f, 0.14f, 0.10f};
+
+    if (tier == 1)
+    {
+        const double phase = std::fmod(elapsedSec / kStepSec, 2.0);
+        if (phase < 1.0)
+            LerpRgb(kBase, kGold, static_cast<float>(phase), outRgb);
+        else
+            LerpRgb(kGold, kBase, static_cast<float>(phase - 1.0), outRgb);
+        return true;
+    }
+
+    if (tier == 2)
+    {
+        const double phase = std::fmod(elapsedSec / kStepSec, 3.0);
+        if (phase < 1.0)
+            LerpRgb(kBase, kGold, static_cast<float>(phase), outRgb);
+        else if (phase < 2.0)
+            LerpRgb(kGold, kViolet, static_cast<float>(phase - 1.0), outRgb);
+        else
+            LerpRgb(kViolet, kBase, static_cast<float>(phase - 2.0), outRgb);
+        return true;
+    }
+
+    // Tier 3: Standard -> Gold -> Violet -> Crimson -> Standard (matches reference frames)
+    const double phase = std::fmod(elapsedSec / kStepSec, 4.0);
+    if (phase < 1.0)
+        LerpRgb(kBase, kGold, static_cast<float>(phase), outRgb);
+    else if (phase < 2.0)
+        LerpRgb(kGold, kViolet, static_cast<float>(phase - 1.0), outRgb);
+    else if (phase < 3.0)
+        LerpRgb(kViolet, kCrimson, static_cast<float>(phase - 2.0), outRgb);
+    else
+        LerpRgb(kCrimson, kBase, static_cast<float>(phase - 3.0), outRgb);
+    return true;
+}
+
+bool GetCharacterAuraColorByOwner(const OBJECT* ownerObj, float outRgb[3])
+{
+    if (ownerObj == nullptr || outRgb == nullptr)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
+    {
+        const CHARACTER* c = &CharactersClient[i];
+        if (c->Object.Live && &c->Object == ownerObj)
+        {
+            return GetCharacterAuraColor(static_cast<std::uint16_t>(c->Key), outRgb);
+        }
+    }
+
+    return false;
 }
 } // namespace VeyloraModules
