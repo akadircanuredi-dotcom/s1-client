@@ -16,6 +16,7 @@
 		<span id="rs_title">{{title}}</span>
 	</div>
 	<div id="rs_summary">{{summary_text}}</div>
+	<button id="rs_reset_btn" data-event-click="rs_reset()">{{btn_reset}}</button>
 	<div id="rs_aura">{{aura_text}}</div>
 	<div id="rs_list">
 		<div class="rs-row" data-for="sk : skills">

@@ -31,6 +31,7 @@ struct ResetSkillRmlModel
     Rml::String ruleText;
     Rml::String statusText;
     Rml::String btnClose;
+    Rml::String btnReset;
     std::vector<ResetSkillEntryRml> skills;
 };
 

@@ -296,10 +296,18 @@ void CResetSkillWindow::BindRmlModel(Rml::DataModelConstructor& c, ResetSkillRml
     c.Bind("aura_text", &model.auraText);
     c.Bind("rule_text", &model.ruleText);
     c.Bind("status_text", &model.statusText);
+    c.Bind("btn_reset", &model.btnReset);
     c.Bind("skills", &model.skills);
 
     c.BindEventCallback("rs_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
         m_pendingClose = true;
+    });
+    c.BindEventCallback("rs_reset", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) {
+        if (SocketClient == nullptr)
+            return;
+        BYTE pkt[4] = {0xC1, 0x04, 0xFA, 0x1B};
+        SocketClient->Send(pkt, static_cast<int32_t>(sizeof(pkt)));
+        PlayBuffer(SOUND_CLICK01);
     });
     c.BindEventCallback("rs_upgrade", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) {
         if (args.empty() || SocketClient == nullptr)
@@ -329,6 +337,7 @@ void CResetSkillWindow::RebuildModel()
         m.summaryText = buf;
         m.ruleText = "Maks. seviye: 12  |  Yetenekler arasi fark en fazla 3 seviye olabilir.";
         m.btnClose = "Kapat";
+        m.btnReset = "Sifirla";
         break;
     case RsLang::Ru:
         m.title = "ДЕРЕВО РЕСЕТ-СКИЛЛОВ (F8)";
@@ -336,6 +345,7 @@ void CResetSkillWindow::RebuildModel()
         m.summaryText = buf;
         m.ruleText = "Макс. ур.: 12  |  Разница между скиллами не более 3 ур.";
         m.btnClose = "Закрыть";
+        m.btnReset = "Сброс";
         break;
     default:
         m.title = "RESET SKILL TREE (F8)";
@@ -343,6 +353,7 @@ void CResetSkillWindow::RebuildModel()
         m.summaryText = buf;
         m.ruleText = "Max level: 12  |  Max difference between skills: 3 levels.";
         m.btnClose = "Close";
+        m.btnReset = "Reset";
         break;
     }
 
@@ -355,6 +366,8 @@ void CResetSkillWindow::RebuildModel()
         m.statusText = (lang == RsLang::Ru) ? "Макс. уровень!" : (lang == RsLang::Tr) ? "Maks. seviye!" : "Skill is already at max level!";
     else if (m_lastStatus == 4)
         m.statusText = (lang == RsLang::Ru) ? "Разница между скиллами макс. 3 ур.!" : (lang == RsLang::Tr) ? "Yetenekler arasi fark en fazla 3 olabilir!" : "Max level gap between skills is 3!";
+    else if (m_lastStatus == 5)
+        m.statusText = (lang == RsLang::Ru) ? "Все очки сброшены!" : (lang == RsLang::Tr) ? "Tum puanlar sifirlandi!" : "All points have been reset!";
 
     m.skills.clear();
     m.skills.reserve(8);
@@ -373,7 +386,7 @@ void CResetSkillWindow::RebuildModel()
         m.skills.push_back(std::move(e));
     }
 
-    for (const char* key : {"title", "summary_text", "aura_text", "rule_text", "status_text", "skills"})
+    for (const char* key : {"title", "summary_text", "aura_text", "rule_text", "status_text", "btn_reset", "skills"})
     {
         m_RmlView.MarkDirty(key);
     }
