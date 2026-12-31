@@ -215,7 +215,7 @@ void CCommandListWindow::PopulateLocalized()
             {"/grandreset", "Grand Reset yap (şartlar uygunsa)"},
         };
         model.hotkeys = {
-            {"F5", "Reset Yetenek Ağacı & Kanat/At Aura"},
+            {"F8", "Reset Yetenek Ağacı & Kanat/At Aura"},
             {"F6", "Parti Arama, Lider Devri & /re Ayarları"},
             {"F7", "3D Karakter Sıralama (Ranking)"},
             {"F8", "Canavar HP Barı aç / kapat"},
@@ -253,7 +253,7 @@ void CCommandListWindow::PopulateLocalized()
             {"/grandreset", "Выполнить Grand Reset"},
         };
         model.hotkeys = {
-            {"F5", "Дерево ресет-скиллов и аура крыльев/коня"},
+            {"F8", "Дерево ресет-скиллов и аура крыльев/коня"},
             {"F6", "Поиск группы, лидерство и /re"},
             {"F7", "Рейтинг игроков (3D)"},
             {"F8", "Полоска HP монстров вкл/выкл"},
@@ -399,7 +399,7 @@ void CCommandListWindow::PopulateLocalized()
             {"/grandreset", "Perform a Grand Reset"},
         };
         model.hotkeys = {
-            {"F5", "Reset Skill Tree & Wing/Horse Aura"},
+            {"F8", "Reset Skill Tree & Wing/Horse Aura"},
             {"F6", "Party Search, Leader Transfer & /re"},
             {"F7", "3D Player Ranking"},
             {"F8", "Toggle Monster HP Bar"},

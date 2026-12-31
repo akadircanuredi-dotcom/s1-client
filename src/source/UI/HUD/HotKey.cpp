@@ -271,8 +271,8 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    // [VEYLORA-CUSTOM START: Bind F5 Reset Skill Tree, F6 Party Search & F7 3D Player Ranking]
-    else if (mu::ui::window::IsPress(VK_F5))
+    // [VEYLORA-CUSTOM START: Bind F8 Reset Skill Tree, F6 Party Search & F7 3D Player Ranking]
+    else if (mu::ui::window::IsPress(VK_F8))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_RESETSKILLS);
         PlayBuffer(SOUND_CLICK01);

@@ -35,6 +35,7 @@ const wchar_t* const kCustomMenuLabels[] = {
     L"VIP Info",
     L"Party Search",
     L"Auto Party",
+    L"Reset Skills (F8)",
 };
 static_assert(std::size(kMenuLabels) + std::size(kCustomMenuLabels) == CWindowMenu::MENU_MAX_INDEX,
               "one label per menu row");
@@ -193,6 +194,10 @@ void mu::ui::window::CWindowMenu::RunMenuEntry(int entry)
     case MENU_AUTO_PARTY:
         g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
         VeyloraModules::SendPartyQuickCommand(L"/setparty");
+        break;
+    case MENU_RESET_SKILLS:
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_WINDOW_MENU);
+        g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_VEYLORA_RESETSKILLS);
         break;
     // [VEYLORA-CUSTOM END]
     default:

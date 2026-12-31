@@ -324,21 +324,21 @@ void CResetSkillWindow::RebuildModel()
     switch (lang)
     {
     case RsLang::Tr:
-        m.title = "RESET YETENEK AGACI (F5)";
+        m.title = "RESET YETENEK AGACI (F8)";
         std::snprintf(buf, sizeof(buf), "Mevcut Puan: %u   |   Toplam Reset: %u", m_available, m_totalResets);
         m.summaryText = buf;
         m.ruleText = "Maks. seviye: 12  |  Yetenekler arasi fark en fazla 3 seviye olabilir.";
         m.btnClose = "Kapat";
         break;
     case RsLang::Ru:
-        m.title = "ДЕРЕВО РЕСЕТ-СКИЛЛОВ (F5)";
+        m.title = "ДЕРЕВО РЕСЕТ-СКИЛЛОВ (F8)";
         std::snprintf(buf, sizeof(buf), "Свободно очков: %u   |   Всего ресетов: %u", m_available, m_totalResets);
         m.summaryText = buf;
         m.ruleText = "Макс. ур.: 12  |  Разница между скиллами не более 3 ур.";
         m.btnClose = "Закрыть";
         break;
     default:
-        m.title = "RESET SKILL TREE (F5)";
+        m.title = "RESET SKILL TREE (F8)";
         std::snprintf(buf, sizeof(buf), "Available Points: %u   |   Total Resets: %u", m_available, m_totalResets);
         m.summaryText = buf;
         m.ruleText = "Max level: 12  |  Max difference between skills: 3 levels.";

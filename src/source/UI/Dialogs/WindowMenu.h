@@ -33,6 +33,7 @@ public:
         MENU_VIP,
         MENU_PARTY_SEARCH,
         MENU_AUTO_PARTY,
+        MENU_RESET_SKILLS,
         // [VEYLORA-CUSTOM END]
         MENU_MAX_INDEX,
     };
