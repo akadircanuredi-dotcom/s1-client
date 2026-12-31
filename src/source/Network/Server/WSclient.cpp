@@ -9398,7 +9398,24 @@ void ReceiveSetAttribute(const BYTE* ReceiveBuffer)
     {
         if (gMapManager.InBloodCastle() && Data->m_byMapAttr == TW_NOGROUND)
         {
-            SetActionObject(gMapManager.WorldActive, 36, 0, 1.f);
+            // [VEYLORA-CUSTOM START: Lower Blood Castle drawbridge only when bridge tiles are unblocked (never re-raise on Castle Gate destroy)]
+            if (Data->m_byMapSetType == 1)
+            {
+                bool touchesBridge = false;
+                for (int k = 0; k < Data->m_byCount; k++)
+                {
+                    if (Data->m_vAttribute[k * 2].m_byY <= 70)
+                    {
+                        touchesBridge = true;
+                        break;
+                    }
+                }
+                if (touchesBridge)
+                {
+                    SetActionObject(gMapManager.WorldActive, 36, 0, 1.f);
+                }
+            }
+            // [VEYLORA-CUSTOM END]
         }
 
         for (int k = 0; k < Data->m_byCount; k++)

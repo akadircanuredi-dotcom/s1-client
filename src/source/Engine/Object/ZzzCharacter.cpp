@@ -1877,7 +1877,9 @@ void AttackEffect(CHARACTER* c)
                 // [VEYLORA-CUSTOM START: Veylora modification]
                 vec3_t Angle = {0.0f, 0.0f, 0.0f};
                 // [VEYLORA-CUSTOM END]
-                int iCount = 36;
+                // [VEYLORA-CUSTOM START: Reduce excessive Phantom Knight spirit trails (#84)]
+                int iCount = 12;
+                // [VEYLORA-CUSTOM END]
 
                 for (int i = 0; i < iCount; ++i)
                 {

@@ -66,6 +66,8 @@ const std::array<EntryDef, CJewelBankWindow::EntryCount> kEntries = {{
     {"luckycoin", "lc", "Lucky Coin", 1, 255},
     {"rena", "rn", "Rena", 1, 32},
     {"signoflord", "sl", "Sign of Lord", 1, 32},
+    {"lochfeather", "lf", "Loch's Feather", 1, 32},
+    {"crestmonarch", "cm", "Crest of Monarch", 1, 32},
     {"bcscroll4", "s4", "Scroll Arch. +4", 2, 32},
     {"bcscroll5", "s5", "Scroll Arch. +5", 2, 32},
     {"bcscroll6", "s6", "Scroll Arch. +6", 2, 32},

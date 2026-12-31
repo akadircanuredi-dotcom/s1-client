@@ -720,6 +720,10 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                     o->MaxTails = 6;
                     break;
                 case 1:
+                    // [VEYLORA-CUSTOM START: Fix white streaks on Phantom Knight attack (#84)]
+                    o->RenderType = RENDER_TYPE_ALPHA_BLEND;
+                    Vector(0.35f, 0.72f, 1.0f, o->Light);
+                    // [VEYLORA-CUSTOM END]
                     o->Velocity = 70.f;
                     o->LifeTime = 49;
                     o->Scale = Scale;

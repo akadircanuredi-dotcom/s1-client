@@ -296,6 +296,19 @@ BOOL CMixRecipes::IsMixSource(ITEM* pItem)
     if (GameLogic::Items::IsLuckyItemType(pItem->Type) && g_MixRecipeMgr.GetMixInventoryType() != MIXTYPE_JERRIDON)
         return FALSE;
 
+    // [VEYLORA-CUSTOM START: Allow packed jewels, 2.5 wings, Feather/Crest in Chaos Goblin (#82)]
+    if (g_MixRecipeMgr.GetMixInventoryType() == MIXTYPE_GOBLIN_NORMAL)
+    {
+        if (pItem->Type == ITEM_WING + 30 || pItem->Type == ITEM_WING + 31 ||
+            pItem->Type == ITEM_WING + 136 || pItem->Type == ITEM_WING + 137 || pItem->Type == ITEM_WING + 141 ||
+            (pItem->Type >= ITEM_WING + 262 && pItem->Type <= ITEM_WING + 265) ||
+            pItem->Type == ITEM_HELPER + 14)
+        {
+            return TRUE;
+        }
+    }
+    // [VEYLORA-CUSTOM END]
+
     if (IsCharmItem(mixitem))
     {
         if ((GetCurRecipe() == NULL || GetCurRecipe()->m_bCharmOption == 'A')
