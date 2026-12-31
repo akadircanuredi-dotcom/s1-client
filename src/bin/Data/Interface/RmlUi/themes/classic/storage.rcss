@@ -121,7 +121,7 @@
 
 /* [VEYLORA-CUSTOM START: Quick Vault page buttons 1..6 (#77)] */
 #stor_ware_tabs {
-	position: absolute; left: 15px; top: -20px; height: 18px;
+	position: absolute; left: 15px; top: 30px; height: 17px; z-index: 20;
 	display: flex; gap: 3px; pointer-events: auto;
 }
 .ware-tab {
