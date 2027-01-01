@@ -3,6 +3,7 @@
 
 #include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Movement.h"
+#include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Engine/AI/ZzzAI.h"
@@ -11,6 +12,7 @@
 #include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
+#include <optional>
 
 // Movement/target globals are defined in ZzzInterface.cpp.
 extern MovementSkill g_MovementSkill;
@@ -219,7 +221,13 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = slot;
     g_MovementSkill.m_bMagic = true;
 
-    // [VEYLORA-CUSTOM START: Veylora modification]
+    // ExecuteSkill resolves the aim again, which without a target would be the ground under the cursor.
+    std::optional<GameLogic::Combat::SelfAimScope> selfAim;
+    if (!targetRequired)
+    {
+        selfAim.emplace();
+    }
+    // [VEYLORA-CUSTOM START: Save and restore Hero->CurrentSkill around ExecuteSkill]
     const BYTE previousCurrentSkill = Hero->CurrentSkill;
     Hero->CurrentSkill = static_cast<BYTE>(slot);
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
