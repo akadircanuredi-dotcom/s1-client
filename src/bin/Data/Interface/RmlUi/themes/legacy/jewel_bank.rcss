@@ -74,7 +74,10 @@
 	height: 25px;
 }
 .jb-zen-row { height: 26px; margin-bottom: 1px; }
-.jb-rows.page-two .jb-row { height: 25px; }
+/* [VEYLORA-CUSTOM START: Fit all 13 Page 2 rows including Loch's Feather & Crest of Monarch (#88)] */
+.jb-rows.page-two { height: 274px; overflow-y: auto; }
+.jb-rows.page-two .jb-row { height: 21px; }
+/* [VEYLORA-CUSTOM END] */
 .jb-rows.page-three { height: 274px; overflow-y: auto; }
 .jb-rows.page-three .jb-row { height: 24px; }
 
@@ -109,7 +112,7 @@
 	pointer-events: auto;
 }
 .jb-zen-row .jb-mini-btn { top: 5px; }
-.jb-rows.page-two .jb-mini-btn { top: 4px; }
+.jb-rows.page-two .jb-mini-btn { top: 2px; }
 .jb-rows.page-three .jb-mini-btn { top: 4px; }
 
 .jb-plus {
