@@ -336,10 +336,21 @@ void mu::ui::window::CJewelBankWindow::ExecutePendingAction(JewelBankAction acti
         int currentRow = 0;
         for (int i = 1; i < EntryCount; ++i)
         {
-            if (kEntries[static_cast<size_t>(i)].page != m_page)
+            const EntryDef& def = kEntries[static_cast<size_t>(i)];
+            if (def.page != m_page)
             {
                 continue;
             }
+            // [VEYLORA-CUSTOM START: Match hidden non-S1 items skipped in SyncRmlModel (#107)]
+            if (mu::kSeason1Mode)
+            {
+                const std::string_view key = def.key;
+                if (key == "harmony" || key == "lowstone" || key == "highstone" || key == "gemstone" || key == "luckycoin")
+                {
+                    continue;
+                }
+            }
+            // [VEYLORA-CUSTOM END]
             if (currentRow == rowIndex)
             {
                 entryIdx = i;
