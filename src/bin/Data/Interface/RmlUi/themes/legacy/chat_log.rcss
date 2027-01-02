@@ -14,7 +14,7 @@
 	/* 97 = 480 - 383, the reference-space gap under native's own m_WndPos.y, which is the window's
 	   BOTTOM edge -- this panel grows upward from the chat input box, exactly as native does. */
 	bottom: 97dp;
-	width: 420dp;
+	width: 281dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: none;

@@ -9,7 +9,7 @@
 	position: absolute;
 	left: 0;
 	bottom: 0;
-	width: 420dp;
+	width: 281dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: none;
